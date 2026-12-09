@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Method: seven passes | Ferrule</title>
+<meta name="description" content="The seven passes Ferrule runs on every interface task, from direction and composition through evidence. Depth scales, order does not change.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3efe9" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://ferrule.izynu.dev/method.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Method: seven passes | Ferrule">
+<meta property="og:description" content="The seven passes Ferrule runs on every interface task, from direction and composition through evidence. Depth scales, order does not change.">
+<meta property="og:url" content="https://ferrule.izynu.dev/method.html">
+<meta property="og:site_name" content="Ferrule">
+<meta property="og:image" content="https://ferrule.izynu.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("ferrule-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Ferrule home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 7.5h10M7 12h10M7 16.5h6" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span class="brand-name">Ferrule</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="method.html" aria-current="page">Method</a>
+<a href="styles.html">Styles</a>
+<a href="color.html">Color</a>
+<a href="type.html">Type</a>
+<a href="motion.html">Motion</a>
+<a href="evidence.html">Evidence</a>
+<a href="install.html">Install</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" data-menu-toggle type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobile-nav" data-mobile-nav data-open="false" aria-label="Mobile" inert>
+  <ul>
+    <li><a href="method.html" aria-current="page">Method</a></li>
+<li><a href="styles.html">Styles</a></li>
+<li><a href="color.html">Color</a></li>
+<li><a href="type.html">Type</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="evidence.html">Evidence</a></li>
+<li><a href="install.html">Install</a></li>
+  </ul>
+  <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
+</nav>
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Method</span></nav>
+    <p class="eyebrow" style="margin-top:20px">The method</p>
+    <h1 class="display">Seven passes, and the depth that fits the task.</h1>
+    <p class="lead">Ferrule adapts to the size of the work. A contrast fix does not need a design document; a new product does not need a guess. What never changes is the order, because each pass closes a mistake the next pass cannot repair.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">The five tiers</h3>
+        <p>Before touching code, the task is classified. The tier decides which passes run and how much output they produce.</p>
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <caption class="visually-hidden">Task tiers and the passes each one runs</caption>
+            <thead><tr><th scope="col">Tier</th><th scope="col">Typical task</th><th scope="col">Process</th></tr></thead>
+            <tbody>
+              <tr><td>Patch</td><td>Copy fix, one spacing or contrast bug</td><td>Affected rules from 3 to 6, then verify</td></tr>
+              <tr><td>Component</td><td>Card, form, dialog, nav item, table</td><td>Passes 2 to 6 with a short plan</td></tr>
+              <tr><td>Page</td><td>Landing page, dashboard view, settings</td><td>All passes, lightweight plan</td></tr>
+              <tr><td>System</td><td>Design system, multi-page feature, rebrand</td><td>All passes, explicit tokens and matrices</td></tr>
+              <tr><td>Research</td><td>Which font, what palette, is this claim true</td><td>Evidence pass first, then the passes using it</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:16px">When a task sits between two tiers, the larger tier is used only if the change is hard to reverse or touches shared code.</p>
+      </div>
+      <aside class="stack" aria-label="Related">
+        <div class="callout blue"><strong>Why order matters.</strong> Choosing type before composition means the measure is wrong. Choosing color before hierarchy means every element competes. The sequence is the point.</div>
+        <nav class="toc" aria-label="On this page">
+          <h4>Passes</h4>
+          <a href="#p1">01 Direction</a>
+          <a href="#p2">02 Composition</a>
+          <a href="#p3">03 Color</a>
+          <a href="#p4">04 Type</a>
+          <a href="#p5">05 Surface and interaction</a>
+          <a href="#p6">06 Motion</a>
+          <a href="#p7">07 Evidence</a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p1">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 01</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Direction</h2>
+        <p>Answer three questions before writing code: who uses this and in what context, what must be seen first, second, and third, and which single direction owns the surface.</p>
+        <p>The style is routed, not improvised. Ferrule ships a classification of five distinct kinds of decision, a routing table of 31 directions with choose and avoid conditions, and a combination rule set that stops a hybrid from becoming a collage.</p>
+        <ul>
+          <li>Existing product, small change: use the product's direction, do not restyle shared code.</li>
+          <li>Unverified premise in the brief: route it through the evidence pass before it shapes the design.</li>
+          <li>Two directions compete: choose by audience and task, not by which looks better alone.</li>
+        </ul>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>terminal</span></div>
+        <pre><code><span class="tok-com"># rank directions for a brief</span>
+python3 scripts/decide.py route \
+  --brief <span class="tok-str">"premium editorial docs"</span> \
+  --audience <span class="tok-str">"designers"</span> --top 3
+
+<span class="tok-com"># 3.5  Minimalism (visual-style)</span>
+<span class="tok-com">#      because: brief mentions "premium"</span>
+<span class="tok-com"># 3.5  Swiss International</span>
+<span class="tok-com">#      avoid if: emotional consumer branding</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p2">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 02</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Composition</h2>
+        <p>Hierarchy is written down before boxes are drawn. Then layout: flow-first with flex and grid, container queries for components, named breakpoints with a stated change at each, designed at 360px first.</p>
+        <p>One spacing scale on one base unit. One density decision per surface. A measure of 45 to 75 characters for body text. No fonts, colors, or radii are chosen in this pass; those depend on type metrics that arrive next.</p>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>containers before viewports</span></div>
+        <pre><code><span class="tok-com">/* the card adapts to its container, not the page */</span>
+.card-list { container-type: inline-size; }
+
+@container (min-width: 28rem) {
+  .card {
+    grid-template-columns: <span class="tok-num">96px</span> 1fr;
+    gap: <span class="tok-num">16px</span>;
+  }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p3">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 03</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Color</h2>
+        <p>Three token layers: primitive values, semantic meanings, component bindings. Components consume semantics only. Ramps are built in OKLCH with monotonic lightness, and interface chroma stays in a working band so text remains stable on top of it.</p>
+        <p>Every text pair is checked before the surface is built. WCAG 2.2 contrast is a gate; APCA is a refinement. Dark mode is re-derived lightness, never inversion.</p>
+        <ul>
+          <li>Move lightness first, chroma second, hue last when a pair fails.</li>
+          <li>No meaning carried by hue alone; add an icon, a label, or a lightness step.</li>
+          <li>No pure black or pure white as a large surface.</li>
+        </ul>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>gate</span></div>
+        <pre><code>python3 scripts/decide.py contrast \
+  --pairs <span class="tok-str">"#E8E6E1,#0A0B0F"</span> <span class="tok-str">"#9A9DA6,#12141B"</span>
+
+<span class="tok-com"># #E8E6E1 on #0A0B0F: 15.77:1 -> AA-text</span>
+<span class="tok-com"># #9A9DA6 on #12141B:  6.79:1 -> AA-text</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p4">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 04</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Type</h2>
+        <p>Families are chosen by role and constraint: coverage, license, legibility at the shipped size, tone, and range. Fame is a weak prior. Two families maximum, and one family with a real weight range usually beats a pairing.</p>
+        <p>The scale is small on purpose. Premium interfaces are quiet, not large; hierarchy comes from weight, space, and contrast before size. Loading is honest: swap, preload the critical face, match fallback metrics, subset to the scripts in use.</p>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>shortlist with reasons</span></div>
+        <pre><code>python3 scripts/decide.py fonts \
+  --project dashboard --script latin \
+  --tone neutral --top 3
+
+<span class="tok-com"># 5.6  Inter (OFL-1.1) variable, opsz</span>
+<span class="tok-com"># 5.6  Source Sans 3 (OFL-1.1)</span>
+<span class="tok-com"># 4.9  Geist (OFL-1.1)</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p5">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 05</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Surface and interaction</h2>
+        <p>One material owns the surface: flat, raised, glass, or embossed. Two expressive materials on one surface is the failure mode glassmorphism is famous for. Liquid Glass is a controls material and, on the web, an approximation that must be labeled as one.</p>
+        <p>Every interactive element gets the full state matrix: default, hover, focus-visible, active, disabled, loading, empty, error, selected. Keyboard order follows reading order. Dialogs trap and restore focus. Escape closes.</p>
+      </div>
+      <div class="states" aria-label="Interactive state examples">
+        <div class="state-cell"><span class="label">Default</span><span class="demo-btn">Continue</span></div>
+        <div class="state-cell"><span class="label">Hover</span><span class="demo-btn hover">Continue</span></div>
+        <div class="state-cell"><span class="label">Focus-visible</span><span class="demo-btn focus">Continue</span></div>
+        <div class="state-cell"><span class="label">Active</span><span class="demo-btn active">Continue</span></div>
+        <div class="state-cell"><span class="label">Disabled</span><span class="demo-btn disabled">Continue</span></div>
+        <div class="state-cell"><span class="label">Loading</span><span class="demo-btn loading" aria-busy="true">Working</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p6">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 06</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Motion</h2>
+        <p>Every animation must name what it tells a user that a static change would not: orientation, feedback, continuity, or causality. If the answer is "it looks nice", it is cut.</p>
+        <p>Animate transform and opacity. Exits are faster than enters. Reduced motion gets a static equivalent, not a disabled toggle. No scroll hijacking, no parallax on text, no custom cursor.</p>
+      </div>
+      <div class="prose">
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Motion durations</caption>
+            <thead><tr><th scope="col">Interaction</th><th scope="col">Duration</th><th scope="col">Easing</th></tr></thead>
+            <tbody>
+              <tr><td>Hover, focus</td><td class="num">120 to 180ms</td><td><code class="mono">ease-out</code></td></tr>
+              <tr><td>Press</td><td class="num">80 to 120ms</td><td><code class="mono">ease-out</code></td></tr>
+              <tr><td>Panel</td><td class="num">220 to 320ms</td><td><code class="mono">cubic-bezier(.32,.72,0,1)</code></td></tr>
+              <tr><td>Route</td><td class="num">240 to 360ms</td><td><code class="mono">cubic-bezier(.4,0,.2,1)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="p7">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Pass 07</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">Evidence</h2>
+        <p>Before reporting done: the result was rendered at 360px and a wide width, the primary flow was walked by keyboard, contrast values were computed and attached, fonts load without shift, and every claim in the copy has a source or is labeled as an assumption.</p>
+        <p>Results are reported in three buckets: verified, unverified, blocked. A task without that report is unfinished.</p>
+        <div class="callout"><strong>The audit is mechanical.</strong> <code class="mono">scripts/decide.py audit site</code> flags emoji icons, purple gradients, pill radii, fake counters, placeholder copy, em dashes, custom cursors, and global smooth scroll. The qualitative checks stay in review.</div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>audit</span></div>
+        <pre><code>python3 scripts/decide.py audit site
+
+<span class="tok-com"># audit clean: no mechanical</span>
+<span class="tok-com"># anti-slop violations found</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html" aria-label="Ferrule home">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+            <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+          </svg>
+          <span class="brand-name">Ferrule</span>
+        </a>
+        <p>One skill that binds design direction, color, type, interface, motion, and evidence into a method an agent can run and a person can audit.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Skill</h4>
+        <ul>
+          <li><a href="method.html">The seven passes</a></li>
+          <li><a href="styles.html">Style routing</a></li>
+          <li><a href="install.html">Install</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Systems</h4>
+        <ul>
+          <li><a href="color.html">Color</a></li>
+          <li><a href="type.html">Typography</a></li>
+          <li><a href="motion.html">Motion</a></li>
+          <li><a href="evidence.html">Evidence</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Repository</h4>
+        <ul>
+          <li><a href="https://github.com/izynu/ferrule">Source</a></li>
+          <li><a href="https://github.com/izynu/ferrule/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/izynu/ferrule/blob/main/LICENSE">License</a></li>
+          <li><a href="https://github.com/izynu/ferrule/issues">Issues</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Ferrule. Released under the MIT license.</span>
+      <span class="links">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/izynu/ferrule">github.com/izynu/ferrule</a>
+      </span>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

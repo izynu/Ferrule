@@ -1,0 +1,859 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-10",
+  "routes": [
+    {
+      "id": "minimalism",
+      "family": "visual-style",
+      "label": "Minimalism",
+      "category_hint": "calm restrained quiet",
+      "audiences": [
+        "product",
+        "saas",
+        "documentation",
+        "portfolio",
+        "finance"
+      ],
+      "use_when": [
+        "Content is the product",
+        "Reading dominates",
+        "Brand confidence is quiet"
+      ],
+      "avoid_when": [
+        "Playful expressive audience",
+        "Empty space reads as unfinished"
+      ],
+      "materials": 1,
+      "hierarchy": "scale and space",
+      "keywords": [
+        "clean",
+        "calm",
+        "quiet",
+        "restrained",
+        "whitespace",
+        "neutral",
+        "premium"
+      ]
+    },
+    {
+      "id": "editorial",
+      "family": "visual-style",
+      "label": "Editorial",
+      "category_hint": "magazine publishing longform",
+      "audiences": [
+        "publishing",
+        "media",
+        "documentation",
+        "culture",
+        "thought-leadership"
+      ],
+      "use_when": [
+        "Long-form publishing",
+        "Docs and news",
+        "Cultural brands"
+      ],
+      "avoid_when": [
+        "High-density operational tools",
+        "Scanning beats reading"
+      ],
+      "materials": 1,
+      "hierarchy": "typographic contrast",
+      "keywords": [
+        "magazine",
+        "longform",
+        "reading",
+        "journalism",
+        "voices",
+        "essay"
+      ]
+    },
+    {
+      "id": "swiss",
+      "family": "visual-style",
+      "label": "Swiss International",
+      "category_hint": "grid objective typographic",
+      "audiences": [
+        "design",
+        "architecture",
+        "museum",
+        "cultural",
+        "b2b"
+      ],
+      "use_when": [
+        "Objectivity and grid discipline",
+        "Data and facts lead"
+      ],
+      "avoid_when": [
+        "Emotional consumer branding",
+        "Playful product"
+      ],
+      "materials": 1,
+      "hierarchy": "grid and type scale",
+      "keywords": [
+        "grid",
+        "objective",
+        "rational",
+        "helvetica",
+        "editorial",
+        "institutional"
+      ]
+    },
+    {
+      "id": "brutalism",
+      "family": "visual-style",
+      "label": "Brutalism",
+      "category_hint": "raw structure exposed",
+      "audiences": [
+        "developer-tool",
+        "art",
+        "portfolio"
+      ],
+      "use_when": [
+        "A statement",
+        "Honesty about mechanics",
+        "Developer tools"
+      ],
+      "avoid_when": [
+        "Trust-critical surfaces",
+        "Finance health government checkout"
+      ],
+      "materials": 1,
+      "hierarchy": "weight and position",
+      "keywords": [
+        "raw",
+        "exposed",
+        "honest",
+        "bold",
+        "hard"
+      ],
+      "safety_note": "Never on trust-critical surfaces"
+    },
+    {
+      "id": "neo-brutalism",
+      "family": "visual-style",
+      "label": "Neo-Brutalism",
+      "category_hint": "bold borders candy fills",
+      "audiences": [
+        "consumer",
+        "creative",
+        "education"
+      ],
+      "use_when": [
+        "Energy with legibility",
+        "Consumer tools with personality"
+      ],
+      "avoid_when": [
+        "Enterprise regulated surfaces",
+        "Thick borders eat space"
+      ],
+      "materials": 1,
+      "hierarchy": "thick borders and offset shadow",
+      "keywords": [
+        "bold",
+        "playful",
+        "candy",
+        "sticker",
+        "loud"
+      ]
+    },
+    {
+      "id": "glassmorphism",
+      "family": "visual-style",
+      "label": "Glassmorphism",
+      "category_hint": "frosted translucent blur",
+      "audiences": [
+        "media",
+        "maps",
+        "dashboard"
+      ],
+      "use_when": [
+        "Chrome over content worth seeing",
+        "Layered depth"
+      ],
+      "avoid_when": [
+        "Dense text forms tables",
+        "Low-power devices",
+        "Tight contrast"
+      ],
+      "materials": 1,
+      "hierarchy": "layering and depth",
+      "keywords": [
+        "frosted",
+        "blur",
+        "translucent",
+        "glass",
+        "depth"
+      ]
+    },
+    {
+      "id": "liquid-glass",
+      "family": "platform-material",
+      "label": "Liquid Glass",
+      "category_hint": "apple adaptive material controls",
+      "audiences": [
+        "apple-platform",
+        "media",
+        "spatial"
+      ],
+      "use_when": [
+        "Native-feeling floating controls over dynamic content",
+        "Apple platforms"
+      ],
+      "avoid_when": [
+        "Content layers",
+        "Reading surfaces",
+        "Claims of true refraction on web"
+      ],
+      "materials": 1,
+      "hierarchy": "adaptivity and float",
+      "keywords": [
+        "apple",
+        "adaptive",
+        "translucent",
+        "controls",
+        "chrome",
+        "2025"
+      ]
+    },
+    {
+      "id": "neumorphism",
+      "family": "visual-style",
+      "label": "Neumorphism",
+      "category_hint": "soft extruded embossed",
+      "audiences": [
+        "consumer",
+        "gadget",
+        "decorative"
+      ],
+      "use_when": [
+        "Single material soft cluster",
+        "Well-lit decorative controls"
+      ],
+      "avoid_when": [
+        "Forms that must be unmistakable",
+        "Low contrast tolerance"
+      ],
+      "materials": 1,
+      "hierarchy": "emboss and recess",
+      "keywords": [
+        "soft",
+        "extruded",
+        "embossed",
+        "tactile",
+        "monochrome"
+      ]
+    },
+    {
+      "id": "claymorphism",
+      "family": "visual-style",
+      "label": "Claymorphism",
+      "category_hint": "puffy inflated friendly",
+      "audiences": [
+        "consumer",
+        "education",
+        "onboarding"
+      ],
+      "use_when": [
+        "Friendly onboarding",
+        "Playful brand systems"
+      ],
+      "avoid_when": [
+        "Dense dashboards",
+        "Professional tools",
+        "Data-heavy screens"
+      ],
+      "materials": 1,
+      "hierarchy": "inflation and shadow",
+      "keywords": [
+        "puffy",
+        "inflated",
+        "friendly",
+        "toy",
+        "soft"
+      ]
+    },
+    {
+      "id": "material",
+      "family": "platform-material",
+      "label": "Material",
+      "category_hint": "google elevation ripple",
+      "audiences": [
+        "android",
+        "cross-platform"
+      ],
+      "use_when": [
+        "Android apps",
+        "Familiar tested system"
+      ],
+      "avoid_when": [
+        "Brand-differentiated marketing"
+      ],
+      "materials": 1,
+      "hierarchy": "elevation",
+      "keywords": [
+        "android",
+        "google",
+        "elevation",
+        "ripple",
+        "dynamic-color"
+      ]
+    },
+    {
+      "id": "flat",
+      "family": "visual-style",
+      "label": "Flat",
+      "category_hint": "solid geometry type-driven",
+      "audiences": [
+        "product",
+        "icon-system",
+        "marketing"
+      ],
+      "use_when": [
+        "Information-dense tools",
+        "Fast-loading sites with strong type"
+      ],
+      "avoid_when": [
+        "Physical depth matters"
+      ],
+      "materials": 0,
+      "hierarchy": "color and type",
+      "keywords": [
+        "flat",
+        "solid",
+        "geometry",
+        "no-shadow"
+      ]
+    },
+    {
+      "id": "maximalism",
+      "family": "visual-style",
+      "label": "Maximalism",
+      "category_hint": "expressive dense",
+      "audiences": [
+        "culture",
+        "music",
+        "fashion"
+      ],
+      "use_when": [
+        "Identity is abundance",
+        "Culture brands"
+      ],
+      "avoid_when": [
+        "Productivity finance health",
+        "Cognitive load budget"
+      ],
+      "materials": 2,
+      "hierarchy": "color and placement",
+      "keywords": [
+        "dense",
+        "expressive",
+        "bold",
+        "layered"
+      ]
+    },
+    {
+      "id": "terminal",
+      "family": "visual-style",
+      "label": "Terminal",
+      "category_hint": "monospace status box-drawing",
+      "audiences": [
+        "developer-tool",
+        "observability",
+        "devops"
+      ],
+      "use_when": [
+        "Monospace and status are native",
+        "Developer tools"
+      ],
+      "avoid_when": [
+        "Consumer products",
+        "Hostile read"
+      ],
+      "materials": 0,
+      "hierarchy": "monospace grid",
+      "keywords": [
+        "monospace",
+        "console",
+        "status",
+        "phosphor",
+        "devtools"
+      ]
+    },
+    {
+      "id": "japandi",
+      "family": "visual-style",
+      "label": "Japandi",
+      "category_hint": "calm natural muted",
+      "audiences": [
+        "wellness",
+        "lifestyle",
+        "premium"
+      ],
+      "use_when": [
+        "Calm premium lifestyle",
+        "Quiet luxury"
+      ],
+      "avoid_when": [
+        "Urgent dense high-contrast operations"
+      ],
+      "materials": 1,
+      "hierarchy": "negative space",
+      "keywords": [
+        "calm",
+        "natural",
+        "muted",
+        "quiet",
+        "wellness",
+        "scandinavian"
+      ]
+    },
+    {
+      "id": "art-deco",
+      "family": "period",
+      "label": "Art Deco",
+      "category_hint": "1920s geometric gold",
+      "audiences": [
+        "luxury",
+        "hospitality",
+        "launch"
+      ],
+      "use_when": [
+        "Luxury and ceremony",
+        "Hospitality"
+      ],
+      "avoid_when": [
+        "Utility software",
+        "Everyday workflows"
+      ],
+      "materials": 1,
+      "hierarchy": "geometric ornament",
+      "keywords": [
+        "luxury",
+        "gold",
+        "geometric",
+        "ceremony",
+        "1920s"
+      ]
+    },
+    {
+      "id": "retro",
+      "family": "period",
+      "label": "Retro Mid-Century",
+      "category_hint": "americana googie cream mustard",
+      "audiences": [
+        "food",
+        "culture",
+        "lifestyle"
+      ],
+      "use_when": [
+        "Nostalgic brand",
+        "Mid-century reference"
+      ],
+      "avoid_when": [
+        "Trust-critical surfaces"
+      ],
+      "materials": 1,
+      "hierarchy": "badge and shape",
+      "keywords": [
+        "retro",
+        "mid-century",
+        "cream",
+        "mustard",
+        "badge"
+      ]
+    },
+    {
+      "id": "y2k",
+      "family": "genre",
+      "label": "Y2K",
+      "category_hint": "dotcom chrome gel",
+      "audiences": [
+        "culture",
+        "music",
+        "gaming"
+      ],
+      "use_when": [
+        "Millennium nostalgia",
+        "Playful",
+        "Gaming"
+      ],
+      "avoid_when": [
+        "Banking health government"
+      ],
+      "materials": 2,
+      "hierarchy": "gloss and chrome",
+      "keywords": [
+        "y2k",
+        "chrome",
+        "gel",
+        "millennium",
+        "dotcom",
+        "gloss"
+      ]
+    },
+    {
+      "id": "vaporwave",
+      "family": "genre",
+      "label": "Vaporwave",
+      "category_hint": "vhs sunset chrome",
+      "audiences": [
+        "culture",
+        "music"
+      ],
+      "use_when": [
+        "Nostalgic genre is the point"
+      ],
+      "avoid_when": [
+        "Trust-critical"
+      ],
+      "materials": 2,
+      "hierarchy": "sunset and chrome",
+      "keywords": [
+        "vaporwave",
+        "vhs",
+        "sunset",
+        "nostalgia"
+      ]
+    },
+    {
+      "id": "cyberpunk",
+      "family": "genre",
+      "label": "Cyberpunk",
+      "category_hint": "neon noir glitch",
+      "audiences": [
+        "gaming",
+        "culture",
+        "music"
+      ],
+      "use_when": [
+        "Thematic world is the point"
+      ],
+      "avoid_when": [
+        "Banking health government",
+        "Dense reading"
+      ],
+      "materials": 2,
+      "hierarchy": "neon and darkness",
+      "keywords": [
+        "neon",
+        "cyberpunk",
+        "glitch",
+        "noir",
+        "dark"
+      ]
+    },
+    {
+      "id": "frutiger-aero",
+      "family": "period",
+      "label": "Frutiger Aero",
+      "category_hint": "glossy nature-tech aqua",
+      "audiences": [
+        "culture",
+        "lifestyle"
+      ],
+      "use_when": [
+        "2004 to 2013 nostalgia"
+      ],
+      "avoid_when": [
+        "Trust-critical"
+      ],
+      "materials": 2,
+      "hierarchy": "gloss and nature",
+      "keywords": [
+        "glossy",
+        "aqua",
+        "nature",
+        "2000s",
+        "aero"
+      ]
+    },
+    {
+      "id": "memphis",
+      "family": "period",
+      "label": "Memphis",
+      "category_hint": "squiggle terrazzo pastel",
+      "audiences": [
+        "culture",
+        "creative"
+      ],
+      "use_when": [
+        "Postmodern play is the reference"
+      ],
+      "avoid_when": [
+        "Enterprise regulated"
+      ],
+      "materials": 2,
+      "hierarchy": "shape and pattern",
+      "keywords": [
+        "squiggle",
+        "terrazzo",
+        "pastel",
+        "postmodern",
+        "playful"
+      ]
+    },
+    {
+      "id": "corporate-memphis",
+      "family": "genre",
+      "label": "Corporate Memphis",
+      "category_hint": "flat vector figures",
+      "audiences": [
+        "saas",
+        "onboarding",
+        "hr"
+      ],
+      "use_when": [
+        "Optimistic illustration system"
+      ],
+      "avoid_when": [
+        "Dense dashboards",
+        "Trust-critical"
+      ],
+      "materials": 1,
+      "hierarchy": "illustration and color",
+      "keywords": [
+        "illustration",
+        "bendy",
+        "optimistic",
+        "onboarding"
+      ]
+    },
+    {
+      "id": "hand-drawn",
+      "family": "visual-style",
+      "label": "Hand-Drawn",
+      "category_hint": "sketch wobbly inked",
+      "audiences": [
+        "education",
+        "creative",
+        "portfolio"
+      ],
+      "use_when": [
+        "Sketchbook voice",
+        "Education"
+      ],
+      "avoid_when": [
+        "Regulated",
+        "High-density"
+      ],
+      "materials": 1,
+      "hierarchy": "ink and doodle",
+      "keywords": [
+        "sketch",
+        "wobbly",
+        "ink",
+        "paper",
+        "doodle"
+      ]
+    },
+    {
+      "id": "pixel",
+      "family": "genre",
+      "label": "Pixel",
+      "category_hint": "sprite limited palette",
+      "audiences": [
+        "gaming",
+        "creative"
+      ],
+      "use_when": [
+        "Sprite discipline is the point"
+      ],
+      "avoid_when": [
+        "Reading surfaces",
+        "Trust-critical"
+      ],
+      "materials": 1,
+      "hierarchy": "pixel grid",
+      "keywords": [
+        "pixel",
+        "sprite",
+        "8bit",
+        "retro-game"
+      ]
+    },
+    {
+      "id": "futuristic-hud",
+      "family": "genre",
+      "label": "Futuristic HUD",
+      "category_hint": "telemetry sci-fi brackets",
+      "audiences": [
+        "gaming",
+        "aerospace",
+        "data"
+      ],
+      "use_when": [
+        "Instrument panel is the point"
+      ],
+      "avoid_when": [
+        "Reading surfaces"
+      ],
+      "materials": 2,
+      "hierarchy": "telemetry and brackets",
+      "keywords": [
+        "hud",
+        "sci-fi",
+        "telemetry",
+        "radar",
+        "instrument"
+      ]
+    },
+    {
+      "id": "spatial",
+      "family": "interaction-paradigm",
+      "label": "Spatial UI",
+      "category_hint": "depth environment immersive",
+      "audiences": [
+        "immersive",
+        "media",
+        "xr"
+      ],
+      "use_when": [
+        "Immersive content",
+        "3D media"
+      ],
+      "avoid_when": [
+        "Text-heavy work"
+      ],
+      "materials": 1,
+      "hierarchy": "depth and anchoring",
+      "keywords": [
+        "spatial",
+        "immersive",
+        "depth",
+        "xr",
+        "visionos"
+      ]
+    },
+    {
+      "id": "bento",
+      "family": "layout-pattern",
+      "label": "Bento Grid",
+      "category_hint": "modular grid overview",
+      "audiences": [
+        "saas",
+        "marketing",
+        "dashboard"
+      ],
+      "use_when": [
+        "Feature overview",
+        "Dashboard where grid is IA"
+      ],
+      "avoid_when": [
+        "Long reading",
+        "Narrative flow"
+      ],
+      "materials": 0,
+      "hierarchy": "module size",
+      "keywords": [
+        "bento",
+        "modules",
+        "grid",
+        "overview",
+        "cards"
+      ]
+    },
+    {
+      "id": "split-hero",
+      "family": "layout-pattern",
+      "label": "Split Hero",
+      "category_hint": "two column hero media",
+      "audiences": [
+        "saas",
+        "product"
+      ],
+      "use_when": [
+        "Copy plus product visual",
+        "Clear single action"
+      ],
+      "avoid_when": [
+        "No real product visual"
+      ],
+      "materials": 0,
+      "hierarchy": "split balance",
+      "keywords": [
+        "split",
+        "hero",
+        "two-column"
+      ]
+    },
+    {
+      "id": "master-detail",
+      "family": "layout-pattern",
+      "label": "Master-Detail",
+      "category_hint": "list plus pane",
+      "audiences": [
+        "product",
+        "operations",
+        "email"
+      ],
+      "use_when": [
+        "Browsing many items",
+        "Operational tools"
+      ],
+      "avoid_when": [
+        "Simple single-item views"
+      ],
+      "materials": 0,
+      "hierarchy": "list and pane",
+      "keywords": [
+        "list",
+        "pane",
+        "split",
+        "master-detail"
+      ]
+    },
+    {
+      "id": "command-palette",
+      "family": "interaction-paradigm",
+      "label": "Command Palette",
+      "category_hint": "keyboard actions search",
+      "audiences": [
+        "developer-tool",
+        "product"
+      ],
+      "use_when": [
+        "Expert audience",
+        "Many actions"
+      ],
+      "avoid_when": [
+        "First-time users without vocabulary"
+      ],
+      "materials": 0,
+      "hierarchy": "overlay search",
+      "keywords": [
+        "command",
+        "keyboard",
+        "palette",
+        "search",
+        "actions"
+      ]
+    },
+    {
+      "id": "progressive-disclosure",
+      "family": "interaction-paradigm",
+      "label": "Progressive Disclosure",
+      "category_hint": "reveal advanced stepwise",
+      "audiences": [
+        "product",
+        "onboarding",
+        "settings"
+      ],
+      "use_when": [
+        "Complex forms",
+        "Most users need few fields"
+      ],
+      "avoid_when": [
+        "Simple flows"
+      ],
+      "materials": 0,
+      "hierarchy": "staged reveal",
+      "keywords": [
+        "disclosure",
+        "advanced",
+        "steps",
+        "wizard",
+        "settings"
+      ]
+    }
+  ]
+}

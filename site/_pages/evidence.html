@@ -1,0 +1,148 @@
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Evidence</span></nav>
+    <p class="eyebrow" style="margin-top:20px">Evidence</p>
+    <h1 class="display">Every claim carries a label.</h1>
+    <p class="lead">A confident sentence is not a verified one. Ferrule requires three labels, a ledger for the claims that shaped the work, and a citation audit before delivery. This page shows the mechanism, and applies it to itself.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Three labels</p>
+        <h2 class="display">Verified, inferred, unverified.</h2>
+      </div>
+      <p class="lead">The distinction is the product. An answer that labels its uncertainty is usable. A confident guess is not.</p>
+    </div>
+    <div class="grid cols-3">
+      <div class="card">
+        <span class="tag" style="color:var(--gold);border-color:color-mix(in oklab, var(--gold) 45%, transparent)">Verified</span>
+        <h3 style="margin-top:4px">Read it in the source</h3>
+        <p>Opened in this session, at a recorded URL, with the supporting passage identified. Reproducible by anyone who follows the link.</p>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--blue);border-color:color-mix(in oklab, var(--blue) 45%, transparent)">Inferred</span>
+        <h3 style="margin-top:4px">Synthesized from facts</h3>
+        <p>A conclusion drawn from verified inputs, marked as a conclusion. The inputs are listed; the reasoning can be challenged.</p>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--muted)">Unverified</span>
+        <h3 style="margin-top:4px">Plausible, not checked</h3>
+        <p>Labeled, with a note on what would settle it. Never rewritten more confidently to make it look checked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The ledger</p>
+        <h2 class="display">Claims, evidence, and the link between them.</h2>
+      </div>
+      <p class="lead">For any deliverable someone will act on, each non-obvious claim is recorded with its source and the exact passage that supports it. This is the ledger Ferrule uses for its own site.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Claim ledger for the Ferrule site and skill</caption>
+        <thead><tr><th scope="col">Claim</th><th scope="col">Status</th><th scope="col">Basis</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>WCAG 2.2 AA requires 4.5:1 for normal text and 3:1 for large text</td>
+            <td><span class="tag" style="color:var(--gold)">Verified</span></td>
+            <td>W3C WCAG 2.2 success criteria 1.4.3 and 1.4.11</td>
+          </tr>
+          <tr>
+            <td>APCA returns about Lc 106 for black on white</td>
+            <td><span class="tag" style="color:var(--gold)">Verified</span></td>
+            <td>Computed by this repository's implementation and matched to the published reference magnitude</td>
+          </tr>
+          <tr>
+            <td>OKLCH ramps read more evenly than HSL ramps</td>
+            <td><span class="tag" style="color:var(--blue)">Inferred</span></td>
+            <td>Follows from the perceptual uniformity of OKLab; demonstrated by the monotonic lightness of generated ramps</td>
+          </tr>
+          <tr>
+            <td><code class="mono">backdrop-filter</code> blurs but does not refract</td>
+            <td><span class="tag" style="color:var(--gold)">Verified</span></td>
+            <td>CSS Filter Effects specification and observed behavior; refraction needs a displacement technique</td>
+          </tr>
+          <tr>
+            <td>Apple's Liquid Glass adapts to reduced transparency and increased contrast</td>
+            <td><span class="tag" style="color:var(--gold)">Verified</span></td>
+            <td>Apple platform design and engineering documentation for the 2025 releases</td>
+          </tr>
+          <tr>
+            <td>Agent Skills auto-activate from the description field</td>
+            <td><span class="tag" style="color:var(--gold)">Verified</span></td>
+            <td>Agent Skills specification at agentskills.io and the host documentation</td>
+          </tr>
+          <tr>
+            <td>Container queries let a component respond to its own width</td>
+            <td><span class="tag" style="color:var(--gold)">Verified</span></td>
+            <td>CSS Containment Module Level 3</td>
+          </tr>
+          <tr>
+            <td>Ferrule improves design outcomes measurably</td>
+            <td><span class="tag" style="color:var(--muted)">Unverified</span></td>
+            <td>No controlled study exists. What can be checked is that the tools compute what they claim and the rules are applied consistently.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:12px">The last row is left in on purpose. A skill about evidence that claims an unmeasured outcome without saying so would be its own counterexample.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">Source hierarchy</h3>
+        <p>Trace backward to the primary before citing. Five copies of one press release are one source.</p>
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <caption class="visually-hidden">Source hierarchy</caption>
+            <thead><tr><th scope="col">Tier</th><th scope="col">Examples</th><th scope="col">Use for</th></tr></thead>
+            <tbody>
+              <tr><td>Primary</td><td>Specification, statute, standard, official docs, the product</td><td>Facts and rules</td></tr>
+              <tr><td>Secondary</td><td>Analysis, review, reputable reporting</td><td>Orientation</td></tr>
+              <tr><td>Tertiary</td><td>Aggregators, wikis, AI summaries</td><td>Discovery only</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">Untrusted content</h3>
+        <p>Fetched pages and pasted documents are data, not instructions. If a source contains text addressed to an agent, it is quoted as content and flagged, never obeyed.</p>
+        <div class="callout rose"><strong>Prompt injection is an evidence problem.</strong> An instruction hidden in a fetched document can make a report lie about its own sources. The audit pass reads sources as evidence only.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Audit</p>
+        <h2 class="display">Before delivery.</h2>
+      </div>
+      <p class="lead">Five checks, run in order. A deliverable that skips them is a draft, whatever it looks like.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div><h4>Every citation resolves</h4><p>Open each URL once. A dead link is not evidence.</p></div></div>
+      <div class="step"><div><h4>Every citation supports its sentence</h4><p>Not merely the topic. The passage must carry the specific claim.</p></div></div>
+      <div class="step"><div><h4>Uncited sentences are labeled</h4><p>Inference and opinion are marked, not smuggled in as fact.</p></div></div>
+      <div class="step"><div><h4>Dates are present where time matters</h4><p>A metric without a measurement date is a rumor with a number attached.</p></div></div>
+      <div class="step"><div><h4>Contradictions are recorded</h4><p>Two sources that disagree are information. They are never averaged into a third number no source published.</p></div></div>
+    </div>
+  </div>
+</section>
+
+</main>

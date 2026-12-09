@@ -1,0 +1,41 @@
+{
+  "name": "ferrule",
+  "displayName": "Ferrule",
+  "version": "1.0.0",
+  "description": "Design intelligence for coding agents: art direction, composition, color, typography, interface craft, motion, and evidence. Loads automatically on interface work.",
+  "author": {
+    "name": "Zynu",
+    "url": "https://github.com/izynu"
+  },
+  "homepage": "https://ferrule.izynu.dev/",
+  "repository": "https://github.com/izynu/ferrule",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "design-system",
+    "typography",
+    "color",
+    "accessibility",
+    "oklch",
+    "wcag",
+    "apca",
+    "ui",
+    "motion",
+    "frontend",
+    "skill"
+  ],
+  "defaultEnabled": true,
+  "skills": [
+    "./skill/"
+  ],
+  "commands": {
+    "ferrule-audit": {
+      "source": "./commands/audit.md",
+      "description": "Scan a path for mechanical anti-slop violations and report contrast facts"
+    },
+    "ferrule-palette": {
+      "source": "./commands/palette.md",
+      "description": "Derive an OKLCH ramp and semantic tokens from a seed color"
+    }
+  }
+}

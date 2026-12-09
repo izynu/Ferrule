@@ -1,0 +1,189 @@
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Type</span></nav>
+    <p class="eyebrow" style="margin-top:20px">Typography</p>
+    <h1 class="display">Small type, set properly, loaded without shifting.</h1>
+    <p class="lead">The scale below is the one this site runs on. Each specimen is live, so the headline face and the body face are doing the job here rather than in a card that says they could.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Specimen</p>
+        <h2 class="display">Newsreader and Instrument Sans.</h2>
+      </div>
+      <p class="lead">One serif display face with optical sizing, one grotesque for interface and body, one mono for data. Three roles, two families plus a utility face, which is the practical maximum.</p>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card" style="padding:28px">
+        <span class="kicker">Display · Newsreader</span>
+        <p style="font-family:var(--font-display);font-size:2.2rem;line-height:1.05;letter-spacing:-0.035em;color:var(--text);margin-top:8px">
+          A measured voice<br>for <em style="color:var(--gold-soft)">serious</em> work.
+        </p>
+        <p class="small muted" style="margin-top:14px">Old-style serif, variable optical size 6 to 72, weights 300 to 600, italic. Designed for reading at length and for headlines that carry a point of view.</p>
+        <p class="mono small" style="color:var(--faint);margin-top:10px">OFL-1.1 · <a href="https://fonts.google.com/specimen/Newsreader" style="text-decoration:underline">source</a></p>
+      </div>
+      <div class="card" style="padding:28px">
+        <span class="kicker">Interface · Instrument Sans</span>
+        <p style="font-size:1.05rem;line-height:1.55;color:var(--text-2);margin-top:10px">
+          Body copy at 15px with a 1.6 line height. A grotesque with closed apertures and a sturdy rhythm, chosen for labels, tables, and long UI text at the sizes people actually use.
+        </p>
+        <p style="font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--gold);margin-top:14px">Field label · 12px</p>
+        <p class="mono small" style="color:var(--faint);margin-top:10px">OFL-1.1 · <a href="https://fonts.google.com/specimen/Instrument+Sans" style="text-decoration:underline">source</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The scale</p>
+        <h2 class="display">Sizes that ship.</h2>
+      </div>
+      <p class="lead">The site's own tokens, shown at their real size. Body is 15px. Nothing is inflated to feel premium; hierarchy comes from weight, space, and color.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Type scale tokens and their usage</caption>
+        <thead><tr><th scope="col">Token</th><th scope="col">Size</th><th scope="col">Weight</th><th scope="col">Use</th></tr></thead>
+        <tbody>
+          <tr><td class="num">--text-xs</td><td class="num">11px</td><td class="num">500 mono</td><td>Eyebrows, captions, kickers</td></tr>
+          <tr><td class="num">--text-sm</td><td class="num">13px</td><td class="num">400</td><td>Meta, table text, nav</td></tr>
+          <tr><td class="num">--text-base</td><td class="num">15px</td><td class="num">400</td><td>Body, UI labels</td></tr>
+          <tr><td class="num">--text-md</td><td class="num">17px</td><td class="num">400</td><td>Lead paragraphs</td></tr>
+          <tr><td class="num">--text-lg</td><td class="num">21px</td><td class="num">500</td><td>Card titles</td></tr>
+          <tr><td class="num">--text-xl</td><td class="num">26px</td><td class="num">400 display</td><td>Subheads</td></tr>
+          <tr><td class="num">--text-2xl</td><td class="num">30 to 42px</td><td class="num">400 display</td><td>Section headlines</td></tr>
+          <tr><td class="num">--text-3xl</td><td class="num">38 to 62px</td><td class="num">400 display</td><td>Page headline</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">Pairing on one axis</h3>
+        <p>Ferrule pairs along a single contrast axis. Two neutral grotesques together read as a mistake; a serif display against a grotesque body reads as a decision. The data layer ships 66 curated pairings with rationale, so a suggestion is a recorded pairing, not an invention.</p>
+        <ul>
+          <li>Serif display with sans text: editorial or premium, the serif carries voice.</li>
+          <li>Mono accents with sans body: technical products, mono reserved for code and data.</li>
+          <li>High-contrast display with neutral body: culture and brand-led marketing.</li>
+        </ul>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>curated pairing</span></div>
+        <pre><code>python3 scripts/decide.py pair \
+  --heading newsreader
+
+<span class="tok-com"># newsreader + inter [reading-app]</span>
+<span class="tok-com"># optical-size editorial serif in a</span>
+<span class="tok-com"># product shell built on a UI grotesque</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Loading</p>
+        <h2 class="display">No invisible text, no shift.</h2>
+      </div>
+      <p class="lead">A font that loads late and moves the page is worse than a system font that loads instantly. These are the declarations this site uses.</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="code">
+        <div class="code-bar"><span>@font-face with matched fallback metrics</span><button class="copy" type="button" data-copy="font-face">Copy</button></div>
+        <pre><code id="font-face">@font-face {
+  font-family: <span class="tok-str">"Body"</span>;
+  src: url(<span class="tok-str">"/fonts/body-var.woff2"</span>) format(<span class="tok-str">"woff2"</span>);
+  font-weight: <span class="tok-num">400</span> <span class="tok-num">700</span>;
+  font-display: swap;
+  size-adjust: <span class="tok-num">96%</span>;
+  ascent-override: <span class="tok-num">92%</span>;
+  descent-override: <span class="tok-num">22%</span>;
+}</code></pre>
+      </div>
+      <div class="prose">
+        <h4>Rules that prevent layout shift</h4>
+        <ul>
+          <li>Preload only the face used in the first viewport.</li>
+          <li>Match fallback metrics with <code class="mono">size-adjust</code> and the ascent and descent overrides.</li>
+          <li>Subset to the scripts and ranges actually shipped.</li>
+          <li>Use a variable font instead of four static files.</li>
+          <li>Measure CLS before and after; do not assume swap is free.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">Numerals carry meaning</h3>
+        <p>Tables align because figures are tabular. Prose does not need them. The difference is one declaration and it is the one people forget.</p>
+        <div class="table-wrap" style="margin-top:16px">
+          <table>
+            <caption class="visually-hidden">Tabular versus proportional figures</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col">Tabular</th><th scope="col">Proportional</th></tr></thead>
+            <tbody>
+              <tr><td>Q1</td><td class="num">1,204.50</td><td style="font-variant-numeric:proportional-nums">1,204.50</td></tr>
+              <tr><td>Q2</td><td class="num">911.75</td><td style="font-variant-numeric:proportional-nums">911.75</td></tr>
+              <tr><td>Q3</td><td class="num">10,488.00</td><td style="font-variant-numeric:proportional-nums">10,488.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>figures</span></div>
+        <pre><code><span class="tok-com">/* tables and prices */</span>
+td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+<span class="tok-com">/* prose stays proportional */</span>
+p { font-variant-numeric: proportional-nums; }</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Shortlist</p>
+        <h2 class="display">Constrained by fact, not fame.</h2>
+      </div>
+      <p class="lead">The data layer records script coverage, license, variable axes, and a source URL per family. A shortlist is filtered before it is scored, so a font that fails a constraint never appears with a high score.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Example shortlist for a dashboard in Latin script</caption>
+        <thead><tr><th scope="col">Family</th><th scope="col">License</th><th scope="col">Category</th><th scope="col">Why it scored</th></tr></thead>
+        <tbody>
+          <tr><td>Inter</td><td class="num">OFL-1.1</td><td>sans-serif</td><td>UI tag, neutral classification, variable with optical size</td></tr>
+          <tr><td>Source Sans 3</td><td class="num">OFL-1.1</td><td>sans-serif</td><td>UI tag, humanist, broad script coverage</td></tr>
+          <tr><td>Geist</td><td class="num">OFL-1.1</td><td>sans-serif</td><td>Neutral grotesque, variable, Latin to Cyrillic</td></tr>
+          <tr><td>Asap</td><td class="num">OFL-1.1</td><td>sans-serif</td><td>UI tag, variable, compact at small sizes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:12px">Generated by <code class="mono">decide.py fonts --project dashboard --script latin --tone neutral</code> against the repository's font data.</p>
+  </div>
+</section>
+
+</main>

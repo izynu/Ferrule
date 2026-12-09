@@ -1,0 +1,38 @@
+{
+  "name": "ferrule",
+  "owner": {
+    "name": "Zynu",
+    "url": "https://github.com/izynu"
+  },
+  "metadata": {
+    "description": "Ferrule, a design intelligence skill for coding agents.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "ferrule",
+      "source": "./",
+      "description": "Design intelligence for coding agents: art direction, composition, color, typography, interface craft, motion, and evidence. Loads automatically on interface work.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Zynu",
+        "url": "https://github.com/izynu"
+      },
+      "homepage": "https://ferrule.izynu.dev/",
+      "repository": "https://github.com/izynu/ferrule",
+      "license": "MIT",
+      "keywords": [
+        "design",
+        "design-system",
+        "typography",
+        "color",
+        "accessibility",
+        "oklch",
+        "wcag",
+        "ui",
+        "motion",
+        "frontend"
+      ]
+    }
+  ]
+}

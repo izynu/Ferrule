@@ -1,0 +1,131 @@
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Install</span></nav>
+    <p class="eyebrow" style="margin-top:20px">Install</p>
+    <h1 class="display">One folder. It loads when the work needs it.</h1>
+    <p class="lead">Ferrule is a standard Agent Skill. There is no daemon, no key, and no build step in the skill itself. The optional tools are a single Python file that uses only the standard library.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">User level: available in every project</h3>
+        <p>The recommended install. Copy the skill folder into your user skills directory. Every session, in every repository, can then see Ferrule.</p>
+        <div class="code" style="margin-top:12px">
+          <div class="code-bar"><span>shell</span><button class="copy" type="button" data-copy="cmd-user">Copy</button></div>
+          <pre><code id="cmd-user">git clone https://github.com/izynu/ferrule.git
+mkdir -p ~/.claude/skills
+cp -R ferrule/skill/ferrule ~/.claude/skills/ferrule</code></pre>
+        </div>
+        <h3>Project level: shared with a repository</h3>
+        <p>Commit the skill with the project so every contributor gets the same method. Use this when the design rules are part of the codebase's standards.</p>
+        <div class="code" style="margin-top:12px">
+          <div class="code-bar"><span>shell</span><button class="copy" type="button" data-copy="cmd-proj">Copy</button></div>
+          <pre><code id="cmd-proj">mkdir -p .claude/skills
+cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule</code></pre>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="callout blue">
+          <strong>It does not need to be invoked.</strong> The skill's description is written for automatic activation on interface work: pages, components, layout, color, type, motion, review, and research that informs a design decision. You do not type a command to use it.
+        </div>
+        <div class="callout">
+          <strong>Other agents.</strong> Any tool that reads the Agent Skills format can load the folder. The references are plain markdown and the tools are plain Python, so nothing depends on a specific host.
+        </div>
+        <div class="card">
+          <span class="kicker">Requirements</span>
+          <h3>Almost none</h3>
+          <ul class="small" style="display:grid;gap:6px;color:var(--text-2)">
+            <li>An agent that can read repository files.</li>
+            <li>Python 3.11 or newer, optional, for the tools.</li>
+            <li>No network access for the core guidance.</li>
+            <li>No third-party packages.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The tools</p>
+        <h2 class="display">Deterministic, offline, inspectable.</h2>
+      </div>
+      <p class="lead">One CLI with seven commands. It never calls the network and gives identical output for identical input, so a design note can be reproduced by a reviewer.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Ferrule command line commands</caption>
+        <thead><tr><th scope="col">Command</th><th scope="col">Produces</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">palette --seed</td><td>An 11-step OKLCH ramp with hex, UI-band flags, and contrast checks</td></tr>
+          <tr><td class="mono">contrast --pairs</td><td>WCAG 2.2 ratio and APCA Lc for every pair, with a verdict</td></tr>
+          <tr><td class="mono">theme --seed</td><td>Semantic light and dark tokens with gate results attached</td></tr>
+          <tr><td class="mono">route --brief</td><td>A ranked shortlist of visual directions with reasons</td></tr>
+          <tr><td class="mono">fonts --project</td><td>A constraint-filtered font shortlist from the verified data</td></tr>
+          <tr><td class="mono">pair --heading</td><td>Curated pairings only, each with rationale</td></tr>
+          <tr><td class="mono">audit &lt;path&gt;</td><td>Mechanical anti-slop violations in markup and copy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">What a session looks like</h3>
+        <p>You ask for a settings page. The agent classifies it as a Page-tier task, reads the existing tokens, and runs the passes. You get a report at the end with what was verified and what was not.</p>
+        <div class="steps" style="margin-top:20px">
+          <div class="step"><div><h4>You describe the work normally</h4><p>No skill name, no special syntax. "Build a billing settings page with the existing tokens."</p></div></div>
+          <div class="step"><div><h4>The skill picks its depth</h4><p>Page tier: all seven passes, a lightweight plan, no design document nobody asked for.</p></div></div>
+          <div class="step"><div><h4>Tokens are computed</h4><p>Palette and contrast come from the tool if a new color is needed, or from the project's tokens if it is not.</p></div></div>
+          <div class="step"><div><h4>You get a verification report</h4><p>Rendered widths, keyboard path, computed contrast, and anything blocked, stated plainly.</p></div></div>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>repository layout</span></div>
+        <pre><code>ferrule/
+├── skill/ferrule/
+│   ├── SKILL.md
+│   ├── references/     <span class="tok-com">8 files, on demand</span>
+│   └── examples/
+├── scripts/
+│   ├── decide.py       <span class="tok-com">7 commands, stdlib</span>
+│   ├── audit.py
+│   └── build_site.py
+├── data/
+│   ├── routes.json     <span class="tok-com">31 directions</span>
+│   ├── fonts.json      <span class="tok-com">165 records</span>
+│   └── pairings.json   <span class="tok-com">66 pairs</span>
+├── site/               <span class="tok-com">this site, static</span>
+└── docs/</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="glass" style="padding:clamp(24px,4vw,44px);display:grid;gap:20px;justify-items:start">
+      <p class="eyebrow" style="margin:0">Verified vs claimed</p>
+      <h2 class="display" style="font-size:clamp(1.6rem,3vw,2.2rem);max-width:24ch">The skill will tell you what it did not test.</h2>
+      <p class="lead">A report that says only "done" is unfinished. Ferrule requires three buckets, and the audit script refuses to build the site if a mechanical violation slips in.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/izynu/ferrule">Get the repository</a>
+        <a class="btn" href="method.html">Read the seven passes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>

@@ -1,0 +1,32 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site
+        run: python3 scripts/build_site.py
+      - name: Audit repository
+        run: python3 scripts/audit.py
+      - name: Check token contrast
+        run: python3 scripts/check_contrast.py
+      - name: Verify CLI commands run
+        run: |
+          python3 scripts/decide.py palette --seed "#C4707F" > /dev/null
+          python3 scripts/decide.py contrast --pairs "#000,#fff" > /dev/null
+          python3 scripts/decide.py theme --seed "#C4707F" --mode both > /dev/null
+          python3 scripts/decide.py route --brief "dashboard" > /dev/null
+          python3 scripts/decide.py fonts --project dashboard --top 3 > /dev/null
+          python3 scripts/decide.py pair --heading newsreader > /dev/null
