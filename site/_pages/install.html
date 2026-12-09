@@ -34,6 +34,11 @@ cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule</code></pre>
         <div class="callout blue">
           <strong>It does not need to be invoked.</strong> The skill's description is written for automatic activation on interface work: pages, components, layout, color, type, motion, review, and research that informs a design decision. You do not type a command to use it.
         </div>
+        <div class="card">
+          <span class="kicker">Why a skill, not a plugin</span>
+          <h3>The right unit</h3>
+          <p class="small" style="color:var(--text-2)">A plugin is for packaging several skills, agents, hooks, or servers together. Ferrule is one method, so it ships as one skill that every project can load. The plugin manifest exists only as a convenience: it adds two commands for people who want them.</p>
+        </div>
         <div class="callout">
           <strong>Other agents.</strong> Any tool that reads the Agent Skills format can load the folder. The references are plain markdown and the tools are plain Python, so nothing depends on a specific host.
         </div>

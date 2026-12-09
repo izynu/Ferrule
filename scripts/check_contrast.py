@@ -34,6 +34,9 @@ PAIRS = [
     ("focus ring on bg", "#e2aab4", "#08090d", 3.0),
     ("primary btn text", "#f7e6e9", "#2a161c", 4.5),
     ("mono comment on code bg", "#5f6470", "#05060a", 3.0),
+    ("faint label on bg", "#7a7f8b", "#08090d", 4.5),
+    ("faint label on surface", "#7a7f8b", "#13161e", 4.5),
+    ("danger accent on surface", "#c2686d", "#0e1016", 4.5),
 ]
 
 

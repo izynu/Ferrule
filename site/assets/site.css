@@ -15,7 +15,7 @@
   --text: #e9e7e2;
   --text-2: #b3b5bd;
   --muted: #8a8e99;
-  --faint: #5f6470;
+  --faint: #7a7f8b;
 
   --rose: #c4707f;
   --rose-soft: #d89aa5;
@@ -25,7 +25,7 @@
   --chrome-mid: #a9adb8;
   --chrome-lo: #5a5f6b;
   --blue: #8fa9c9;
-  --red: #b4575c;
+  --red: #c2686d;
   --pink: #d3a0b4;
   --lilac: #a99bc4;
 
@@ -43,8 +43,8 @@
   --text-md: 1.0625rem;   /* 17px */
   --text-lg: 1.3125rem;   /* 21px */
   --text-xl: 1.625rem;    /* 26px */
-  --text-2xl: clamp(1.9rem, 3.4vw, 2.6rem);
-  --text-3xl: clamp(2.4rem, 5vw, 3.9rem);
+  --text-2xl: clamp(1.75rem, 2.6vw, 2.2rem);
+  --text-3xl: clamp(2.15rem, 3.9vw, 3.05rem);
 
   --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
   --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
