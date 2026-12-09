@@ -1,6 +1,6 @@
 ---
 name: ferrule
-description: Design and build interfaces that hold their weight. Use whenever a task touches visual design, layout, color, typography, UI components, motion, front-end review, or research that informs a design decision, even when the user does not name a style. Covers art direction and style routing (minimalism through Liquid Glass, brutalism, editorial, bento, spatial), OKLCH color systems with WCAG and APCA gates, family pairing and web font loading, responsive grids and container queries, the full interaction state matrix, motion with reduced-motion paths, and evidence-backed copy. Enforces a verification pass and refuses fabricated metrics, fake social proof, emoji icons, and purple-gradient defaults.
+description: Design guidance for any task that produces or evaluates a visual surface. Use when building or changing pages, layouts, components, or design systems; when choosing colors, fonts, spacing, or motion; when a UI looks generic, templated, or default and needs a direction specific to the subject; when reviewing contrast, accessibility, or responsive behavior; or when a design decision rests on a claim that needs a verifiable source. Covers art direction, OKLCH color with WCAG and APCA gates, type pairing and loading, interaction states, liquid glass, motion, and evidence. Refuses fabricated metrics, fake social proof, emoji icons, and purple-gradient defaults.
 license: MIT
 compatibility: Reads repository files and optional Python 3.11+ scripts. No network access or third-party packages are required for the core guidance.
 metadata:
@@ -202,6 +202,30 @@ Unless the product's own brand system explicitly calls for it, do not produce:
 - Placeholder body copy in a deliverable.
 - Em dashes in interface copy (use a comma, a colon, or a period).
 
+## Gotchas
+
+Facts that contradict the reasonable default. Check these before concluding the code is
+correct.
+
+- `overflow: hidden` on `body` hides a horizontal overflow bug rather than fixing it. Find
+  the item that refuses to shrink; a grid or flex child with `1fr` needs `min-width: 0`.
+- A token declared on a child selector wins on that subtree, so a theme swap on `:root`
+  never reaches it. Declare colour and font tokens on `:root` or a theme block.
+- Any ancestor with `opacity < 1`, `filter`, or `clip-path` creates a backdrop root and
+  silently kills `backdrop-filter` below it. Use `background-color` alpha, never `opacity`.
+- A glass surface's real background is the blurred composite behind it. Contrast measured
+  against the token alone is not the contrast the user sees.
+- `font-display: swap` reflows if fallback metrics do not match. Use `optional` for body
+  text, or set `size-adjust` and the metric overrides.
+- Two faces at the same `font-size` are not the same optical size. A face with a smaller
+  x-height needs about that ratio more size, and no amount of weight fixes it.
+- `!important` inside a `prefers-reduced-motion` block is intentional and correct; do not
+  remove it as a code smell.
+- A chroma value near 0.16 is not displayable at every hue. Gold tops out near 0.113 and
+  teal near 0.094 at mid lightness; the browser silently remaps the hue.
+- Emoji in prose are content; emoji as icons are a violation. Review decides which, not a
+  regex.
+
 ## Files in this skill
 
 | Path | Load it when |
@@ -214,5 +238,6 @@ Unless the product's own brand system explicitly calls for it, do not produce:
 | `references/liquid-glass.md` | Translucent surfaces, refraction, fallbacks |
 | `references/motion.md` | Any animation or transition |
 | `references/evidence.md` | Research, sourcing, claims, report structure |
+| `references/gates.md` | Deciding whether a finding blocks a ship |
 | `examples/` | Worked examples and anti-patterns |
 | `scripts/` (repository root) | Deterministic color, type, routing, and audit tools |

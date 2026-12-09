@@ -72,12 +72,13 @@
   <div class="wrap">
     <div class="split wide-left">
       <div class="prose">
-        <h3 style="margin-top:0">Pairing on one axis</h3>
-        <p>Ferrule pairs along a single contrast axis. Two neutral grotesques together read as a mistake; a serif display against a grotesque body reads as a decision. The data layer ships 66 curated pairings with rationale, so a suggestion is a recorded pairing, not an invention.</p>
+        <h4>Pairing needs a measurement</h4>
+        <p>Instrument Sans has an x-height of 0.510 em and Newsreader 0.426, a ratio of 1.20. Set at the same size, the serif reads as optically smaller, so Newsreader runs at about 1.2x: a 15px body pairs with an 18px minimum display size. Weight does not fix it; only size does.</p>
         <ul>
           <li>Serif display with sans text: editorial or premium, the serif carries voice.</li>
           <li>Mono accents with sans body: technical products, mono reserved for code and data.</li>
           <li>High-contrast display with neutral body: culture and brand-led marketing.</li>
+          <li>A superfamily skips the problem by drawing both faces on one skeleton.</li>
         </ul>
       </div>
       <div class="code">
@@ -109,7 +110,7 @@
   font-family: <span class="tok-str">"Body"</span>;
   src: url(<span class="tok-str">"/fonts/body-var.woff2"</span>) format(<span class="tok-str">"woff2"</span>);
   font-weight: <span class="tok-num">400</span> <span class="tok-num">700</span>;
-  font-display: swap;
+  font-display: optional;
   size-adjust: <span class="tok-num">96%</span>;
   ascent-override: <span class="tok-num">92%</span>;
   descent-override: <span class="tok-num">22%</span>;
@@ -118,11 +119,11 @@
       <div class="prose">
         <h4>Rules that prevent layout shift</h4>
         <ul>
+          <li>Use <code class="mono">font-display: optional</code> for body and UI text: no invisible text, no reflow. Reserve <code class="mono">swap</code> for one small display subset.</li>
           <li>Preload only the face used in the first viewport.</li>
           <li>Match fallback metrics with <code class="mono">size-adjust</code> and the ascent and descent overrides.</li>
-          <li>Subset to the scripts and ranges actually shipped.</li>
-          <li>Use a variable font instead of four static files.</li>
-          <li>Measure CLS before and after; do not assume swap is free.</li>
+          <li>Set a numeric line-height wherever a webfont is used; the fallback metrics differ.</li>
+          <li>Self-host: browser caches are partitioned, so a font CDN only adds a cross-origin round trip.</li>
         </ul>
       </div>
     </div>

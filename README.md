@@ -27,12 +27,12 @@ contrast instead of guesses, and an evidence pass that labels what was actually 
 | Part | Contents |
 |---|---|
 | `skill/ferrule/SKILL.md` | The seven-pass method, scale tiers, universal rules, banned defaults |
-| `skill/ferrule/references/` | Routing, composition, color, typography, interface, liquid glass, motion, evidence |
+| `skill/ferrule/references/` | Routing, composition, color, typography, interface, liquid glass, motion, evidence, gates |
 | `skill/ferrule/examples/` | A worked run and an anti-pattern catalog |
 | `data/routes.json` | 31 visual directions with choose and avoid conditions |
 | `data/fonts.json` | 165 font records, license and source attached |
 | `data/pairings.json` | 66 curated pairings with rationale |
-| `scripts/decide.py` | `palette`, `contrast`, `theme`, `route`, `fonts`, `pair`, `audit` |
+| `scripts/decide.py` | `palette`, `contrast`, `theme`, `route`, `fonts`, `pair`, `audit` (tiered findings) |
 | `scripts/audit.py` | Structural and anti-slop audit for this repository |
 | `scripts/build_site.py` | Static site assembler, no runtime build |
 | `site/` | The project site, eleven pages, dark by default |
@@ -75,6 +75,10 @@ The skill activates from its description. The commands are optional shortcuts.
 | 05 | Surface | One material, full interaction state matrix |
 | 06 | Motion | Only motion that passes the purpose test |
 | 07 | Evidence | Verified, unverified, blocked, stated plainly |
+
+Every rule carries an id and a tier in `references/gates.md`: `floor` (never ships with a
+violation), `reflex` (ships only with a written waiver), `finish` (a note). The audit maps
+mechanical checks to those ids and exits non-zero only for floor and reflex findings.
 
 ## The tools
 

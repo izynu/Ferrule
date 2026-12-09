@@ -8,6 +8,10 @@ any interactive surface.
 Every interactive element has states. Build all of them; a component with only a default
 and a hover is unfinished.
 
+State must be **perceivable**, not just programmatic: users act on visible signifiers, and
+a state announced only to assistive technology but not visible is not a state for most
+users.
+
 | State | What it must show | Notes |
 |---|---|---|
 | Default | Resting appearance | The only one designers usually build |
@@ -45,22 +49,41 @@ Do not remove focus styles without replacing them. `outline: none` on its own is
 - Tab order follows the visual reading order. Fix it with DOM order, not `tabindex="0"`
   scattered through the markup.
 - One `tabindex="0"` per interactive element. Positive `tabindex` values are banned.
+- Tab moves between components; arrow keys move within a composite (tabs, radio group,
+  menu, listbox). A composite exposes exactly one tabbable child through a roving
+  `tabindex`, so Tab does not walk through every option.
 - Every action reachable by pointer is reachable by keyboard, including drag-only ones.
-  Drag needs a second path: buttons, a menu, or arrow-key movement.
+  WCAG 2.2 SC 2.5.7 requires a single-pointer, non-drag alternative unless dragging is
+  essential; provide buttons, a menu, or arrow-key movement.
+- A component receiving focus must not be entirely hidden by author content (SC 2.4.11).
+  Sticky headers, cookie bars, and chat widgets are the usual culprits; set both
+  `scroll-padding-top` and `scroll-margin-top` to the sticky height.
+- Repeated help mechanisms keep the same relative position on every page (SC 3.2.6), and
+  do not ask for the same information twice in one process (SC 3.3.7).
 - Shortcuts are documented in a help surface and are not single-key.
 
 ## 4. Dialogs, popovers, menus
 
 Use native elements first:
 
-- `<dialog>` with `showModal()` gives focus trapping, escape handling, and the backdrop
-  for free. Style `::backdrop`.
+- `<dialog>` with `showModal()` gives focus trapping, escape handling, a `::backdrop`, and
+  inertness of the rest of the page for free. Style `::backdrop`. A hand-built modal must
+  reproduce all four, or it will leak focus and fail screen reader users.
 - Restore focus to the trigger when the dialog closes.
 - Set an accessible name with `aria-labelledby` pointing at the visible title.
 - Escape closes. Outside click closes unless the dialog holds unsaved data.
 - Menus built as `<details>` plus positioned content work well for disclosure. Add role
   semantics and arrow-key movement only when you are implementing a real menu; otherwise
   a list of links styled as a menu is a lie to screen readers.
+
+Choose the mechanism by what it does, not by how it looks:
+
+| Need | Element |
+|---|---|
+| Push inline content open beneath the control | Disclosure (`<details>`, or a button with `aria-expanded`) |
+| Float lightweight content above the page, light dismiss | Popover API (`popover`, `popovertarget`) |
+| Block the page until the user decides | `<dialog>` with `showModal()` |
+| Move focus to a new screen | Navigation, with focus managed on arrival |
 
 ## 5. Forms
 

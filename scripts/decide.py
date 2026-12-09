@@ -181,8 +181,21 @@ def build_ramp(hue: float, peak_chroma: float, steps=11):
     return out
 
 
-def in_ui_band(L, C) -> bool:
-    return 0.55 <= L <= 0.75 and 0.06 <= C <= 0.16
+def in_ui_band(L, C, hue) -> bool:
+    """True when C is inside the UI band AND inside the sRGB-safe budget.
+
+    A flat 0.06 to 0.16 band is not legal for every hue: at L 0.55, gold (h 85)
+    tops out near 0.113 and teal (h 195) near 0.094. The band is therefore an
+    upper bound, and the per-hue gamut budget is the binding constraint.
+    """
+    if not (0.55 <= L <= 0.75 and 0.06 <= C):
+        return False
+    return C <= min(0.16, 0.9 * max_chroma(L, hue)) + 1e-6
+
+
+def max_chroma(L, hue) -> float:
+    """Largest displayable sRGB chroma at this lightness and hue."""
+    return clamp_chroma(L, 0.4, hue)
 
 
 def clamp_chroma(L, C, hue):
@@ -231,11 +244,21 @@ def cmd_palette(args):
     ramp = build_ramp(H, peak)
     rows = []
     for name, (lL, cC, hH) in ramp.items():
+        budget = min(0.16, max_chroma(lL, hH))
         cC = clamp_chroma(lL, cC, hH)
-        ok = in_ui_band(lL, cC)
+        if 0.55 <= lL <= 0.75:
+            verdict = "mid-band" if cC >= 0.06 else "low chroma"
+        elif lL < 0.55:
+            verdict = "text-safe step"
+        else:
+            verdict = "tint step"
+        capped = cC >= budget - 1e-4
         rows.append({"step": name, "oklch": fmt_oklch(lL, cC, hH),
                      "hex": linear_to_hex(oklch_to_linear(lL, cC, hH)),
-                     "ui_band": ok})
+                     "chroma_budget": round(budget, 3),
+                     "mid_band": 0.55 <= lL <= 0.75 and 0.06 <= cC <= budget,
+                     "gamut_capped": capped,
+                     "verdict": verdict})
 
     checks = []
     bg = oklch_to_linear(*ramp["950"])
@@ -252,11 +275,13 @@ def cmd_palette(args):
         return 0
 
     print(f"seed      {fmt_oklch(L, C, H)}  {linear_to_hex(seed)}")
-    print(f"peak C    {peak:.3f}  (UI band 0.06 to 0.16)")
+    print(f"peak C    {peak:.3f}  (band 0.06 to min(0.16, sRGB gamut at hue {H:.0f}))")
     print()
     for r in rows:
-        flag = "" if r["ui_band"] else "  <- outside UI chroma band"
-        print(f"  {r['step']:>3}  {r['oklch']:<32} {r['hex']}{flag}")
+        note = r["verdict"]
+        if r["gamut_capped"]:
+            note += f", capped at gamut {r['chroma_budget']:.3f}"
+        print(f"  {r['step']:>3}  {r['oklch']:<32} {r['hex']}  {note}")
     print()
     print("contrast checks (WCAG AA needs 4.5 text, 3.0 large/UI)")
     for c in checks:
@@ -453,25 +478,31 @@ def cmd_pair(args):
 
 
 AUDIT_RULES = [
-    ("purple-gradient", r"linear-gradient\([^)]*(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|6d28d9|7e22ce)|violet|purple|indigo)",
+    ("purple-gradient", "r03", r"linear-gradient\([^)]*(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|6d28d9|7e22ce)|violet|purple|indigo)",
      "purple or violet gradient used as a design default"),
-    ("pill-button", r"(?:width|height):\s*9999?px",
+    ("pill-button", "r04", r"(?:width|height):\s*9999?px",
      "pill geometry on a button; use a measured radius unless the brand specifies a capsule"),
-    ("emoji-icon", "[\U0001F300-\U0001FAFF☀-➿]",
+    ("emoji-icon", "f12", "[\U0001F300-\U0001FAFF☀-➿]",
      "emoji in markup; use a real icon set"),
-    ("fake-review", r"(?i)(trusted by|as seen in|loved by)[^.\n]{0,24}(?:\d|thousands|millions)\s*(?:\+)?",
+    ("fake-review", "f01", r"(?i)(trusted by|as seen in|loved by)[^.\n]{0,24}(?:\d|thousands|millions)\s*(?:\+)?",
      "social proof claim; remove unless you can link the source"),
-    ("fake-counter", r"(?i)\b\d{1,3}(?:,\d{3})*\+?\s+(?:customers|users|downloads|stars|teams|companies)\b",
+    ("fake-counter", "f01", r"(?i)\b\d{1,3}(?:,\d{3})*\+?\s+(?:customers|users|downloads|stars|teams|companies)\b",
      "usage counter claim; must be measured and dated"),
-    ("placeholder-copy", r"(?i)lorem ipsum",
+    ("placeholder-copy", "f11", r"(?i)lorem ipsum",
      "placeholder copy in a deliverable"),
-    ("em-dash", "—",
+    ("em-dash", "r20", "—",
      "em dash in copy; use a comma, colon, or period"),
-    ("vague-hero", r"(?i)>\s*(?:Welcome to|The future of|Reimagine|Unlock the power|Empower your|Elevate your)",
+    ("vague-hero", "r01", r"(?i)>\s*(?:Welcome to|The future of|Reimagine|Unlock the power|Empower your|Elevate your)",
      "vague hero copy; state what the product does"),
-    ("cursor-custom", r"cursor:\s*url\(",
+    ("cursor-custom", "r11", r"cursor:\s*url\(",
      "custom cursor"),
 ]
+
+TIER = {"f": "floor", "r": "reflex", "s": "finish"}
+
+
+def tier_of(rule_id: str) -> str:
+    return TIER.get(rule_id[:1], "finish")
 
 # Smooth scroll is only a violation when it is global and unguarded: a file that
 # sets scroll-behavior: smooth without an accompanying prefers-reduced-motion
@@ -489,7 +520,9 @@ def cmd_audit(args):
     path = args.path
     files = []
     if os.path.isdir(path):
-        for base, _, names in os.walk(path):
+        for base, dirs, names in os.walk(path):
+            dirs[:] = [d for d in dirs if not d.startswith((".", "_", "node_modules", "__pycache__"))
+                       and d not in ("research", "vendor", "dist")]
             for n in names:
                 if n.endswith((".html", ".css", ".md", ".js", ".jsx", ".tsx", ".astro")):
                     files.append(os.path.join(base, n))
@@ -502,24 +535,27 @@ def cmd_audit(args):
             body = fh.read()
             if SMOOTH.search(body) and not REDUCED_GUARD.search(body):
                 line = body[: SMOOTH.search(body).start()].count("\n") + 1
-                findings.append((fp, line, "scroll-jack",
+                findings.append((fp, line, "scroll-jack", "r11", "reflex",
                                  "smooth scroll without a reduced-motion reset"))
             for i, line in enumerate(body.splitlines(), 1):
                 if POLICY_HINT.search(line):
                     continue
-                for name, pattern, msg in AUDIT_RULES:
+                for name, rule_id, pattern, msg in AUDIT_RULES:
                     if re.search(pattern, line):
-                        findings.append((fp, i, name, msg))
+                        findings.append((fp, i, name, rule_id, tier_of(rule_id), msg))
+    blocking = sum(1 for f in findings if f[4] in ("floor", "reflex"))
     if args.json:
-        print(json.dumps([{"file": f, "line": l, "rule": n, "message": m}
-                          for f, l, n, m in findings], indent=2))
+        print(json.dumps([{"file": f, "line": l, "rule": n, "id": rid, "tier": t, "message": m}
+                          for f, l, n, rid, t, m in findings], indent=2))
     else:
         if not findings:
             print("audit clean: no mechanical anti-slop violations found")
-        for f, l, n, m in findings:
+        for f, l, n, rid, t, m in findings:
             rel = os.path.relpath(f, ROOT)
-            print(f"{rel}:{l}  [{n}]  {m}")
-    return 1 if findings else 0
+            print(f"{rel}:{l}  [{rid} {t}]  {n}: {m}")
+        if findings:
+            print(f"\n{len(findings)} finding(s), {blocking} blocking")
+    return 1 if blocking else 0
 
 
 def build_parser():

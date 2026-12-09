@@ -21,7 +21,7 @@ DATA = os.path.join(ROOT, "data")
 
 REQUIRED_SKILL_REFS = [
     "design-routing.md", "composition.md", "color.md", "typography.md",
-    "interface.md", "liquid-glass.md", "motion.md", "evidence.md",
+    "interface.md", "liquid-glass.md", "motion.md", "evidence.md", "gates.md",
 ]
 SITE_PAGES = [
     "index.html", "method.html", "styles.html", "color.html", "type.html",
@@ -46,26 +46,55 @@ def ok(label):
     checked += 1
 
 
+SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+
+
 def check_frontmatter():
     path = os.path.join(SKILL, "SKILL.md")
-    text = open(path, encoding="utf-8").read()
-    if not text.startswith("---\n"):
-        return fail("SKILL.md missing YAML frontmatter")
+    raw = open(path, "rb").read()
+    if not raw.startswith(b"---"):
+        return fail("SKILL.md must start with --- as the first three bytes, no BOM or blank line")
+    if not raw.startswith(b"---\n"):
+        fail("SKILL.md opening delimiter has trailing content")
+    text = raw.decode("utf-8")
     end = text.find("\n---\n", 4)
     if end == -1:
-        return fail("SKILL.md frontmatter not closed")
+        return fail("SKILL.md frontmatter not closed by a line containing only ---")
     fm = text[4:end]
-    for field in ("name:", "description:", "license:", "metadata:"):
+    try:
+        import yaml
+        parsed = yaml.safe_load(fm)
+    except ImportError:
+        parsed = None
+    except Exception as exc:  # noqa: BLE001
+        return fail(f"SKILL.md frontmatter is not valid YAML: {exc}")
+    if parsed is not None:
+        keys = set(parsed)
+        extra = keys - SPEC_KEYS
+        if extra:
+            fail(f"SKILL.md has non-spec keys: {sorted(extra)}")
+        name = parsed.get("name", "")
+        if name != os.path.basename(SKILL):
+            fail(f"SKILL.md name '{name}' must equal its directory name '{os.path.basename(SKILL)}'")
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name or ""):
+            fail("SKILL.md name must be lowercase kebab-case")
+        desc = parsed.get("description", "")
+        if not (0 < len(desc) <= 1024):
+            fail(f"description must be 1 to 1024 chars, found {len(desc)}")
+        if len(desc) > 700:
+            warn(f"description is {len(desc)} chars; Claude Code truncates the listing near 1,536 with when_to_use, keep it lean")
+        if re.search(r"\b(first|then|next|finally)\b.*\b(then|next)\b", desc, re.I):
+            warn("description reads like a workflow; describe problems and symptoms, not steps")
+        compat = parsed.get("compatibility", "") or ""
+        if len(compat) > 500:
+            fail("compatibility must be at most 500 chars")
+        if parsed.get("license") not in ("MIT", "Apache-2.0", "BSD-3-Clause", "ISC"):
+            warn(f"license '{parsed.get('license')}' is unusual for this repository")
+    for field in ("name:", "description:", "license:"):
         if field not in fm:
             fail(f"SKILL.md frontmatter missing {field}")
-    name = re.search(r"^name:\s*(\S+)", fm, re.M)
-    if not name or name.group(1) != "ferrule":
-        fail("SKILL.md name must be 'ferrule'")
-    desc = re.search(r"^description:\s*(.+)$", fm, re.M)
-    if desc and len(desc.group(1)) < 80:
-        warn("description is short; auto-activation depends on it")
-    if len(text.splitlines()) > 220:
-        fail(f"SKILL.md is {len(text.splitlines())} lines; keep it under 220")
+    if len(text.splitlines()) > 250:
+        fail(f"SKILL.md is {len(text.splitlines())} lines; keep it under 250")
     ok("skill frontmatter")
 
 
@@ -76,7 +105,7 @@ def check_refs():
             fail(f"missing reference {ref}")
             continue
         body = open(p, encoding="utf-8").read()
-        if len(body) < 800:
+        if len(body) < 900:
             warn(f"{ref} looks thin ({len(body)} chars)")
         ok(f"ref {ref}")
 

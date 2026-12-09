@@ -39,12 +39,30 @@ Proximity is a signal. Elements closer together are read as related. If two unre
 blocks sit 8px apart and two related items sit 24px apart, the layout is lying to the
 user.
 
+Make inner spacing strictly smaller than outer spacing, at least 1.5 to 1 (2 to 1 is
+safer): label to its input 8px, input to the next field 16px, field group to the next
+group 32px. If two unrelated blocks share the same gap used inside a block, fix the gap,
+not the border.
+
+Apply vertical rhythm from the parent so components stay context-free:
+
+```css
+.stack > * + * { margin-block-start: var(--flow); }
+.stack-lg > * + * { margin-block-start: calc(var(--flow) * 2); }
+```
+
+where `--flow` is the body line-height (1.5rem for 16px at 1.5). Do not put `margin-bottom`
+on paragraphs, headings, or cards; a trailing margin doubles space inside a padded parent.
+
 Spacing should scale with viewport gently, not aggressively. A fluid gap:
 `clamp(16px, 2.5vw, 28px)`. Avoid scaling text and space with the same curve; text has a
 readability floor.
 
 ## 3. Grid
 
+- **8px layout grid:** snap block dimensions, padding, margins, and gaps to multiples of
+  8. **4px baseline grid:** snap line-heights and text offsets to multiples of 4. With a
+  16px body at 1.5, the line box is 24px, six 4px units, so the two grids agree.
 - **Column grid:** 4 columns at narrow widths, 8 at tablet, 12 at desktop. Gutter at
   16 to 24px. The maximum content width for reading is 60 to 75 characters, not a
   pixel number guessed at a font size.
@@ -57,6 +75,39 @@ readability floor.
 - **Grid is a scaffold, not a rule.** Asymmetry and full-bleed elements are legitimate
   when they serve the hierarchy. Breaking the grid deliberately is different from
   drifting off it.
+- **Never reorder with the grid.** `order` and explicit `grid-*` placement change visual
+  position only; the DOM order still governs tab order and screen reader order. A layout
+  that needs a different visual order needs a different DOM order.
+
+### Overflow
+
+The most common grid bug: a grid or flex item with `1fr` refuses to shrink below its
+content, so one long word, table, or `pre` pushes the page wide. Fix the item, not the
+grid:
+
+```css
+.split > *, .grid > * { min-width: 0; }
+```
+
+For a long token, add `overflow-wrap: anywhere` on the text. Use `overflow-x: clip` on
+`body` only after the real cause is fixed; `hidden` on body masks the bug and creates a
+scroll container.
+
+### Intrinsic card grids
+
+Let the browser decide the column count instead of writing breakpoints:
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--s4);
+}
+```
+
+`auto-fill` keeps empty tracks so items stay aligned; `auto-fit` collapses them so items
+stretch. Use `auto-fit` for a centered gallery, `auto-fill` for a dashboard where
+alignment matters.
 
 ## 4. Modular scale
 
@@ -72,7 +123,18 @@ Pick a ratio and derive sizes from one base. Do not scatter arbitrary values.
 | 1.618 (golden) | Theatrical | Rarely; needs restraint elsewhere |
 
 Round to whole pixels for UI sizes. Use fluid type only between two sizes you actually
-want:
+want, and compute the interpolation rather than guessing:
+
+```
+slope      = (maxSize - minSize) / (maxViewport - minViewport)
+intercept  = minSize - minViewport * slope
+font-size  = clamp(minSize, intercept + slope * 100vw, maxSize)
+```
+
+Example, 16px at 320px viewport rising to 20px at 1440px: slope 0.003571, intercept
+0.9286rem, so `clamp(1rem, 0.9286rem + 0.3571vw, 1.25rem)`. Keep one ratio across the
+steps so the scale stays in tune; changing the ratio per step produces a scale that looks
+correct in isolation and wrong together.
 
 ```css
 --step-0: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);      /* body */

@@ -110,6 +110,30 @@ if two glass panels overlap, one of them should be opaque.
 If a fallback is missing, the control becomes unreadable for exactly the users who asked
 for readability. That is a bug, not a degraded state.
 
+`prefers-reduced-transparency` is unevenly shipped: Chromium from 118, Firefox behind a
+preference, and not guaranteed in Safari. So the media query cannot be the only path.
+Pair it with a persisted user control and have the glass read a single variable:
+
+```css
+@media (prefers-reduced-transparency: reduce),
+       :root[data-transparency="reduced"] {
+  :root { --glass-blur: 0px; --glass-bg: var(--surface-2); }
+}
+.glass { background: var(--glass-bg); }
+```
+
+A settings toggle that sets `data-transparency` covers the browsers where the media
+query never fires.
+
+Motion and contrast for glass:
+
+- Replace translate transitions with fades under `prefers-reduced-motion`; never animate
+  in or out of a blur.
+- Contrast on glass cannot be computed from the token alone, because the effective
+  background is the blurred composite of whatever scrolls behind it. Measure against the
+  lightest and darkest content that can pass behind the control, and if the worst case
+  fails, increase the fill alpha or move the content.
+
 ## 6. Refraction, simulated
 
 A true refraction needs to displace the backdrop by a lens-shaped normal map. CSS cannot
@@ -150,18 +174,33 @@ edge and a brighter outer rim, cheap and stable:
 Prefer B for everything except a deliberately featured surface. A is a demonstration, not
 a default.
 
-## 7. Performance
+## 7. Performance and the backdrop root trap
 
-`backdrop-filter` forces the browser to composite the region behind the element on every
-frame it changes. Rules:
+`backdrop-filter` only samples content within its **backdrop root**. The root is the
+`html` element and any ancestor that creates one. If anything between the glass and the
+page creates a backdrop root, the blur silently samples nothing and the material dies.
+
+Backdrop root triggers, and what to do instead:
+
+| Trigger | Effect | Replace with |
+|---|---|---|
+| `opacity` below 1 on an ancestor | Kills the backdrop | Fade a child text layer, not the glass or its wrapper |
+| `filter` other than none on an ancestor | Kills the backdrop | Use `box-shadow`, not `drop-shadow()` |
+| `clip-path` on an ancestor | Kills the backdrop | Clip a child, not the ancestor |
+| `transform` | Safe; it does not create a backdrop root | Keep it for movement |
+
+Express translucency with `background-color: rgb(... / 0.4)`, never with `opacity`, for
+exactly this reason.
+
+Other cost rules:
 
 - One blurred region per viewport region, not per card.
-- Never animate `backdrop-filter` itself; animate `opacity` or `transform` on the layer.
-- Avoid blur on scrolling containers with many children; it janks on mid-range phones.
-- Cap the blur at 24px; larger radii cost more and rarely look better.
-- Add `will-change: transform` only while a transform is animating, and remove it after.
-- Disable the blur entirely under `prefers-reduced-motion` tablets on low-power devices
-  via a `(update: slow)` media query where supported.
+- Never animate `backdrop-filter`; animate `opacity` on a child or `transform` on the layer.
+- Cap the radius at 24px; larger costs more and rarely looks better.
+- `blur()` takes a Gaussian **standard deviation**, not a visible radius, so 16px here is
+  a wider spread than a 16px `box-shadow` blur. Tune by eye, then state the value.
+- Add `will-change: transform` only while a transform animates, and remove it after.
+- Disable the blur on low-power devices via `(update: slow)` where supported.
 
 ## 8. When not to use it
 

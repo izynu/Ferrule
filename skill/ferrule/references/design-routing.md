@@ -77,12 +77,17 @@ Legitimate combinations:
 
 Illegitimate combinations, and why:
 
-- Glass over every card: no hierarchy, contrast fails, performance dies.
+- Glass over every card: no hierarchy, contrast fails, negative performance.
 - Neo-brutalism inside an enterprise admin: the borders and candy fills fight density.
 - Purple gradient hero with a pill-shaped CTA and a "trusted by" logo row: the default
   template, not a direction.
 - Two materials on one z-plane (clay card with a glass header on top): the depth story
   becomes incoherent.
+
+Record which direction owns the material and which owns the hierarchy. A combination note
+that says "minimal with bento and a little glass" is not a decision; a note that says
+"minimal owns type and surface, bento owns layout, glass only on the floating toolbar"
+is.
 
 ## 4. Deciding under disagreement
 

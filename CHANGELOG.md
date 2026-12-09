@@ -8,6 +8,20 @@ All notable changes to Ferrule are recorded here. The format follows
 
 - _Nothing yet._
 
+### Fixed in 1.0.0 before release
+
+- The UI chroma band was documented as 0.06 to 0.16 flat, which is not displayable at every
+  hue. Gold tops out near 0.113 and teal near 0.094 at mid lightness. The engine now clamps
+  per hue and reports the cap.
+- APCA guidance used a single Lc 75 target. It now uses a role table (body 75, content 60,
+  large 45, UI 30, hairline 15).
+- The type reference now requires x-height compensation when pairing; Instrument Sans and
+  Newsreader differ by 1.20, so the serif runs at 1.2x.
+- The liquid glass reference now covers backdrop roots, which silently disable the effect.
+- The evidence reference now records fetch failures and uses volatility classes for recency.
+- SKILL.md frontmatter is validated against the Agent Skills spec: six keys, exact
+  directory-name match, description length.
+
 ## [1.0.0] - 2026-12-10
 
 First release.

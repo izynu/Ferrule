@@ -28,9 +28,24 @@ Rules that follow from the model:
 
 ## 2. UI chroma budget
 
-Vivid colors vibrate next to text and fatigue the eye. For interface colors in the mid
-lightness band (L 0.55 to 0.75), keep chroma between **0.06 and 0.16**. Above that the
-color reads as a warning or a toy; below 0.06 it reads as gray.
+Vivid colors vibrate next to text and fatigue the eye. The working band for interface
+colors in the mid lightness range (L 0.55 to 0.75) is **0.06 to 0.16**, but 0.16 is not
+safe for every hue. sRGB runs out of color unevenly:
+
+| Hue | Worst-case max chroma at L 0.55 to 0.75 |
+|---|---|
+| Gold, amber (h 75 to 100) | about 0.113 |
+| Teal, cyan (h 185 to 205) | about 0.094 |
+| Green (h 140 to 150) | about 0.152 at the low end |
+| Rose, red (h 10 to 35) | about 0.156 above L 0.72 |
+| Blue, violet (h 240 to 310) | 0.16 is available across most of the band |
+
+So the real rule is `C <= min(0.16, 0.9 x maxChroma(L, hue))`. A gold accent kept at
+0.16 is not bold; it gamut-maps to a duller, slightly different hue than the value you
+wrote, which is worse than choosing 0.11 deliberately. `scripts/decide.py palette` computes
+the per-hue budget and marks any step it had to cap.
+
+Below 0.06 the color reads as gray, which is correct for neutrals and wrong for an accent.
 
 Exception: display-only surfaces (a hero wash, a data visualization series, a large
 illustration) may exceed the band because text does not sit on them at small sizes.
@@ -106,10 +121,23 @@ WCAG 2.2 minimums, checked with computed values, never by eye:
 Compute with `python3 scripts/decide.py contrast "#E8E6E1" "#0A0B0F"` and attach the
 ratio to the design note. Do not estimate by looking.
 
-APCA (WCAG 3 draft) is a better perceptual model for text. Where available, target Lc 75
-or higher for body text and Lc 60 for large text. `scripts/decide.py contrast --apca`
-computes both. Treat APCA as a refinement; WCAG 2.2 ratios remain the shipping gate
-until a standard requires APCA.
+APCA (WCAG 3 draft) is a better perceptual model for text, particularly in dark mode,
+where WCAG 2 ratios overstate contrast for light-on-dark pairs. Thresholds depend on the
+text's role, not one global number. Bronze lookup mode, reference font Helvetica or Arial:
+
+| Role | Minimum Lc |
+|---|---|
+| Body text, 14 to 18px regular | 75 |
+| Content text, 18px to 24px, or larger body | 60 |
+| Large or bold text, 24px and up | 45 |
+| UI component boundaries and icons | 30 |
+| Hairlines and non-text separators | 15 |
+
+Preferred body text is Lc 90. `scripts/decide.py contrast --apca` computes the value;
+check it against the role, not against 75 alone.
+
+WCAG 2.2 remains the shipping gate until a standard adopts APCA. Report both where the
+pair matters, because they diverge most on dark surfaces, and say which one you applied.
 
 ## 7. Dark mode
 
@@ -155,22 +183,37 @@ When used:
 
 ## 10. Metallic and chrome surfaces
 
-Chrome is a gradient with a specular highlight, not a gray fill. A convincing CSS chrome:
+Chrome is an achromatic gradient with a specular highlight, not a gray fill. Keep chroma
+at or below 0.01; above that it stops reading as metal. A working six-stop band:
 
 ```css
 background: linear-gradient(
-  180deg,
-  oklch(0.96 0.004 270) 0%,
-  oklch(0.80 0.012 270) 28%,
-  oklch(0.62 0.016 270) 50%,
-  oklch(0.42 0.014 270) 52%,
-  oklch(0.66 0.012 270) 70%,
-  oklch(0.88 0.008 270) 100%
+  100deg,
+  oklch(0.42 0.006 250) 0%,
+  oklch(0.66 0.008 250) 18%,
+  oklch(0.97 0.002 250) 30%,
+  oklch(0.72 0.006 250) 42%,
+  oklch(0.52 0.008 250) 62%,
+  oklch(0.88 0.004 250) 78%,
+  oklch(0.60 0.006 250) 100%
 );
 ```
 
-The dark band just below the midpoint is the horizon line; without it, metal reads as
-plastic. Apply chrome to small accents (a rule, a numeral, a key), never to body text.
+The hard specular edge comes from repeating a stop (`oklch(0.97 0.002 250) 30% 32%`), not
+from a lighter color. Without a compact highlight the surface reads as plastic. Apply
+chrome to small accents (a rule, a numeral, a key), never to body text.
+
+Iridescence is a conic gradient with a deliberate hue circuit, kept under chroma 0.10 so
+every stop survives gamut mapping:
+
+```css
+background: conic-gradient(from 210deg in oklch longer hue,
+  oklch(0.78 0.10 15), oklch(0.80 0.09 85),
+  oklch(0.76 0.08 195), oklch(0.78 0.10 300), oklch(0.78 0.10 15));
+```
+
+For gradient text, always write a solid `color` first, then the clipped gradient, so the
+text is legible if the clip fails or the user forces colors.
 
 ## 11. Forced colors and high contrast
 

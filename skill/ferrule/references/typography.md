@@ -54,6 +54,35 @@ Never pair two families that are similar but not identical: the eye reads it as 
 mistake, not contrast. A safe rule: if the two families both look like a neutral
 grotesque, use one.
 
+### Compensate for x-height before you ship a pairing
+
+Two faces set at the same font-size do not look the same size. The face with the smaller
+x-height reads as optically smaller, and at 14 to 16px it simply looks like a mistake.
+Measure both before pairing:
+
+```
+x-height ratio = (sxHeight / unitsPerEm) of each face
+```
+
+If the ratios differ by more than about 8 percent, compensate the smaller-x-height face
+upward: `display_px = target_px * (x_large / x_small)`. Do not correct this with
+font-weight; weight changes stroke, not apparent size.
+
+Worked example, measured from the font files:
+
+| Face | x-height | Note |
+|---|---|---|
+| Instrument Sans | 0.510 | UI and body |
+| Newsreader | 0.426 | Display and lead |
+
+Ratio 1.20, so Newsreader must run about 1.2x the sans size: a 15px body pairs with an
+18px minimum display size, and a 17px body with 20.4px. Below that, the serif looks
+undersized. If the compensation would break the size hierarchy, the pairing has failed;
+choose a face with a closer x-height instead of forcing it.
+
+A superfamily (IBM Plex Sans with Plex Serif and Plex Mono) removes the problem because
+the faces are drawn on one skeleton, at the cost of sharing one personality.
+
 Curated pairings live in `data/fonts.json`. `scripts/decide.py pair --heading <slug>`
 returns only pairings that exist in the data, with their rationale.
 
@@ -77,8 +106,13 @@ in a dashboard is wasteful.
 
 ## 5. Set the text properly
 
-- **Measure:** 45 to 75 characters for body. `max-width: 68ch` is a safe default.
-  Secondary columns 40 to 55ch.
+- **Measure:** 45 to 75 characters for body. `max-width: 68ch` is a safe default
+  (Ruder argues for the tighter end, 50 to 60). WCAG 1.4.8 sets the accessible ceiling at
+  80 characters for Latin, 40 for CJK, and requires that text is not justified.
+  Secondary columns 40 to 55ch. Note that `ch` is the advance width of "0", not the
+  average character, so it tracks the typeface but is not a character count: a face with a
+  wide zero (Instrument Sans is 0.63em) reaches the limit in fewer characters than a
+  narrow one.
 - **Line height** falls as size rises: 1.6 at 15px, 1.1 at 44px.
 - **Tracking**: tighten display sizes (`-0.02em` to `-0.03em`), leave body at 0, open
   small caps and all-caps labels (`0.04em` to `0.08em`).
@@ -91,22 +125,38 @@ in a dashboard is wasteful.
 ## 6. Numerals and OpenType
 
 - Tables and prices: `font-variant-numeric: tabular-nums` so columns align.
-- Prose: proportional or oldstyle figures if the family offers them.
+- Prose: `font-variant-numeric: oldstyle-nums proportional-nums` if the family carries
+  oldstyle figures; most sans faces do not, so leave them alone.
 - Fractions: `font-variant-numeric: diagonal-fractions` for recipe or spec content.
 - Case: `font-variant-caps: all-small-caps` only when the family has true small caps;
   synthesized small caps are unacceptable.
-- Stylistic sets: use only when documented by the foundry; do not guess `ss01` behavior.
+- Stylistic sets: `ss01` through `ss20` and character variants `cv01` through `cv99` are
+  per-font. Dump the family's GSUB feature list before using one; never apply a feature
+  the family does not carry, because it silently does nothing or falls back to synthesis.
+- Use the mapped properties (`font-variant-numeric`, `font-variant-caps`,
+  `font-variant-ligatures`) for standard features, and `font-feature-settings` only for
+  `ssXX`, `cvXX`, `zero`, and custom tags.
 
 ## 7. Loading
 
 The goal is no invisible text and no layout shift.
+
+**Choose the right `font-display` per role:**
+
+| Value | Behavior | Use for |
+|---|---|---|
+| `optional` | No block, no shift; if the font does not arrive almost immediately, the fallback stays for that visit | Body and UI text where CLS matters more than the face |
+| `swap` | Up to about 3s invisible, then swap whenever it loads | The one display face whose look is the brand, and only with a small subset and a preload |
+| `block` | Up to about 3s invisible, short swap | Never for body text |
+
+Never use `swap` or `block` for icon fonts. Ship icons as inline SVG.
 
 ```css
 @font-face {
   font-family: "Body";
   src: url("/fonts/body-var.woff2") format("woff2");
   font-weight: 400 700;
-  font-display: swap;
+  font-display: optional;
   size-adjust: 96%;          /* match fallback metrics */
   ascent-override: 92%;
   descent-override: 22%;
@@ -116,17 +166,22 @@ The goal is no invisible text and no layout shift.
 
 Rules:
 
-- **Self-host** for privacy, reliability, and speed where the license allows. Google
-  Fonts CDN is a privacy tradeoff; disclose it if used on a public site.
-- **Preload** only the one face used in the first viewport:
+- **Self-host** for privacy and reliability where the license allows. Browser caches are
+  partitioned per site now, so a third-party CDN no longer shares a cached font across
+  sites; it only adds a cross-origin DNS and TLS step to the critical path.
+- **Preload** one face, the one used above the fold:
   `<link rel="preload" href="/fonts/body-var.woff2" as="font" type="font/woff2" crossorigin>`.
+- **Match fallback metrics** with `size-adjust`, `ascent-override`, and `descent-override`,
+  or use `font-size-adjust` where the fallback family is known. Without this, `swap`
+  reflows the page when the real face arrives.
 - **Subset** to the scripts and ranges you ship. Keep a fallback subset for rare glyphs.
-- **Use `font-display: swap`** and match fallback metrics with `size-adjust`,
-  `ascent-override`, and `descent-override` so the swap does not reflow. Choose the
-  fallback (`Arial`, `Helvetica`, `system-ui`) whose metrics are closest.
+- **Always set a numeric line-height** on any element using a webfont; fallback and webfont
+  vertical metrics differ, and the swap moves content if line-height is `normal`.
 - **Variable fonts** replace multiple static files; use `font-weight` ranges rather than
-  separate imports.
-- **Avoid layout shift** by reserving space; measure CLS before and after.
+  separate imports. Map registered axes to real properties, not
+  `font-variation-settings`: `wght` to `font-weight`, `wdth` to `font-stretch`, `opsz` to
+  `font-optical-sizing: auto`, `ital` to `font-style`. `font-variation-settings` resets
+  every axis you do not name, so reserve it for custom axes.
 
 ## 8. Common failures
 

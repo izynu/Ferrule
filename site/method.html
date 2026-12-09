@@ -294,12 +294,18 @@ python3 scripts/decide.py route \
         <p>Results are reported in three buckets: verified, unverified, blocked. A task without that report is unfinished.</p>
         <div class="callout"><strong>The audit is mechanical.</strong> <code class="mono">scripts/decide.py audit site</code> flags emoji icons, purple gradients, pill radii, fake counters, placeholder copy, em dashes, custom cursors, and global smooth scroll. The qualitative checks stay in review.</div>
       </div>
-      <div class="code">
-        <div class="code-bar"><span>audit</span></div>
-        <pre><code>python3 scripts/decide.py audit site
+      <div class="stack">
+        <div class="code">
+          <div class="code-bar"><span>audit</span></div>
+          <pre><code>python3 scripts/decide.py audit site
 
 <span class="tok-com"># audit clean: no mechanical</span>
 <span class="tok-com"># anti-slop violations found</span></code></pre>
+        </div>
+        <div class="prose">
+          <h4>Every rule has a tier</h4>
+          <p>Findings carry an id and one of three severities, so a reviewer knows what stops a ship and what is a note. <code class="mono">floor</code> never ships with a violation, <code class="mono">reflex</code> ships only with a written waiver, <code class="mono">finish</code> is polish. The full list is in <code class="mono">references/gates.md</code>.</p>
+        </div>
       </div>
     </div>
   </div>
