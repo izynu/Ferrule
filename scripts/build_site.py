@@ -29,6 +29,8 @@ NAV = [
     ("install", "Install"),
 ]
 
+BASE_URL = "https://izynu.github.io/Ferrule"
+
 META = {
     "index": {
         "title": "Ferrule: one skill for design decisions",
@@ -105,7 +107,8 @@ def render(slug: str, body: str) -> str:
     footer = read(os.path.join(PARTIALS, "footer.html"))
     year_placeholder = "{{YEAR}}"
     return (
-        head.replace("{{TITLE}}", meta["title"])
+        head.replace("{{BASE}}", BASE_URL)
+        .replace("{{TITLE}}", meta["title"])
         .replace("{{DESC}}", meta["desc"])
         .replace("{{SLUG}}", slug)
         + header.replace("{{NAV}}", nav_html(slug))

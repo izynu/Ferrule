@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ferrule.izynu.dev/</loc><lastmod>2026-12-10</lastmod><priority>1.0</priority></url>
-  <url><loc>https://ferrule.izynu.dev/method.html</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
-  <url><loc>https://ferrule.izynu.dev/styles.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ferrule.izynu.dev/color.html</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
-  <url><loc>https://ferrule.izynu.dev/type.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ferrule.izynu.dev/motion.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ferrule.izynu.dev/evidence.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
-  <url><loc>https://ferrule.izynu.dev/install.html</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
-  <url><loc>https://ferrule.izynu.dev/privacy.html</loc><lastmod>2026-12-10</lastmod><priority>0.3</priority></url>
-  <url><loc>https://ferrule.izynu.dev/terms.html</loc><lastmod>2026-12-10</lastmod><priority>0.3</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/</loc><lastmod>2026-12-10</lastmod><priority>1.0</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/method.html</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/styles.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/color.html</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/type.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/motion.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/evidence.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/install.html</loc><lastmod>2026-12-10</lastmod><priority>0.9</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/privacy.html</loc><lastmod>2026-12-10</lastmod><priority>0.3</priority></url>
+  <url><loc>https://izynu.github.io/Ferrule/terms.html</loc><lastmod>2026-12-10</lastmod><priority>0.3</priority></url>
 </urlset>

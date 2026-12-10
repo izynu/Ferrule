@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ferrule.izynu.dev/sitemap.xml
+Sitemap: https://izynu.github.io/Ferrule/sitemap.xml

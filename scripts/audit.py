@@ -142,7 +142,7 @@ def check_pages_exist():
             fail(f"missing page {page}")
             continue
         ok(page)
-    for extra in ("404.html", "CNAME", "robots.txt", "sitemap.xml",
+    for extra in ("404.html", "robots.txt", "sitemap.xml",
                   os.path.join("assets", "favicon.svg"),
                   os.path.join("assets", "apple-touch-icon.png")):
         if not os.path.exists(os.path.join(SITE, extra)):
@@ -302,6 +302,10 @@ def check_plugin_manifest():
 
 def check_links_absolute():
     body = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    if "ferrule.izynu.dev" in body:
+        fail("canonical URLs still point at the placeholder domain")
+    if "https://izynu.github.io/Ferrule/" not in body:
+        fail("canonical URLs do not point at the live site")
     for bad in ("https://izynu.github.com", "github.com/izynu/github.com"):
         if bad in body:
             fail(f"malformed repository URL present: {bad}")

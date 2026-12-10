@@ -7,7 +7,7 @@ agent can run and a person can audit.
 Ferrule loads automatically on interface work. No command is required. A two-line spacing
 fix gets a two-minute pass; a new product shell gets the full sequence.
 
-- **Site:** https://ferrule.izynu.dev
+- **Site:** https://izynu.github.io/Ferrule
 - **Format:** [Agent Skills](https://agentskills.io/specification), one `SKILL.md` plus
   eight on-demand references
 - **Tools:** one standard-library Python CLI, no network, no dependencies
