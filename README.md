@@ -1,31 +1,32 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/izynu/Ferrule/main/.github/assets/header.svg" alt="Ferrule: seven passes that bind a design into one coherent surface" width="100%"/>
+<img src="https://raw.githubusercontent.com/izynu/Ferrule/main/.github/assets/header.svg" alt="Ferrule. One agent skill, seven passes." width="100%"/>
 
 <br/>
 
-**One Agent Skill for design work that has to survive review.**
-Seven passes, deterministic tools, and evidence for every claim.
+**Design decisions that hold under use.**
+Seven passes, deterministic tools, evidence for every claim.
 
 <br/>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-c6a15b?style=flat-square&labelColor=08090d)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-e9e7e2?style=flat-square&labelColor=08090d)](CHANGELOG.md)
-[![Checks](https://img.shields.io/badge/checks-33_passing-c4707f?style=flat-square&labelColor=08090d)](scripts/audit.py)
-[![Trigger eval](https://img.shields.io/badge/trigger_eval-0.92_recall-8fa9c9?style=flat-square&labelColor=08090d)](evals/trigger.json)
+[![Checks](https://img.shields.io/badge/repo_checks-34_passing-c4707f?style=flat-square&labelColor=08090d)](scripts/audit.py)
+[![Trigger eval](https://img.shields.io/badge/trigger_recall-0.92-8fa9c9?style=flat-square&labelColor=08090d)](evals/trigger.json)
 [![Format](https://img.shields.io/badge/format-Agent_Skills-a99bc4?style=flat-square&labelColor=08090d)](https://agentskills.io/specification)
 [![Site](https://img.shields.io/badge/site-live-c6a15b?style=flat-square&labelColor=08090d)](https://izynu.github.io/Ferrule/)
 
-<a href="https://izynu.github.io/Ferrule/">Site</a> ·
-<a href="#install">Install</a> ·
-<a href="#the-seven-passes">Method</a> ·
-<a href="#the-tools">Tools</a> ·
-<a href="#what-it-refuses">Rules</a> ·
-<a href="https://izynu.github.io/Ferrule/privacy.html">Privacy</a>
+[Site](https://izynu.github.io/Ferrule/) ·
+[Install](#install) ·
+[Method](#the-seven-passes) ·
+[Tools](#the-tools) ·
+[Rules](#what-it-refuses) ·
+[Privacy](https://izynu.github.io/Ferrule/privacy.html)
 
 </div>
 
 ---
+
 
 ## Why
 
@@ -330,8 +331,6 @@ files and grants no font licence.
 ---
 
 <div align="center">
-
-<img src="https://raw.githubusercontent.com/izynu/Ferrule/main/.github/assets/divider.svg" alt="" width="100%"/>
 
 <sub><a href="https://github.com/izynu/Ferrule/blob/main/LICENSE">MIT</a> ·
 <a href="https://izynu.github.io/Ferrule/privacy.html">Privacy</a> ·
