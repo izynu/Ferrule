@@ -52,26 +52,39 @@ PROBE = r"""
     seen.add(el);
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) continue;
+    let bg = "rgba(0, 0, 0, 0)";
+    let probeEl = el;
+    let depth = 0;
+    while (probeEl && depth < 24) {
+      const pcs = getComputedStyle(probeEl);
+      if (pcs.backgroundColor && !/rgba?\([^)]*,\s*0\)$/.test(pcs.backgroundColor)) {
+        bg = pcs.backgroundColor;
+        break;
+      }
+      probeEl = probeEl.parentElement;
+      depth++;
+    }
+    if (probeEl) {
+      const pcs = getComputedStyle(probeEl);
+      if (pcs.backgroundImage && pcs.backgroundImage !== "none") bg = "image";
+    }
     textNodes.push({
       text: t.slice(0, 40),
       color: cs.color,
-      background: cs.backgroundColor,
+      background: bg,
       size: parseFloat(cs.fontSize),
       weight: cs.fontWeight,
       tag: el.tagName.toLowerCase()
     });
   }
 
+  // Focus is measured by the keyboard walk, not here. Focusing elements in this probe
+  // would move the tab position and corrupt that walk, so this only lists candidates.
   const focusables = [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
     .filter(el => el.tabIndex >= 0 && !el.disabled)
     .map(el => ({
       tag: el.tagName.toLowerCase(),
       name: (el.getAttribute('aria-label') || el.textContent || el.id || '').trim().slice(0, 40),
-      hasVisibleFocus: (() => {
-        el.focus();
-        const s = getComputedStyle(el);
-        return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-      })(),
       tabindex: el.tabIndex
     }));
 
@@ -108,12 +121,52 @@ class BrowserReport:
     viewports: dict = field(default_factory=dict)
     console_errors: list = field(default_factory=list)
     failed_requests: list = field(default_factory=list)
+    axe: dict | None = None
 
     def as_dict(self):
         return asdict(self)
 
 
 _PROBE_STATE: dict = {}
+_PY_INTERPRETER: str | None = None
+
+PROBE_SNIPPET = (
+    "from playwright.sync_api import sync_playwright\n"
+    "with sync_playwright() as p:\n"
+    "    b = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])\n"
+    "    b.close()\n"
+)
+
+
+def _interpreter_works(python: str) -> bool:
+    try:
+        r = subprocess.run([python, "-c", PROBE_SNIPPET], capture_output=True, timeout=40)
+        return r.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def working_interpreter() -> str | None:
+    """Find a Python that can actually drive Chromium.
+
+    A distro-installed playwright often ships without its driver. Rather than degrade
+    silently, look for another interpreter that works and report which one was used.
+    """
+    global _PY_INTERPRETER
+    if _PY_INTERPRETER is not None:
+        return _PY_INTERPRETER or None
+    candidates = [sys.executable]
+    for extra in (os.environ.get("FERRULE_PYTHON"),
+                  "/tmp/pwvenv/bin/python",
+                  os.path.expanduser("~/.ferrule/venv/bin/python")):
+        if extra and extra not in candidates and os.path.exists(extra):
+            candidates.append(extra)
+    for py in candidates:
+        if _interpreter_works(py):
+            _PY_INTERPRETER = py
+            return py
+    _PY_INTERPRETER = ""
+    return None
 
 
 def available() -> tuple[bool, str]:
@@ -167,6 +220,9 @@ def inspect(url: str, headings_only: bool = False, timeout_ms: int = 20000) -> B
     ok, reason = available()
     if not ok:
         return BrowserReport(available=False, reason=reason, url=url)
+    py = working_interpreter()
+    if py and py != sys.executable:
+        return inspect_via_interpreter(py, url, timeout_ms)
     from playwright.sync_api import sync_playwright
 
     report = BrowserReport(available=True, url=url)
@@ -258,6 +314,18 @@ def check_landmarks(report: BrowserReport) -> dict:
             "ok": lm.get("main") == 1 and lm.get("nav", 0) >= 1 and bool(data.get("lang"))}
 
 
+def check_axe(report: BrowserReport) -> dict:
+    """axe-core results. Automated findings are a floor, not a full audit."""
+    a = report.axe
+    if not a:
+        return {"available": False, "reason": "axe did not run", "count": 0, "violations": []}
+    if not a.get("available"):
+        return {"available": False, "reason": a.get("reason", ""), "count": 0, "violations": []}
+    v = a.get("violations", [])
+    return {"available": True, "count": len(v), "violations": v,
+            "serious": [x for x in v if x.get("impact") in ("serious", "critical")]}
+
+
 def check_console(report: BrowserReport) -> dict:
     return {"errors": report.console_errors, "failed_requests": report.failed_requests,
             "clean": not report.console_errors and not report.failed_requests}
@@ -324,6 +392,143 @@ def _parse(css: str):
     return (lin(r), lin(g), lin(b), a)
 
 
+WORKER = r"""
+import json, sys
+sys.path.insert(0, %(root)r)
+from ferrule.engine import browser as B
+url = json.loads(sys.stdin.read())["url"]
+rep = B._inspect_here(url)
+print(json.dumps({"viewports": rep.viewports,
+                  "console": rep.console_errors,
+                  "axe": rep.axe,
+                  "failed": rep.failed_requests}))
+"""
+
+
+def inspect_via_interpreter(python: str, url: str, timeout_ms: int = 20000) -> BrowserReport:
+    """Run the Python backend in an interpreter whose Playwright driver works."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    code = WORKER % {"root": root}
+    try:
+        proc = subprocess.run([python, "-c", code], input=json.dumps({"url": url}),
+                              capture_output=True, text=True, timeout=timeout_ms / 1000 + 60)
+    except subprocess.TimeoutExpired:
+        return BrowserReport(available=False, reason="python worker timed out", url=url)
+    line = next((l for l in proc.stdout.splitlines() if l.strip().startswith("{")), "")
+    if not line:
+        return BrowserReport(available=False,
+                             reason=(proc.stderr or "no output")[-200:], url=url)
+    data = json.loads(line)
+    rep = BrowserReport(available=True, url=url, viewports=data.get("viewports", {}))
+    rep.console_errors = data.get("console", [])
+    rep.failed_requests = data.get("failed", [])
+    rep.axe = data.get("axe")
+    return rep
+
+
+AXE_RUN = r"""
+async () => {
+  const r = await window.axe.run(document, {
+    runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] },
+    resultTypes: ['violations']
+  });
+  return r.violations.map(v => ({
+    id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
+    targets: v.nodes.slice(0,3).map(n => n.target.join(' '))
+  }));
+}
+"""
+
+
+def _axe_path() -> str | None:
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for c in (os.path.join(here, "integrations", "playwright", "node_modules", "axe-core", "axe.min.js"),
+              os.path.join(os.path.dirname(here), "integrations", "playwright", "node_modules",
+                           "axe-core", "axe.min.js")):
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def _run_axe(page) -> dict:
+    path = _axe_path()
+    if not path:
+        return {"available": False, "reason": "axe-core is not installed", "violations": []}
+    try:
+        page.add_script_tag(path=path)
+        violations = page.evaluate(AXE_RUN)
+        return {"available": True, "violations": violations}
+    except Exception as exc:
+        return {"available": False, "reason": f"axe failed: {type(exc).__name__}", "violations": []}
+
+
+def _inspect_here(url: str) -> BrowserReport:
+    """The single-interpreter implementation, used directly or by the worker."""
+    from playwright.sync_api import sync_playwright
+    report = BrowserReport(available=True, url=url)
+    with sync_playwright() as pw:
+        browser = _launch(pw)
+        try:
+            for name, w, h in VIEWPORTS:
+                ctx = browser.new_context(viewport={"width": w, "height": h},
+                                          reduced_motion="reduce")
+                page = ctx.new_page()
+                try:
+                    page.goto(url, wait_until="networkidle", timeout=20000)
+                    data = page.evaluate(PROBE)
+                    data["focusWalk"] = _keyboard_walk(page)
+                    report.viewports[name] = data
+                    if report.axe is None:
+                        report.axe = _run_axe(page)
+                except Exception as exc:
+                    report.viewports[name] = {"error": f"{type(exc).__name__}: {exc}"}
+                ctx.close()
+        finally:
+            browser.close()
+    return report
+
+
+WALK = r"""
+() => {
+  const e = document.activeElement;
+  if (!e || e === document.body) return null;
+  const cs = getComputedStyle(e);
+  return {
+    tag: e.tagName.toLowerCase(),
+    name: (e.getAttribute('aria-label') || e.textContent || e.id || '').trim().slice(0, 40),
+    focusVisible: e.matches(':focus-visible'),
+    outline: cs.outlineStyle + ' ' + cs.outlineWidth,
+    outlineVisible: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0
+  };
+}
+"""
+
+
+def _keyboard_walk(page, limit: int = 40) -> list:
+    """Tab through the page. Programmatic focus never matches :focus-visible, so the
+    only honest measurement is a real key press."""
+    stops = []
+    diagnostics = []
+    try:
+        # Start from a known position so a previous Tab does not skew the walk.
+        page.evaluate("() => { if (document.activeElement && document.activeElement.blur) "
+                      "document.activeElement.blur(); document.body.focus(); }")
+        for _ in range(limit):
+            page.keyboard.press("Tab")
+            s = page.evaluate(WALK)
+            if not s:
+                break
+            key = (s["tag"], s["name"])
+            if stops and key == (stops[0]["tag"], stops[0]["name"]):
+                break  # wrapped to the start
+            stops.append(s)
+    except Exception as exc:
+        if os.environ.get("FERRULE_DEBUG"):
+            print(f"walk failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return stops
+    return stops
+
+
 def node_probe_path() -> str | None:
     """Path to the bundled Node probe, if it is present next to the package."""
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -353,7 +558,7 @@ def inspect_via_node(url: str, timeout_ms: int = 20000) -> BrowserReport:
     ok, reason = node_available()
     if not ok:
         return BrowserReport(available=False, reason=reason, url=url)
-    job = {"url": url, "timeout_ms": timeout_ms,
+    job = {"url": url, "timeout_ms": timeout_ms, "axe": True,
            "viewports": [[n, w, h] for n, w, h in VIEWPORTS]}
     try:
         proc = subprocess.run(
@@ -373,10 +578,53 @@ def inspect_via_node(url: str, timeout_ms: int = 20000) -> BrowserReport:
     report = BrowserReport(available=True, url=url, viewports=data.get("viewports", {}))
     report.console_errors = data.get("console", [])
     report.failed_requests = data.get("failed", [])
+    report.axe = data.get("axe")
     return report
 
 
-def full_report(directory: str) -> dict:
+def lighthouse_path() -> str | None:
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for c in (os.path.join(here, "integrations", "playwright", "lighthouse.js"),
+              os.path.join(os.path.dirname(here), "integrations", "playwright", "lighthouse.js")):
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def lighthouse_available() -> tuple[bool, str]:
+    import shutil
+    if not shutil.which("node"):
+        return False, "node is not installed"
+    p = lighthouse_path()
+    if not p:
+        return False, "lighthouse.js not found"
+    if not os.path.isdir(os.path.join(os.path.dirname(p), "node_modules", "lighthouse")):
+        return False, "lighthouse is not installed; run npm install in integrations/playwright"
+    return True, ""
+
+
+def performance(url: str, form_factor: str = "desktop", timeout_ms: int = 90000) -> dict:
+    """Run Lighthouse. Returns scores, Core Web Vitals and the largest opportunities."""
+    ok, reason = lighthouse_available()
+    if not ok:
+        return {"available": False, "reason": reason}
+    job = {"url": url, "form_factor": form_factor, "timeout_ms": timeout_ms}
+    try:
+        proc = subprocess.run(["node", lighthouse_path()], input=json.dumps(job),
+                              capture_output=True, text=True, timeout=timeout_ms / 1000 + 90)
+    except subprocess.TimeoutExpired:
+        return {"available": False, "reason": "lighthouse timed out"}
+    line = next((l for l in proc.stdout.splitlines() if l.strip().startswith("{")), "")
+    if not line:
+        return {"available": False, "reason": (proc.stderr or "no output")[-200:]}
+    data = json.loads(line)
+    if not data.get("ok"):
+        return {"available": False, "reason": data.get("reason", "lighthouse failed")}
+    return {"available": True, "scores": data["scores"], "metrics": data["metrics"],
+            "opportunities": data["opportunities"], "form_factor": form_factor}
+
+
+def full_report(directory: str, performance_pass: bool = False) -> dict:
     """Serve a directory, inspect it, and summarise every browser check.
 
     Tries the Python binding first, then the Node probe. The backend used is reported
@@ -385,13 +633,19 @@ def full_report(directory: str) -> dict:
     httpd, base = serve(directory)
     try:
         entry = "index.html" if os.path.exists(os.path.join(directory, "index.html")) else ""
+        # Backend order: this interpreter's Playwright, then another interpreter whose
+        # driver works, then the bundled Node probe. The one used is reported.
         py_ok, py_reason = available()
+        backend = "python"
         if py_ok:
-            backend = "python"
             report = inspect(base + entry)
         else:
-            backend = "node"
             report = BrowserReport(available=False, reason=py_reason, url=base + entry)
+        if not report.available:
+            other = working_interpreter()
+            if other and other != sys.executable:
+                report = inspect_via_interpreter(other, base + entry)
+                backend = "python-other"
         if not report.available:
             report = inspect_via_node(base + entry)
             backend = "node"
@@ -399,15 +653,25 @@ def full_report(directory: str) -> dict:
         httpd.shutdown()
     if not report.available:
         return {"available": False, "reason": report.reason}
+    perf = None
+    if performance_pass:
+        # The static server was shut down above, so serve again for the performance pass.
+        httpd2, base2 = serve(directory)
+        try:
+            perf = performance(base2 + entry)
+        finally:
+            httpd2.shutdown()
     return {
         "available": True,
         "backend": backend,
+        "performance": perf,
         "url": report.url,
         "viewports": list(report.viewports),
         "overflow": check_viewport(report),
         "focus": check_focus(report),
         "landmarks": check_landmarks(report),
         "console": check_console(report),
+        "axe": check_axe(report),
         "contrast": check_contrast_rendered(report),
         "report": report.as_dict(),
     }

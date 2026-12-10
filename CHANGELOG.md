@@ -31,6 +31,27 @@ All notable changes to Ferrule are recorded here. The format follows
 - 65 tests, run in CI on Python 3.9 and 3.12, plus a release workflow that builds a wheel
   and smoke-tests it in a clean environment.
 
+### Added after the 1.1.0 package work
+
+- axe-core inside the browser probe, and a `browser` MCP tool. Ten pages scan clean.
+- Lighthouse behind `ferrule perf` and `--perf`, reporting Core Web Vitals and the largest
+  opportunities, plus a `performance` MCP tool.
+- An HTTP MCP transport: loopback by default, refuses a remote bind without
+  `--allow-remote` and a bearer token, no CORS, rate limited.
+- Clean directory URLs on the site: `/method/` instead of `/method.html`.
+- Scroll reveals and cross-document View Transitions, both disabled under reduced motion.
+- A verification page and a limitations page.
+
+### Fixed after the 1.1.0 package work
+
+- The chrome wordmark had `color: transparent`, which is unmeasurable and fails in forced
+  colours. It now has a solid colour, a clip fallback, and a forced-colors path, and the
+  darkest gradient stop clears 4.5:1 in both themes.
+- Every wide table and code block was a scroll region no keyboard user could scroll.
+  The build now emits `tabindex="0"` and a labelled role region.
+- A disabled demo button used `opacity: 0.45`, dropping its text to about 2:1.
+- Scroll reveals used `will-change` permanently, pinning composited layers.
+
 ### Fixed in 1.1.0
 
 - The README claimed 15/20/10 gate rules; the file has 18/25/10. A repository check now

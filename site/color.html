@@ -22,7 +22,8 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <script>
   (function () {
@@ -56,6 +57,7 @@
 <a href="type.html">Type</a>
 <a href="motion.html">Motion</a>
 <a href="evidence.html">Evidence</a>
+<a href="verify.html">Verify</a>
 <a href="install.html">Install</a>
     </nav>
 
@@ -79,6 +81,7 @@
 <li><a href="type.html">Type</a></li>
 <li><a href="motion.html">Motion</a></li>
 <li><a href="evidence.html">Evidence</a></li>
+<li><a href="verify.html">Verify</a></li>
 <li><a href="install.html">Install</a></li>
   </ul>
   <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
@@ -133,7 +136,7 @@
 
         <div>
           <p class="eyebrow" style="margin-bottom:12px">Gate check</p>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
             <table>
               <caption class="visually-hidden">Computed contrast for the generated ramp</caption>
               <thead><tr><th scope="col">Pair</th><th scope="col">WCAG 2.2</th><th scope="col">APCA</th><th scope="col">Verdict</th></tr></thead>
@@ -144,7 +147,7 @@
 
         <div class="code">
           <div class="code-bar"><span>tokens.css</span><button class="copy" type="button" data-copy="token-out">Copy</button></div>
-          <pre><code id="token-out" data-tokens></code></pre>
+          <pre tabindex="0" role="region" aria-label="Code, scrollable"><code id="token-out" data-tokens></code></pre>
         </div>
       </div>
     </div>
@@ -160,7 +163,7 @@
       </div>
       <p class="lead">0.16 is the usual ceiling for interface chroma, but it is not displayable at every hue. At mid lightness, gold tops out near 0.113 and teal near 0.094. Asking for more does not produce a bolder color; the browser quietly remaps it to a duller, slightly different hue.</p>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
       <table>
         <caption class="visually-hidden">Maximum displayable chroma by hue at mid lightness</caption>
         <thead><tr><th scope="col">Hue family</th><th scope="col">Range</th><th scope="col">Practical max chroma</th></tr></thead>
@@ -253,7 +256,7 @@
       </div>
       <div class="code">
         <div class="code-bar"><span>light and dark</span></div>
-        <pre><code>python3 scripts/decide.py theme \
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py theme \
   --seed <span class="tok-str">"#C4707F"</span> --mode both
 
 <span class="tok-com">/* light: text 16.6:1, accent 4.98:1 */</span>

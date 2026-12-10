@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color system | Ferrule</title>
+<meta name="description" content="OKLCH ramps, chroma budgets, WCAG 2.2 and APCA contrast gates. Run the live lab or the command line to produce tokens instead of guessing hex values.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3efe9" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://izynu.github.io/Ferrule/color/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Color system | Ferrule">
+<meta property="og:description" content="OKLCH ramps, chroma budgets, WCAG 2.2 and APCA contrast gates. Run the live lab or the command line to produce tokens instead of guessing hex values.">
+<meta property="og:url" content="https://izynu.github.io/Ferrule/color/">
+<meta property="og:site_name" content="Ferrule">
+<meta property="og:image" content="https://izynu.github.io/Ferrule/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../assets/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("ferrule-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Ferrule home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 7.5h10M7 12h10M7 16.5h6" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span class="brand-name">Ferrule</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="method/">Method</a>
+<a href="styles/">Styles</a>
+<a href="color/" aria-current="page">Color</a>
+<a href="type/">Type</a>
+<a href="motion/">Motion</a>
+<a href="evidence/">Evidence</a>
+<a href="verify/">Verify</a>
+<a href="install/">Install</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" data-menu-toggle type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobile-nav" data-mobile-nav data-open="false" aria-label="Mobile" inert>
+  <ul>
+    <li><a href="method/">Method</a></li>
+<li><a href="styles/">Styles</a></li>
+<li><a href="color/" aria-current="page">Color</a></li>
+<li><a href="type/">Type</a></li>
+<li><a href="motion/">Motion</a></li>
+<li><a href="evidence/">Evidence</a></li>
+<li><a href="verify/">Verify</a></li>
+<li><a href="install/">Install</a></li>
+  </ul>
+  <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
+</nav>
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Color</span></nav>
+    <p class="eyebrow" style="margin-top:20px">Color system</p>
+    <h1 class="display">Ramps you compute, contrast you prove.</h1>
+    <p class="lead">Every swatch below is generated in this browser with the same OKLCH and contrast math as the command line tool. Change the seed, watch the ramp re-derive, and read the gate result instead of trusting a palette's reputation.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="lab">
+      <form class="controls" aria-label="Palette controls">
+        <div class="field">
+          <label for="seed">Seed color</label>
+          <input type="color" id="seed" value="#c4707f" aria-describedby="seed-hint">
+          <span id="seed-hint" class="small muted mono" data-seed-oklch>oklch(0.642 0.107 9)</span>
+        </div>
+        <div class="field">
+          <label for="peak">Peak chroma <output for="peak" data-peak-out>0.134</output></label>
+          <input type="range" id="peak" min="0.04" max="0.22" step="0.002" value="0.134">
+        </div>
+        <div class="field">
+          <label for="hue">Hue <output for="hue" data-hue-out>9</output></label>
+          <input type="range" id="hue" min="0" max="359" step="1" value="9">
+        </div>
+        <div class="field">
+          <label for="harmony">Neutral treatment</label>
+          <select id="harmony">
+            <option value="tinted" selected>Tinted with seed hue</option>
+            <option value="neutral">Pure neutral</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lock">Cap chroma to the sRGB gamut</label>
+          <input type="checkbox" id="lock" checked>
+        </div>
+      </form>
+
+      <div class="stack">
+        <div>
+          <p class="eyebrow" style="margin-bottom:12px">Ramp</p>
+          <div class="swatches" data-swatches aria-live="polite"></div>
+          <p class="small muted" style="margin-top:10px">Click a swatch to copy its hex. Monotonic lightness means every step reads evenly, which is the property HSL ramps lack.</p>
+        </div>
+
+        <div>
+          <p class="eyebrow" style="margin-bottom:12px">Gate check</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
+            <table>
+              <caption class="visually-hidden">Computed contrast for the generated ramp</caption>
+              <thead><tr><th scope="col">Pair</th><th scope="col">WCAG 2.2</th><th scope="col">APCA</th><th scope="col">Verdict</th></tr></thead>
+              <tbody data-gates></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-bar"><span>tokens.css</span><button class="copy" type="button" data-copy="token-out">Copy</button></div>
+          <pre tabindex="0" role="region" aria-label="Code, scrollable"><code id="token-out" data-tokens></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The chroma budget</p>
+        <h2 class="display">The gamut runs out unevenly.</h2>
+      </div>
+      <p class="lead">0.16 is the usual ceiling for interface chroma, but it is not displayable at every hue. At mid lightness, gold tops out near 0.113 and teal near 0.094. Asking for more does not produce a bolder color; the browser quietly remaps it to a duller, slightly different hue.</p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
+      <table>
+        <caption class="visually-hidden">Maximum displayable chroma by hue at mid lightness</caption>
+        <thead><tr><th scope="col">Hue family</th><th scope="col">Range</th><th scope="col">Practical max chroma</th></tr></thead>
+        <tbody>
+          <tr><td>Gold, amber</td><td class="num">75 to 100</td><td class="num">0.113</td></tr>
+          <tr><td>Teal, cyan</td><td class="num">185 to 205</td><td class="num">0.094</td></tr>
+          <tr><td>Green</td><td class="num">140 to 150</td><td class="num">0.152</td></tr>
+          <tr><td>Rose, red</td><td class="num">10 to 35</td><td class="num">0.156</td></tr>
+          <tr><td>Blue, violet</td><td class="num">240 to 310</td><td class="num">0.160</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:12px">Measured by binary search on the sRGB boundary in this repository's engine. The clamp on this page applies the same budget before rendering a swatch.</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>What the ramp enforces</h3>
+        <ul class="small" style="display:grid;gap:8px;color:var(--text-2);margin-top:4px">
+          <li>Lightness steps are evenly spaced and monotonic.</li>
+          <li>Chroma peaks in the middle of the ramp and falls at both ends.</li>
+          <li>Hue is constant; a shifting hue creates an accidental second brand color.</li>
+          <li>Each step is clamped to the sRGB gamut at its own hue and lightness.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What you still have to decide</h3>
+        <ul class="small" style="display:grid;gap:8px;color:var(--text-2);margin-top:4px">
+          <li>Which step is the accent, and what sits on top of it.</li>
+          <li>Whether dark surfaces lift with lightness or with shadow.</li>
+          <li>Which second channel carries status, besides hue.</li>
+          <li>Whether the brand hue survives a high-contrast mode.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Material lab</p>
+        <h2 class="display">Glass is a control layer.</h2>
+      </div>
+      <p class="lead">One blurred region here, over content worth seeing. The fill alpha, blur radius, and saturation lift are the three values that decide whether the material reads as glass or as a milky rectangle.</p>
+    </div>
+
+    <div class="lab">
+      <div class="controls">
+        <div class="field">
+          <label for="alpha">Fill alpha <output for="alpha" data-alpha-out>0.42</output></label>
+          <input type="range" id="alpha" min="0.12" max="0.9" step="0.01" value="0.42">
+        </div>
+        <div class="field">
+          <label for="blur">Blur <output for="blur" data-blur-out>18</output></label>
+          <input type="range" id="blur" min="0" max="40" step="1" value="18">
+        </div>
+        <div class="field">
+          <label for="sat">Saturation <output for="sat" data-sat-out>1.6</output></label>
+          <input type="range" id="sat" min="1" max="2.4" step="0.05" value="1.6">
+        </div>
+        <div class="checkbox">
+          <input type="checkbox" id="nofallback">
+          <label for="nofallback">Simulate no backdrop-filter support</label>
+        </div>
+        <p class="small muted">Below 1.3 the blur reads as milk. Above 2.0 it reads as neon. The top edge highlight is what sells the material.</p>
+        <div class="callout rose" style="font-size:11px">
+          <strong>Backdrop root.</strong> An ancestor with <code class="mono">opacity &lt; 1</code>, <code class="mono">filter</code>, or <code class="mono">clip-path</code> silently disables this blur. Express translucency with background alpha, never with opacity on the element or its wrapper.
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="glass-sample" data-glass>
+          <h3 class="spec-title">Playback controls</h3>
+          <p>Glass belongs on floating chrome over content. Behind this panel is a gradient field and text; the material should blur both, not hide them.</p>
+          <div class="row"><span class="mini">Previous</span><span class="mini">Play</span><span class="mini">Next</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">Dark mode is derived, not inverted</h3>
+        <p>Inverting a light palette produces muddy mid-grays and saturated accents that lose their punch. Ferrule re-derives lightness, raises accent chroma by 10 to 20 percent, and re-runs every gate. The command line emits both modes with the checks attached.</p>
+        <p>A theme switch never uses a long crossfade. It swaps tokens in one frame, which is both calmer and cheaper.</p>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>light and dark</span></div>
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py theme \
+  --seed <span class="tok-str">"#C4707F"</span> --mode both
+
+<span class="tok-com">/* light: text 16.6:1, accent 4.98:1 */</span>
+<span class="tok-com">/* dark:  text 15.6:1, accent 7.19:1 */</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- color math, mirroring scripts/decide.py ---- */
+  var M1 = [[0.4122214708,0.5363325363,0.0514459929],[0.2119034982,0.6806995451,0.1073969566],[0.0883024619,0.2817188376,0.6299787005]];
+  var M2 = [[0.2104542553,0.7936177850,-0.0040720468],[1.9779984951,-2.4285922050,0.4505937099],[0.0259040371,0.7827717662,-0.8086757660]];
+  var M1I = [[4.0767416621,-3.3077115913,0.2309699292],[-1.2684380046,2.6097574011,-0.3413193965],[-0.0041960863,-0.7034186147,1.7076147010]];
+  var M2I = [[1.0,0.3963377774,0.2158037573],[1.0,-0.1055613458,-0.0638541728],[1.0,-0.0894841775,-1.2914855480]];
+
+  function mul(m, v) { return [0,1,2].map(function (i) { return m[i][0]*v[0]+m[i][1]*v[1]+m[i][2]*v[2]; }); }
+  function toLin(c) { c/=255; return c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); }
+  function toSrgb(c) { c=Math.max(0,Math.min(1,c)); return c<=0.0031308 ? 12.92*c : 1.055*Math.pow(c,1/2.4)-0.055; }
+  function hexToLin(hex) {
+    var h=hex.replace("#",""); if(h.length===3) h=h.split("").map(function(c){return c+c;}).join("");
+    return [toLin(parseInt(h.slice(0,2),16)), toLin(parseInt(h.slice(2,4),16)), toLin(parseInt(h.slice(4,6),16))];
+  }
+  function linToHex(rgb) { return "#" + rgb.map(function(c){ var n=Math.round(toSrgb(c)*255); return ("0"+Math.max(0,Math.min(255,n)).toString(16)).slice(-2); }).join(""); }
+  function linToOklch(rgb) {
+    var lms = mul(M1, rgb).map(function(x){ return Math.sign(x)*Math.pow(Math.abs(x),1/3); });
+    var lab = mul(M2, lms);
+    var C = Math.hypot(lab[1], lab[2]);
+    var H = (Math.atan2(lab[2], lab[1]) * 180 / Math.PI + 360) % 360;
+    return [lab[0], C, H];
+  }
+  function oklchToLin(L, C, H) {
+    var h = H * Math.PI / 180;
+    var lms = mul(M2I, [L, C*Math.cos(h), C*Math.sin(h)]).map(function(x){ return x*x*x; });
+    return mul(M1I, lms);
+  }
+  function wcag(a, b) {
+    var ya = 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
+    var yb = 0.2126*b[0]+0.7152*b[1]+0.0722*b[2];
+    var hi = Math.max(ya,yb), lo = Math.min(ya,yb);
+    return (hi+0.05)/(lo+0.05);
+  }
+  function apca(txt, bg) {
+    var yt = 0.2126729*txt[0]+0.7151522*txt[1]+0.0721750*txt[2];
+    var yb = 0.2126729*bg[0]+0.7151522*bg[1]+0.0721750*bg[2];
+    if (Math.abs(yb-yt) < 0.0005) return 0;
+    var out;
+    if (yb > yt) { var s = (Math.pow(yb,0.56)-Math.pow(yt,0.57))*1.14; out = s < 0.1 ? 0 : s-0.027; }
+    else { var r = (Math.pow(yb,0.65)-Math.pow(yt,0.62))*1.14; out = r > -0.1 ? 0 : r+0.027; }
+    return out*100;
+  }
+  function clampChroma(L, C, H) {
+    var lo=0, hi=C;
+    for (var i=0;i<22;i++) {
+      var mid=(lo+hi)/2;
+      var rgb=oklchToLin(L,mid,H);
+      var ok = rgb.every(function(c){ return c>=-0.0005 && c<=1.0005; });
+      if (ok) lo=mid; else hi=mid;
+    }
+    return lo;
+  }
+  var ANCHORS = [[0.975,0.14],[0.950,0.28],[0.900,0.46],[0.820,0.62],[0.710,0.86],[0.630,1.0],[0.550,0.95],[0.470,0.82],[0.380,0.66],[0.300,0.50],[0.210,0.36]];
+  var NAMES = ["50","100","200","300","400","500","600","700","800","900","950"];
+
+  /* ---- elements ---- */
+  var seed = document.getElementById("seed");
+  var peak = document.getElementById("peak");
+  var hue = document.getElementById("hue");
+  var harmony = document.getElementById("harmony");
+  var lock = document.getElementById("lock");
+  var swatchesEl = document.querySelector("[data-swatches]");
+  var gatesEl = document.querySelector("[data-gates]");
+  var tokensEl = document.querySelector("[data-tokens]");
+  var seedOklch = document.querySelector("[data-seed-oklch]");
+
+  function render() {
+    // <input type="color"> normalises invalid input to #000000 before JS sees it,
+    // so the value is always a valid six-digit hex here.
+    var rgb = hexToLin(seed.value);
+    var lch = linToOklch(rgb);
+    var h = harmony.value === "neutral" ? 270 : parseFloat(hue.value);
+    var peakC = parseFloat(peak.value);
+    seedOklch.textContent = "oklch(" + lch[0].toFixed(3) + " " + lch[1].toFixed(3) + " " + Math.round(lch[2]) + ")";
+    document.querySelector("[data-peak-out]").textContent = peakC.toFixed(3);
+    document.querySelector("[data-hue-out]").textContent = Math.round(h);
+
+    var ramp = ANCHORS.map(function (a) {
+      var c = clampChroma(a[0], peakC * a[1], h);
+      if (lock.checked) c = Math.min(0.16, c);
+      return { L: a[0], C: c, H: h };
+    });
+
+    swatchesEl.innerHTML = "";
+    ramp.forEach(function (s, i) {
+      var hex = linToHex(oklchToLin(s.L, s.C, s.H));
+      var inBand = s.L >= 0.55 && s.L <= 0.75 && s.C >= 0.06 && s.C <= 0.16;
+      var el = document.createElement("button");
+      el.type = "button";
+      el.className = "swatch";
+      el.style.background = hex;
+      el.setAttribute("aria-label", "Step " + NAMES[i] + ", " + hex + (inBand ? "" : ", outside the UI chroma band"));
+      el.innerHTML = '<span>' + NAMES[i] + ' ' + hex + '</span>';
+      el.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(hex);
+      });
+      swatchesEl.appendChild(el);
+    });
+
+    var bg = oklchToLin(ramp[10].L, ramp[10].C, ramp[10].H);
+    var text = oklchToLin(ramp[0].L, ramp[0].C, ramp[0].H);
+    var accent = oklchToLin(ramp[5].L, ramp[5].C, ramp[5].H);
+    var pairs = [
+      ["100 on 950", text, bg],
+      ["950 text on 500", bg, accent]
+    ];
+    gatesEl.innerHTML = "";
+    pairs.forEach(function (p) {
+      var w = wcag(p[1], p[2]);
+      var lc = apca(p[1], p[2]);
+      var verdict = w >= 4.5 ? "Passes AA text" : w >= 3 ? "AA large or UI only" : "Fails";
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + p[0] + "</td><td class=\"num\">" + w.toFixed(2) + ":1</td><td class=\"num\">" + lc.toFixed(1) + "</td><td>" + verdict + "</td>";
+      gatesEl.appendChild(tr);
+    });
+
+    var lines = [":root {"];
+    ramp.forEach(function (s, i) {
+      lines.push("  --accent-" + NAMES[i] + ": oklch(" + s.L.toFixed(3) + " " + s.C.toFixed(3) + " " + Math.round(s.H) + ");");
+    });
+    lines.push("  --bg: oklch(0.155 0.008 " + Math.round(h) + ");");
+    lines.push("  --text: oklch(0.925 0.008 " + Math.round(h) + ");");
+    lines.push("  --accent: var(--accent-400);");
+    lines.push("  --on-accent: oklch(0.160 0.020 " + Math.round(h) + ");");
+    lines.push("}");
+    tokensEl.textContent = lines.join("\n");
+  }
+
+  ["input","change"].forEach(function (ev) {
+    [seed, peak, hue, harmony, lock].forEach(function (el) { el.addEventListener(ev, render); });
+  });
+  seed.addEventListener("input", function () {
+    var lch = linToOklch(hexToLin(seed.value));
+    hue.value = Math.round(lch[2]);
+    peak.value = Math.max(0.04, Math.min(0.22, Math.max(0.08, lch[1] * 1.25))).toFixed(3);
+    render();
+  });
+  render();
+
+  /* ---- glass lab ---- */
+  var alpha = document.getElementById("alpha");
+  var blur = document.getElementById("blur");
+  var sat = document.getElementById("sat");
+  var nofb = document.getElementById("nofallback");
+  var glass = document.querySelector("[data-glass]");
+  function renderGlass() {
+    glass.style.setProperty("--g-alpha", alpha.value);
+    glass.style.setProperty("--g-blur", blur.value + "px");
+    glass.style.setProperty("--g-sat", sat.value);
+    glass.classList.toggle("no-fallback", nofb.checked);
+    document.querySelector("[data-alpha-out]").textContent = parseFloat(alpha.value).toFixed(2);
+    document.querySelector("[data-blur-out]").textContent = blur.value;
+    document.querySelector("[data-sat-out]").textContent = parseFloat(sat.value).toFixed(2);
+  }
+  [alpha, blur, sat].forEach(function (el) { el.addEventListener("input", renderGlass); });
+  nofb.addEventListener("change", renderGlass);
+  renderGlass();
+})();
+</script>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./" aria-label="Ferrule home">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+            <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+          </svg>
+          <span class="brand-name">Ferrule</span>
+        </a>
+        <p>One skill that binds design direction, color, type, interface, motion, and evidence into a method an agent can run and a person can audit.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Skill</h2>
+        <ul>
+          <li><a href="method/">The seven passes</a></li>
+          <li><a href="styles/">Style routing</a></li>
+          <li><a href="install/">Install</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Systems</h2>
+        <ul>
+          <li><a href="color/">Color</a></li>
+          <li><a href="type/">Typography</a></li>
+          <li><a href="motion/">Motion</a></li>
+          <li><a href="evidence/">Evidence</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Repository</h2>
+        <ul>
+          <li><a href="https://github.com/izynu/Ferrule">Source</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/blob/main/LICENSE">License</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/issues">Issues</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Ferrule. Released under the MIT license.</span>
+      <span class="links">
+        <a href="privacy/">Privacy</a>
+        <a href="terms/">Terms</a>
+        <a href="https://github.com/izynu/Ferrule">github.com/izynu/Ferrule</a>
+      </span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

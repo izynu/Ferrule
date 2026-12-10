@@ -22,7 +22,8 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <script>
   (function () {
@@ -56,6 +57,7 @@
 <a href="type.html">Type</a>
 <a href="motion.html">Motion</a>
 <a href="evidence.html">Evidence</a>
+<a href="verify.html">Verify</a>
 <a href="install.html">Install</a>
     </nav>
 
@@ -79,6 +81,7 @@
 <li><a href="type.html">Type</a></li>
 <li><a href="motion.html">Motion</a></li>
 <li><a href="evidence.html">Evidence</a></li>
+<li><a href="verify.html">Verify</a></li>
 <li><a href="install.html">Install</a></li>
   </ul>
   <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
@@ -124,7 +127,7 @@
       <p class="lead">Each direction has a context it genuinely fits and a context where it actively harms the product. The avoid column is the part that keeps work honest.</p>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
       <table>
         <caption class="visually-hidden">Direction routing, choose and avoid conditions</caption>
         <thead>
@@ -240,7 +243,7 @@
       </div>
       <div class="code">
         <div class="code-bar"><span>route</span></div>
-        <pre><code>python3 scripts/decide.py route \
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py route \
   --brief <span class="tok-str">"calm premium finance dashboard"</span> \
   --top 4 --json
 

@@ -11,6 +11,8 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "axe-core": "^4.10.2",
+    "lighthouse": "^12.2.1",
     "playwright-core": "^1.55.0"
   }
 }

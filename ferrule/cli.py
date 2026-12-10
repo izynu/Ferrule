@@ -537,9 +537,40 @@ def cmd_proof_export(args):
     return OK
 
 
+def cmd_perf(args):
+    from .engine import browser as B
+    httpd, base = B.serve(_root(args))
+    try:
+        entry = "index.html" if os.path.exists(os.path.join(_root(args), "index.html")) else ""
+        res = B.performance(base + entry, form_factor=args.form_factor)
+    finally:
+        httpd.shutdown()
+    if not res.get("available"):
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"performance checks unavailable: {res.get('reason')}")
+        return FOUND
+    if args.json:
+        print(json.dumps(res, indent=2))
+        return OK
+    scores = {k: round((v or 0) * 100) for k, v in res["scores"].items()}
+    print("scores   " + "  ".join(f"{k} {v}" for k, v in scores.items()))
+    for name, key in (("LCP", "lcp"), ("CLS", "cls"), ("TBT", "tbt"), ("FCP", "fcp")):
+        m = res["metrics"].get(key)
+        if m:
+            print(f"{name:8} {m['display']}")
+    if res["opportunities"]:
+        print("largest opportunities")
+        for o in res["opportunities"][:5]:
+            print(f"  {o['id']:28} {o['saving_ms']} ms")
+    bad = scores.get("performance", 100) < 70
+    return FOUND if bad else OK
+
+
 def cmd_browser(args):
     from .engine import browser as B
-    rep = B.full_report(_root(args))
+    rep = B.full_report(_root(args), performance_pass=getattr(args, "perf", False))
     if not rep.get("available"):
         if args.json:
             print(json.dumps({"available": False, "reason": rep.get("reason")}, indent=2))
@@ -562,7 +593,23 @@ def cmd_browser(args):
     print(f"rendered text   {c['checked']} pairs, {c['count']} below threshold")
     for fl in c["failures"][:5]:
         print(f"   {fl['text'][:30]:32} {fl['ratio']} need {fl['need']} ({fl['viewport']})")
-    bad = rep["overflow"]["overflow"] or f["count"] or not rep["console"]["clean"] or c["count"]
+    ax = rep.get("axe") or {}
+    if ax.get("available"):
+        print(f"axe             {ax['count']} violation(s)"
+              + (f", {len(ax.get('serious', []))} serious" if ax.get("serious") else ""))
+        for v in ax.get("violations", [])[:5]:
+            print(f"   {v['id']:28} {v['impact']:10} {v['nodes']} node(s)")
+    else:
+        print(f"axe             unavailable: {ax.get('reason', 'not run')}")
+    perf = rep.get("performance")
+    if perf:
+        if perf.get("available"):
+            s = {k: round((v or 0) * 100) for k, v in perf["scores"].items()}
+            print(f"lighthouse      " + " ".join(f"{k} {v}" for k, v in s.items()))
+        else:
+            print(f"lighthouse      unavailable: {perf.get('reason', '')}")
+    bad = (rep["overflow"]["overflow"] or f["count"] or not rep["console"]["clean"]
+           or c["count"] or ax.get("count", 0))
     return FOUND if bad else OK
 
 
@@ -593,6 +640,13 @@ def cmd_impact(args):
 def cmd_mcp_serve(args):
     from .integrations.mcp import server
     return server.serve()
+
+
+def cmd_mcp_http(args):
+    from .integrations.mcp import server
+    return server.serve_http(host=args.host, port=args.port,
+                             token=args.token or os.environ.get("FERRULE_MCP_TOKEN"),
+                             allow_remote=args.allow_remote)
 
 
 # --------------------------------------------------------------------------- parser
@@ -683,6 +737,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = prsub.add_parser("export"); s.add_argument("id", nargs="?", default=None); s.add_argument("--out"); s.add_argument("--json", action="store_true"); s.add_argument("--path", default=None); s.set_defaults(func=cmd_proof_export)
 
     br = add("browser", cmd_browser, "inspect the rendered page in a real browser")
+    br.add_argument("--perf", action="store_true", help="also run a Lighthouse pass")
+
+    pf = add("perf", cmd_perf, "run Lighthouse and report Core Web Vitals")
+    pf.add_argument("--form-factor", choices=["mobile", "desktop"], default="mobile")
 
     im = add("impact", cmd_impact, "show what a change affects")
     im.add_argument("--changed", nargs="*", help="paths that changed")
@@ -690,6 +748,12 @@ def build_parser() -> argparse.ArgumentParser:
     mc = sub.add_parser("mcp", help="run the MCP server")
     mcsub = mc.add_subparsers(dest="mcp_cmd")
     s = mcsub.add_parser("serve"); s.set_defaults(func=cmd_mcp_serve)
+    s = mcsub.add_parser("http")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--token", default=None)
+    s.add_argument("--allow-remote", action="store_true")
+    s.set_defaults(func=cmd_mcp_http)
 
     return p
 

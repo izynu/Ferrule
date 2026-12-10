@@ -26,6 +26,7 @@ NAV = [
     ("type", "Type"),
     ("motion", "Motion"),
     ("evidence", "Evidence"),
+    ("verify", "Verify"),
     ("install", "Install"),
 ]
 
@@ -59,6 +60,10 @@ META = {
     "evidence": {
         "title": "Evidence | Ferrule",
         "desc": "Every claim in a Ferrule deliverable is labeled verified, inferred, or unverified. A claim ledger and an audit pass make the difference visible.",
+    },
+    "verify": {
+        "title": "Verification | Ferrule",
+        "desc": "What Ferrule actually checks, how it distinguishes a pass from a thing it could not run, and what it measured on this site.",
     },
     "install": {
         "title": "Install | Ferrule",
@@ -100,6 +105,46 @@ def mobile_nav_html(current: str) -> str:
     return "\n".join(out)
 
 
+CLEAN = True
+
+
+def clean_url(href: str) -> str:
+    """Directory-style URLs: index.html becomes ./, page.html becomes page/."""
+    if not href.endswith(".html") or href.startswith(("http", "//", "mailto:")):
+        return href
+    if href == "index.html":
+        return "./"
+    return href[:-5] + "/"
+
+
+def rewrite_links(html: str) -> str:
+    import re as _re
+
+    def repl(m):
+        return f'href="{clean_url(m.group(1))}"'
+
+    html = _re.sub(r'href="([a-z0-9_-]+\.html)"', repl, html)
+    # assets live at the site root, so a page inside a directory must climb one level
+    html = html.replace('href="assets/', 'href="../assets/')
+    html = html.replace('src="assets/', 'src="../assets/')
+    return html
+
+
+def make_scroll_regions_focusable(html: str) -> str:
+    """Wide tables and code blocks scroll; keyboard users must be able to scroll them."""
+    html = html.replace('<div class="table-wrap">',
+                        '<div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">')
+    html = html.replace('<div class="table-wrap" style="margin-top:16px">',
+                        '<div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable" style="margin-top:16px">')
+    html = html.replace('<pre><code', '<pre tabindex="0" role="region" aria-label="Code, scrollable"><code')
+    html = html.replace('<pre><code', '<pre tabindex="0" role="region" aria-label="Code, scrollable"><code')
+    return html
+
+
+def page_url(slug: str) -> str:
+    return BASE_URL + "/" if slug == "index" else f"{BASE_URL}/{slug}/"
+
+
 def render(slug: str, body: str) -> str:
     meta = META[slug]
     head = read(os.path.join(PARTIALS, "head.html"))
@@ -111,6 +156,7 @@ def render(slug: str, body: str) -> str:
         .replace("{{TITLE}}", meta["title"])
         .replace("{{DESC}}", meta["desc"])
         .replace("{{SLUG}}", slug)
+        .replace("{{CANON}}", page_url(slug))
         + header.replace("{{NAV}}", nav_html(slug))
         .replace("{{MOBILE_NAV}}", mobile_nav_html(slug))
         + body
@@ -125,9 +171,19 @@ def main():
         slug = name[:-5]
         if slug not in META:
             raise SystemExit(f"no metadata for page {slug}")
-        body = read(os.path.join(PAGES, name))
+        body = make_scroll_regions_focusable(read(os.path.join(PAGES, name)))
         out = render(slug, body)
-        target = os.path.join(SITE, f"{slug}.html")
+        if CLEAN and slug == "index":
+            # Home stays at the site root: that is what a server returns for "/".
+            out = rewrite_links(out)
+            out = out.replace("../assets/", "assets/")
+            target = os.path.join(SITE, "index.html")
+        elif CLEAN and slug != "404":
+            out = rewrite_links(out)
+            target = os.path.join(SITE, slug, "index.html")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+        else:
+            target = os.path.join(SITE, f"{slug}.html")
         with open(target, "w", encoding="utf-8") as fh:
             fh.write(out)
         written.append(name)

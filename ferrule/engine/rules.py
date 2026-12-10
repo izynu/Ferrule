@@ -31,12 +31,52 @@ class Page:
 
 @dataclass
 class Context:
+    """Everything a rule may read.
+
+    `rendered` carries optional evidence from `ferrule.engine.browser`. None means
+    the browser never ran. When present it is a dict with these keys, each of which
+    may be absent:
+
+        available: bool
+            Whether the browser actually ran.
+        reason: str
+            Why it did not, when `available` is false.
+        viewports: dict[str, dict] | list[str]
+            Per-viewport probe data (`scrollWidth`, `clientWidth`, `overflowing`,
+            `textNodes`, `focusWalk`). `full_report` also lists the viewport names
+            here, so either shape is accepted.
+        overflow: {"overflow": bool, "detail": tuple | None}
+            Worst horizontal overflow; `detail` is (viewport, overflow_px, elements).
+        focus: {"measured": bool, "total": int, "count": int,
+                "without_focus": list[str]}
+            From a real Tab walk; `measured` is false when no stop was found.
+        contrast: {"checked": int, "count": int,
+                   "failures": [{"text", "ratio", "need", "viewport"}]}
+            Text pairs the browser painted, with inherited backgrounds resolved.
+        measure: {"paragraphs": [{
+                "text": str,              # optional preview
+                "font_px": float,         # computed font-size
+                "width_px": float,        # content-box width of the text column
+                "chars_per_line": float,  # optional, measured from line boxes
+                "line_px": float,         # optional, one line box height
+            }]}
+            Rendered body-text geometry for the reading-measure rules. The probe
+            in `browser.py` does not emit it yet, so r05b and r09 stay UNVERIFIED
+            until a caller supplies it; the `textNodes[].size` values it does emit
+            are a font size with no line box, which is not enough to judge a measure.
+        report: dict
+            Raw `BrowserReport.as_dict()`, used when the summary keys are absent.
+
+    A rule that reads `rendered` degrades to UNVERIFIED when the evidence it needs
+    is absent or empty. No rule reports PASS on missing evidence.
+    """
+
     root: str
     intent: object
     design_system: object
     pages: list[Page] = field(default_factory=list)
     stylesheets: list[tuple[str, str]] = field(default_factory=list)
-    rendered: dict | None = None  # optional browser results
+    rendered: dict | None = None
 
     def text(self) -> str:
         return "\n".join(p.html for p in self.pages)
@@ -75,6 +115,170 @@ def _result(rid, title, status, tier, detail="", measured=None, evidence=None):
     return RuleResult(rid, title, status, tier, detail, measured or {}, evidence or [])
 
 
+# ------------------------------------------------------- rendered evidence helpers
+#
+# The rendered dict has two shapes in practice: `browser.full_report` returns a
+# summary with `overflow`, `focus`, `contrast` and a `viewports` list of names,
+# while a caller may hand over a raw `BrowserReport.as_dict()` whose data lives
+# under `viewports` as a dict. These helpers accept both, and return None rather
+# than a default so a rule can tell "not measured" from "measured clean".
+
+
+def _rendered(ctx: Context) -> dict:
+    r = ctx.rendered
+    return r if isinstance(r, dict) else {}
+
+
+def _viewport_data(ctx: Context) -> dict[str, dict]:
+    """Per-viewport probe data, from the summary or the raw report."""
+    r = _rendered(ctx)
+    vps = r.get("viewports")
+    if isinstance(vps, dict):
+        return {k: v for k, v in vps.items() if isinstance(v, dict)}
+    report = r.get("report")
+    if isinstance(report, dict):
+        inner = report.get("viewports")
+        if isinstance(inner, dict):
+            return {k: v for k, v in inner.items() if isinstance(v, dict)}
+    return {}
+
+
+def _viewport_count(ctx: Context) -> int:
+    """How many viewports the evidence covers, whether names or data were stored."""
+    data = _viewport_data(ctx)
+    if data:
+        return len(data)
+    vps = _rendered(ctx).get("viewports")
+    return len(vps) if isinstance(vps, list) else 0
+
+
+def _overflow_summary(ctx: Context) -> dict | None:
+    """Worst-case overflow, or None when no viewport recorded a usable width."""
+    r = _rendered(ctx)
+    ov = r.get("overflow")
+    if isinstance(ov, dict) and "overflow" in ov:
+        # A clean summary is only evidence if it covers at least one viewport.
+        if ov.get("overflow") or _viewport_count(ctx):
+            return ov
+        return None
+    worst = None
+    for name, data in _viewport_data(ctx).items():
+        sw, cw = data.get("scrollWidth"), data.get("clientWidth")
+        if not isinstance(sw, (int, float)) or not isinstance(cw, (int, float)):
+            continue
+        over = sw - cw
+        if over > 1 and (worst is None or over > worst[1]):
+            worst = (name, over, data.get("overflowing") or [])
+    if worst is None and not _viewport_data(ctx):
+        return None
+    return {"overflow": worst is not None, "detail": worst}
+
+
+def _focus_summary(ctx: Context) -> dict | None:
+    """Keyboard-walk result, or None when no walk was taken."""
+    r = _rendered(ctx)
+    focus = r.get("focus")
+    if isinstance(focus, dict) and focus.get("measured"):
+        return focus
+    total, missing = 0, []
+    for name, data in _viewport_data(ctx).items():
+        for stop in data.get("focusWalk") or []:
+            if not isinstance(stop, dict):
+                continue
+            total += 1
+            if not stop.get("outlineVisible"):
+                missing.append(f"{stop.get('tag', '?')}:{stop.get('name', '')}")
+    if not total:
+        return None
+    return {"total": total, "count": len(missing), "without_focus": missing[:10],
+            "measured": True}
+
+
+def _contrast_summary(ctx: Context) -> dict | None:
+    """Rendered contrast result, or None when nothing was measured."""
+    r = _rendered(ctx)
+    c = r.get("contrast")
+    if isinstance(c, dict):
+        checked = c.get("checked")
+        if isinstance(checked, int) and checked > 0:
+            return c
+    return None
+
+
+def _measure_rows(ctx: Context) -> list[dict]:
+    """Rendered body-text geometry rows, with a characters-per-line figure.
+
+    A row supplies `chars_per_line` directly when the browser counted a line box,
+    or is estimated from a rendered font size and column width otherwise. Each row
+    records whether its figure was estimated so r09 can refuse to judge one.
+    """
+    r = _rendered(ctx)
+    m = r.get("measure")
+    if not isinstance(m, dict):
+        return []
+    rows = []
+    for row in m.get("paragraphs") or []:
+        if not isinstance(row, dict):
+            continue
+        size = row.get("font_px")
+        width = row.get("width_px")
+        cpl = row.get("chars_per_line")
+        estimated = False
+        if cpl is None:
+            if not isinstance(size, (int, float)) or not isinstance(width, (int, float)) \
+                    or size <= 0:
+                continue
+            # A proportional face averages near 0.5em per character. This is an
+            # estimate, so it is flagged and only used when no line box was counted.
+            cpl = width / (size * 0.5)
+            estimated = True
+        if isinstance(cpl, (int, float)) and cpl > 0:
+            rows.append({"font_px": size, "width_px": width,
+                         "chars_per_line": float(cpl), "estimated": estimated})
+    return rows
+
+
+def _rendered_font_sizes(ctx: Context) -> list[float]:
+    """Font sizes the browser reported, when it gave sizes but no line geometry."""
+    sizes = []
+    m = _rendered(ctx).get("measure")
+    if isinstance(m, dict):
+        for row in m.get("paragraphs") or []:
+            if isinstance(row, dict) and isinstance(row.get("font_px"), (int, float)):
+                sizes.append(float(row["font_px"]))
+    if sizes:
+        return sizes
+    for data in _viewport_data(ctx).values():
+        for tn in data.get("textNodes") or []:
+            if isinstance(tn, dict) and isinstance(tn.get("size"), (int, float)):
+                sizes.append(float(tn["size"]))
+    return sizes
+
+
+def _reading_measure(ctx: Context, rid: str, title: str,
+                     allow_estimate: bool) -> list[RuleResult]:
+    all_rows = _measure_rows(ctx)
+    rows = all_rows if allow_estimate else [r for r in all_rows if not r["estimated"]]
+    if not rows:
+        if all_rows or _rendered_font_sizes(ctx):
+            why = ("rendered font sizes present but no line-box width; "
+                   "characters per line cannot be computed")
+        else:
+            why = "needs rendered line boxes; no rendered text geometry"
+        return [_result(rid, title, UNVERIFIED, "reflex", why)]
+    cpls = [r["chars_per_line"] for r in rows]
+    measured = {"paragraphs": len(rows), "min_chars": round(min(cpls), 1),
+                "max_chars": round(max(cpls), 1)}
+    if any(r["estimated"] for r in rows):
+        measured["estimated"] = True
+    off = [c for c in cpls if not 45 <= c <= 75]
+    if off:
+        return [_result(rid, title, FAIL, "reflex",
+                        f"{len(off)} paragraph(s) outside 45 to 75 characters "
+                        f"(min {min(cpls):.0f}, max {max(cpls):.0f})", measured)]
+    return [_result(rid, title, PASS, "reflex", measured=measured)]
+
+
 # --------------------------------------------------------------------------- rules
 
 
@@ -95,11 +299,12 @@ def f01_no_fabricated_proof(ctx: Context) -> list[RuleResult]:
 
 
 def f03_contrast(ctx: Context) -> list[RuleResult]:
-    """Text contrast measured from the page's own declared colours.
+    """Text contrast, from declared colours first, then from rendered text.
 
     Only pairs the page actually declares are checked: an element that inherits its
-    background cannot be judged here, so it is reported as unverified rather than
-    assumed to pass.
+    background cannot be judged from source, so the rendered pairs are used instead.
+    When neither source has evidence the rule stays unverified rather than assuming
+    the text is legible.
     """
     pairs = []
     for page in ctx.pages:
@@ -113,17 +318,22 @@ def f03_contrast(ctx: Context) -> list[RuleResult]:
                 if f and b:
                     pairs.append((page.path, f[0], b[0]))
     if not pairs:
-        r = (ctx.rendered or {}).get("contrast") or {}
-        if r.get("checked"):
-            if r.get("count"):
-                worst = r["failures"][0]
-                return [_result("f03", "Body contrast", FAIL, "floor",
-                                f"{r['count']} rendered pair(s) below threshold",
-                                {"worst": worst.get("ratio"), "text": worst.get("text", "")[:40]})]
-            return [_result("f03", "Body contrast", PASS, "floor",
-                            measured={"pairs": r["checked"]})]
-        return [_result("f03", "Body contrast", UNVERIFIED, "floor",
-                        "no element declares both colour and background; measure in a browser")]
+        r = _contrast_summary(ctx)
+        if r is None:
+            return [_result("f03", "Body contrast", UNVERIFIED, "floor",
+                            "no element declares both colour and background; "
+                            "rendered text pairs are absent, so measure in a browser")]
+        checked = r.get("checked") or 0
+        failures = r.get("failures") or []
+        count = r.get("count", len(failures))
+        if count:
+            worst = failures[0] if failures else {}
+            return [_result("f03", "Body contrast", FAIL, "floor",
+                            f"{count} rendered pair(s) below threshold",
+                            {"worst": worst.get("ratio"), "text": str(worst.get("text", ""))[:40],
+                             "pairs": checked})]
+        return [_result("f03", "Body contrast", PASS, "floor",
+                        measured={"pairs": checked})]
     worst = None
     for path, fg, bg in pairs:
         r = C.wcag_ratio(C.parse_hex(fg), C.parse_hex(bg))
@@ -189,17 +399,22 @@ def f08_headings(ctx: Context) -> list[RuleResult]:
 
 
 def f09_no_hscroll(ctx: Context) -> list[RuleResult]:
-    r = ctx.rendered or {}
-    if r.get("overflow") is not None:
-        if r["overflow"].get("overflow"):
-            detail = r["overflow"].get("detail")
-            where = detail[0] if isinstance(detail, tuple) and detail else detail
-            return [_result("f09", "No horizontal scroll", FAIL, "floor",
-                            f"horizontal overflow at {where}")]
-        return [_result("f09", "No horizontal scroll", PASS, "floor",
-                        measured={"viewports": len(r.get("viewports") or {})})]
-    return [_result("f09", "No horizontal scroll", UNVERIFIED, "floor",
-                    "needs a rendered page; source alone cannot prove it")]
+    """No horizontal scroll, from the rendered scroll widths across viewports."""
+    r = _overflow_summary(ctx)
+    if r is None:
+        return [_result("f09", "No horizontal scroll", UNVERIFIED, "floor",
+                        "needs a rendered page; source alone cannot prove it")]
+    if r.get("overflow"):
+        detail = r.get("detail")
+        where = detail[0] if isinstance(detail, (tuple, list)) and detail else detail
+        amount = detail[1] if isinstance(detail, (tuple, list)) and len(detail) > 1 else None
+        measured = {"viewport": where}
+        if isinstance(amount, (int, float)):
+            measured["overflow_px"] = amount
+        return [_result("f09", "No horizontal scroll", FAIL, "floor",
+                        f"horizontal overflow at {where}", measured)]
+    return [_result("f09", "No horizontal scroll", PASS, "floor",
+                    measured={"viewports": _viewport_count(ctx)})]
 
 
 def f10_reduced_motion(ctx: Context) -> list[RuleResult]:
@@ -354,13 +569,29 @@ def r18_chroma(ctx: Context) -> list[RuleResult]:
     return [_result("r18", "UI chroma budget", PASS if oklch else NOT_APPLICABLE, "reflex")]
 
 
+def r05b_reading_measure(ctx: Context) -> list[RuleResult]:
+    """Reading measure, from rendered line boxes when the browser measured them.
+
+    A width divided by the font size is an estimate, so it may only narrow a
+    verdict when no line box was counted.
+    """
+    return _reading_measure(ctx, "r05b", "Reading measure", allow_estimate=True)
+
+
+def r09_measure(ctx: Context) -> list[RuleResult]:
+    """Measure 45 to 75 characters, from a measured line box only.
+
+    This is the stricter of the two: an estimated character count is not enough
+    evidence to report PASS or FAIL, so it stays unverified and says so.
+    """
+    return _reading_measure(ctx, "r09", "Measure 45 to 75ch", allow_estimate=False)
+
+
 # Rules with no mechanical implementation. They are reported, never faked.
 MANUAL_RULES = {
     "r01": ("One visual direction", "reflex", "requires design judgement across the whole surface"),
     "r02": ("Material budget", "reflex", "requires identifying which materials are expressive"),
-    "r05b": ("Reading measure", "reflex", "needs rendered line boxes"),
     "r07": ("State matrix", "reflex", "requires interacting with each control"),
-    "r09": ("Measure 45 to 75ch", "reflex", "needs rendered text"),
     "r10": ("Dark mode derived", "reflex", "requires comparing both themes"),
     "r13": ("Font license verified", "reflex", "requires reading the foundry license"),
     "r14": ("Text spacing overrides", "reflex", "needs the text-spacing bookmarklet or 1.4.12 check"),
@@ -374,19 +605,31 @@ MANUAL_RULES = {
     "s02": ("Tabular numerals", "finish", "requires a rendered numeric column"),
 }
 
+
 def f04_keyboard(ctx: Context) -> list[RuleResult]:
-    r = ctx.rendered or {}
-    focus = r.get("focus") or {}
-    if not focus.get("measured"):
+    """Keyboard operable, judged from a real Tab walk.
+
+    A programmatic .focus() never matches :focus-visible, so only the walk counts.
+    Every focus stop must have a visible outline; no walk means no verdict.
+    """
+    focus = _focus_summary(ctx)
+    if focus is None:
         return [_result("f04", "Keyboard operable", UNVERIFIED, "floor",
                         "needs a keyboard walk; source alone cannot prove it")]
-    missing = focus.get("count", 0)
+    total = focus.get("total") or 0
+    missing = focus.get("count") or 0
+    if not total:
+        return [_result("f04", "Keyboard operable", UNVERIFIED, "floor",
+                        "keyboard walk reached no focusable stop")]
     if missing:
+        without = focus.get("without_focus") or []
+        first = without[0] if without else ""
         return [_result("f04", "Keyboard operable", FAIL, "floor",
-                        f"{missing} focus stop(s) without a visible indicator",
-                        {"stops": focus.get("total", 0), "missing": missing})]
+                        f"{missing} of {total} focus stop(s) without a visible indicator"
+                        + (f": {first}" if first else ""),
+                        {"stops": total, "missing": missing})]
     return [_result("f04", "Keyboard operable", PASS, "floor",
-                    measured={"stops": focus.get("total", 0)})]
+                    measured={"stops": total})]
 
 
 RULES = [
@@ -396,6 +639,7 @@ RULES = [
     ("f10", f10_reduced_motion), ("f11", f11_placeholder), ("f12", f12_emoji_icons),
     ("f13", f13_alt), ("f14", f14_not_colour_alone), ("f15", f15_glass_fallback),
     ("r03", r03_purple_gradient), ("r04", r04_pill_buttons), ("r05", r05_body_size),
+    ("r05b", r05b_reading_measure), ("r09", r09_measure),
     ("r06", r06_font_families), ("r08", r08_spacing_scale), ("r11", r11_motion_purpose),
     ("r18", r18_chroma),
 ]

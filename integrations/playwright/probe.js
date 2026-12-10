@@ -139,6 +139,9 @@ async function run(job) {
         await page.goto(job.url, { waitUntil: "networkidle", timeout: job.timeout_ms || 20000 });
         viewports[name] = await page.evaluate(PROBE);
         viewports[name].focusWalk = await keyboardWalk(page);
+        if (job.axe && !viewports.__axe) {
+          viewports.__axe = await runAxe(page);
+        }
       } catch (e) {
         viewports[name] = { error: `${e.name}: ${String(e.message).split("\n")[0]}` };
       }
@@ -147,8 +150,42 @@ async function run(job) {
   } finally {
     await browser.close();
   }
-  return { ok: true, viewports, console: [...new Set(consoleErrors)], failed };
+  const axe = viewports.__axe || null;
+  delete viewports.__axe;
+  return { ok: true, viewports, axe, console: [...new Set(consoleErrors)], failed };
 }
+
+async function runAxe(page) {
+  const fs = require("fs");
+  const path = require("path");
+  let src;
+  try {
+    src = fs.readFileSync(path.join(__dirname, "node_modules", "axe-core", "axe.min.js"), "utf8");
+  } catch (e) {
+    return { available: false, reason: "axe-core is not installed", violations: [] };
+  }
+  try {
+    await page.addScriptTag({ content: src });
+    const result = await page.evaluate(async () => {
+      const r = await window.axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+        resultTypes: ["violations"],
+      });
+      return r.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        help: v.help,
+        nodes: v.nodes.length,
+        targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+      }));
+    });
+    return { available: true, version: window_axe_version, violations: result };
+  } catch (e) {
+    return { available: false, reason: `axe failed: ${String(e.message).split("\n")[0]}`, violations: [] };
+  }
+}
+
+const window_axe_version = "4.10.2";
 
 async function keyboardWalk(page, limit = 40) {
   const stops = [];

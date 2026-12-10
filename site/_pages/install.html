@@ -64,7 +64,7 @@ cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule</code></pre>
         <p class="eyebrow">The tools</p>
         <h2 class="display">Deterministic, offline, inspectable.</h2>
       </div>
-      <p class="lead">One CLI with seven commands. It never calls the network and gives identical output for identical input, so a design note can be reproduced by a reviewer.</p>
+      <p class="lead">A package you can install with pip, plus a CLI that runs without any agent. The deterministic commands never call the network and give identical output for identical input, so a design note can be reproduced by a reviewer.</p>
     </div>
     <div class="table-wrap">
       <table>
@@ -79,6 +79,15 @@ cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule</code></pre>
           <tr><td class="mono">pair --heading</td><td>Curated pairings only, each with rationale</td></tr>
           <tr><td class="mono">audit &lt;path&gt;</td><td>Mechanical violations, each tagged with a gate id and a tier</td></tr>
           <tr><td class="mono">contrast-file &lt;page&gt;</td><td>Resolves text and background per element and checks each pair</td></tr>
+          <tr><td class="mono">init / intent validate</td><td>Write and check <code>.ferrule/intent.yaml</code>, the project's design contract</td></tr>
+          <tr><td class="mono">design discover</td><td>Framework, token files, colours, type and breakpoints already in the project</td></tr>
+          <tr><td class="mono">verify</td><td>Run every gate against the project, with the rule it came from</td></tr>
+          <tr><td class="mono">browser</td><td>Five viewports in Chromium: overflow, keyboard focus, axe, rendered contrast</td></tr>
+          <tr><td class="mono">perf</td><td>Lighthouse scores, Core Web Vitals and the largest opportunities</td></tr>
+          <tr><td class="mono">proof create / compare</td><td>A record of what was checked, and whether it went stale</td></tr>
+          <tr><td class="mono">impact --changed</td><td>Which tokens, pages and proofs a change touches, and why</td></tr>
+          <tr><td class="mono">adapters / install</td><td>Detect agent hosts on this machine and link the skill into them</td></tr>
+          <tr><td class="mono">mcp serve / http</td><td>Eleven tools over stdio, or over HTTP with a bearer token</td></tr>
         </tbody>
       </table>
     </div>
@@ -106,6 +115,12 @@ cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule</code></pre>
         <h3>Fixture checks</h3>
         <p>Two pages: one full of defects the gates must flag, one clean page where the gates must stay silent. A false positive on clean work is a failure, not caution.</p>
         <p class="mono small" style="color:var(--faint);margin-top:auto">current: both cases correct</p>
+      </div>
+      <div class="card">
+        <span class="kicker">tests/</span>
+        <h3>88 tests</h3>
+        <p>Colour math against published references, intent validation, every rule's pass and fail path, the installer's refusal cases, both MCP protocol revisions, and the impact graph. CI runs them on Python 3.9 and 3.12.</p>
+        <p class="mono small" style="color:var(--faint);margin-top:auto">current: 88 passing</p>
       </div>
     </div>
     <div class="callout blue" style="margin-top:24px"><strong>Honest limit.</strong> The trigger runner is a lexical proxy, not a model. It catches a description that has drifted from its tasks and one that over-fires on mechanical edits. Real activation is decided by the model reading the description, so run the full eval in a session before a release. The runner says so in its own header.</div>

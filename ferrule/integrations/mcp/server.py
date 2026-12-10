@@ -146,6 +146,30 @@ def tool_specs() -> list[dict]:
             },
         },
         {
+            "name": "ferrule_browser",
+            "description": "Inspect a directory in a real browser at five viewports: overflow, keyboard focus, axe violations, rendered contrast. Read-only.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "axe": {"type": "boolean", "default": True},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "ferrule_performance",
+            "description": "Run Lighthouse and return Core Web Vitals, category scores and the largest opportunities. Read-only.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "form_factor": {"type": "string", "enum": ["mobile", "desktop"], "default": "mobile"},
+                },
+                "additionalProperties": False,
+            },
+        },
+        {
             "name": "ferrule_list_proofs",
             "description": "List existing design proofs with status and staleness against the current intent. Read-only.",
             "inputSchema": {
@@ -244,6 +268,23 @@ def call_tool(name: str, params: dict) -> dict:
         out = proof.save(root, p)
         return {"status": p.status, "proof_id": p.proof_id, "path": out,
                 "counts": p.counts()}
+
+    if name == "ferrule_browser":
+        from ferrule.engine import browser as B
+        root = _root(params)
+        res = B.full_report(root)
+        res.pop("report", None)
+        return res
+
+    if name == "ferrule_performance":
+        from ferrule.engine import browser as B
+        root = _root(params)
+        httpd, base = B.serve(root)
+        try:
+            entry = "index.html" if os.path.exists(os.path.join(root, "index.html")) else ""
+            return B.performance(base + entry, form_factor=params.get("form_factor", "mobile"))
+        finally:
+            httpd.shutdown()
 
     if name == "ferrule_list_proofs":
         root = _root(params)
@@ -387,6 +428,118 @@ def handle(msg: dict) -> dict | None:
 
 def _ok(mid, result):
     return {"jsonrpc": "2.0", "id": mid, "result": result}
+
+
+def serve_http(host: str = "127.0.0.1", port: int = 8765, token: str | None = None,
+               allow_remote: bool = False) -> int:
+    """Serve the same JSON-RPC handler over HTTP.
+
+    Security posture:
+      - binds to loopback unless allow_remote is set explicitly
+      - refuses to start without a token when it is not loopback
+      - requires `Authorization: Bearer <token>` on every request when a token is set
+      - one JSON-RPC object per request body, one response per request
+      - no CORS headers, so a browser page cannot reach it cross-origin
+      - rate limited per client address
+
+    TLS is deliberately left to a reverse proxy: shipping a self-signed HTTPS server
+    would teach users to click through certificate warnings.
+    """
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+    import time as _time
+
+    loopback = host in ("127.0.0.1", "::1", "localhost")
+    if not loopback and not allow_remote:
+        print("Error: refusing to bind a non-loopback address without --allow-remote", file=sys.stderr)
+        return 2
+    if not loopback and not token:
+        print("Error: a non-loopback bind requires --token", file=sys.stderr)
+        return 2
+
+    hits: dict[str, list[float]] = {}
+    lock = threading.Lock()
+    WINDOW, LIMIT = 60.0, 120
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *a):
+            pass
+
+        def _deny(self, code, message):
+            body = json.dumps({"jsonrpc": "2.0", "id": None,
+                               "error": {"code": -32000, "message": message}}).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _limited(self) -> bool:
+            addr = self.client_address[0]
+            now = _time.time()
+            with lock:
+                recent = [t for t in hits.get(addr, []) if now - t < WINDOW]
+                recent.append(now)
+                hits[addr] = recent
+                return len(recent) > LIMIT
+
+        def do_GET(self):
+            if self.path.rstrip("/") in ("/health", "/healthz"):
+                payload = json.dumps({"ok": True, "server": "ferrule",
+                                      "version": _version()}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+                return
+            self._deny(404, "POST JSON-RPC to /mcp")
+
+        def do_POST(self):
+            if self.path.rstrip("/") not in ("/mcp", ""):
+                return self._deny(404, "unknown endpoint")
+            if token:
+                auth = self.headers.get("Authorization", "")
+                if not auth.startswith("Bearer ") or auth[7:] != token:
+                    return self._deny(401, "missing or invalid bearer token")
+            if self._limited():
+                return self._deny(429, "rate limit exceeded")
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return self._deny(400, "bad Content-Length")
+            if length <= 0 or length > 1_000_000:
+                return self._deny(413, "body must be 1 byte to 1 MB")
+            try:
+                msg = json.loads(self.rfile.read(length))
+            except json.JSONDecodeError:
+                return self._deny(400, "invalid JSON")
+            try:
+                reply = handle(msg) if isinstance(msg, dict) else None
+            except Exception as exc:
+                reply = {"jsonrpc": "2.0", "id": msg.get("id") if isinstance(msg, dict) else None,
+                         "error": {"code": INTERNAL_ERROR, "message": str(exc)}}
+            body = json.dumps(reply if reply is not None else {}, default=str).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    scheme = "http"
+    print(f"ferrule mcp listening on {scheme}://{host}:{port}/mcp", file=sys.stderr)
+    if not token:
+        print("note: no token set; loopback only", file=sys.stderr)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
 
 
 def serve(stdin=None, stdout=None) -> int:

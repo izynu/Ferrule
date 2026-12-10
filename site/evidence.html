@@ -22,7 +22,8 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <script>
   (function () {
@@ -56,6 +57,7 @@
 <a href="type.html">Type</a>
 <a href="motion.html">Motion</a>
 <a href="evidence.html" aria-current="page">Evidence</a>
+<a href="verify.html">Verify</a>
 <a href="install.html">Install</a>
     </nav>
 
@@ -79,6 +81,7 @@
 <li><a href="type.html">Type</a></li>
 <li><a href="motion.html">Motion</a></li>
 <li><a href="evidence.html" aria-current="page">Evidence</a></li>
+<li><a href="verify.html">Verify</a></li>
 <li><a href="install.html">Install</a></li>
   </ul>
   <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
@@ -132,7 +135,7 @@
       </div>
       <p class="lead">For any deliverable someone will act on, each non-obvious claim is recorded with its source and the exact passage that supports it. This is the ledger Ferrule uses for its own site.</p>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
       <table>
         <caption class="visually-hidden">Claim ledger for the Ferrule site and skill</caption>
         <thead><tr><th scope="col">Claim</th><th scope="col">Status</th><th scope="col">Basis</th></tr></thead>
@@ -190,7 +193,7 @@
       <div class="prose">
         <h3 style="margin-top:0">Source hierarchy</h3>
         <p>Trace backward to the primary before citing. Five copies of one press release are one source.</p>
-        <div class="table-wrap" style="margin-top:16px">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable" style="margin-top:16px">
           <table>
             <caption class="visually-hidden">Source hierarchy</caption>
             <thead><tr><th scope="col">Tier</th><th scope="col">Examples</th><th scope="col">Use for</th></tr></thead>

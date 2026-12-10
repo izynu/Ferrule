@@ -84,11 +84,23 @@
   });
 
   /* ---------- reveal ---------- */
-  var revealItems = doc.querySelectorAll(".reveal");
+  /* Sections rise once as they enter. One transition, transform and opacity only,
+     and the element is unobserved after it fires so scrolling back is free. */
+  var autoReveal = doc.querySelectorAll(
+    ".section > .wrap > .section-head, .section > .wrap > .split, .section > .wrap > .grid, " +
+    ".card, .pass, .step, .state-cell, .swatch, .stat, .callout, .prose > h3, .table-wrap"
+  );
+  var revealItems = [].slice.call(doc.querySelectorAll(".reveal")).concat([].slice.call(autoReveal));
   if (revealItems.length) {
     if (reduceMotion.matches || !("IntersectionObserver" in window)) {
       revealItems.forEach(function (el) { el.classList.add("is-in"); });
     } else {
+      revealItems.forEach(function (el, i) {
+        el.classList.add("reveal");
+        if (el.classList.contains("card") || el.classList.contains("stat") || el.classList.contains("step")) {
+          el.style.transitionDelay = (Math.min(i % 4, 3) * 60) + "ms";
+        }
+      });
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
@@ -96,10 +108,36 @@
             io.unobserve(entry.target);
           }
         });
-      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
       revealItems.forEach(function (el) { io.observe(el); });
     }
   }
+
+  /* ---------- page transitions ---------- */
+  /* Cross-document View Transitions: the browser morphs the old page into the new one.
+     Browsers without support navigate normally, with no fake fade. */
+  var sameOrigin = function (a) {
+    return a.origin === location.origin && a.pathname !== location.pathname && !a.hash;
+  };
+  doc.addEventListener("click", function (e) {
+    if (reduceMotion.matches) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    var a = e.target.closest("a");
+    if (!a || !a.href || a.target === "_blank" || a.hasAttribute("download")) return;
+    if (!sameOrigin(a)) return;
+    if (!doc.startViewTransition) return;
+    e.preventDefault();
+    doc.startViewTransition(function () { location.href = a.href; });
+  });
+
+  /* Header progress bar: a 2px rule that grows while the next page loads. */
+  try {
+    if (sessionStorage.getItem("ferrule-nav") === "pending") {
+      sessionStorage.removeItem("ferrule-nav");
+      doc.documentElement.classList.add("nav-arrive");
+      window.setTimeout(function () { doc.documentElement.classList.remove("nav-arrive"); }, 700);
+    }
+  } catch (e) {}
 
   /* ---------- glass gloss ---------- */
   if (!reduceMotion.matches) {
@@ -113,6 +151,7 @@
   }
 
   /* ---------- year ---------- */
+
   doc.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
   });

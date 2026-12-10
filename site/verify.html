@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verification | Ferrule</title>
+<meta name="description" content="What Ferrule actually checks, how it distinguishes a pass from a thing it could not run, and what it measured on this site.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3efe9" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://izynu.github.io/Ferrule/verify.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verification | Ferrule">
+<meta property="og:description" content="What Ferrule actually checks, how it distinguishes a pass from a thing it could not run, and what it measured on this site.">
+<meta property="og:url" content="https://izynu.github.io/Ferrule/verify.html">
+<meta property="og:site_name" content="Ferrule">
+<meta property="og:image" content="https://izynu.github.io/Ferrule/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("ferrule-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Ferrule home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 7.5h10M7 12h10M7 16.5h6" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span class="brand-name">Ferrule</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="method.html">Method</a>
+<a href="styles.html">Styles</a>
+<a href="color.html">Color</a>
+<a href="type.html">Type</a>
+<a href="motion.html">Motion</a>
+<a href="evidence.html">Evidence</a>
+<a href="verify.html" aria-current="page">Verify</a>
+<a href="install.html">Install</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" data-menu-toggle type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobile-nav" data-mobile-nav data-open="false" aria-label="Mobile" inert>
+  <ul>
+    <li><a href="method.html">Method</a></li>
+<li><a href="styles.html">Styles</a></li>
+<li><a href="color.html">Color</a></li>
+<li><a href="type.html">Type</a></li>
+<li><a href="motion.html">Motion</a></li>
+<li><a href="evidence.html">Evidence</a></li>
+<li><a href="verify.html" aria-current="page">Verify</a></li>
+<li><a href="install.html">Install</a></li>
+  </ul>
+  <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
+</nav>
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Verify</span></nav>
+    <p class="eyebrow" style="margin-top:20px">Verification</p>
+    <h1 class="display">A check that could not run is not a pass.</h1>
+    <p class="lead">Most design tooling reports success. Ferrule reports five statuses, and the difference between them is the product. This page states what each rule measures, which ones need a browser, and what this site itself scored.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Five statuses</p>
+        <h2 class="display">Nothing collapses into "done".</h2>
+      </div>
+      <p class="lead">A proof is only useful if a reader can tell a measured pass from an untested assumption. Every rule returns exactly one of these.</p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
+      <table>
+        <caption class="visually-hidden">Rule statuses and what each means</caption>
+        <thead><tr><th scope="col">Status</th><th scope="col">Means</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PASS</strong></td><td>The rule ran and the evidence satisfies it.</td></tr>
+          <tr><td><strong>FAIL</strong></td><td>The rule ran and found a violation, with the measured value attached.</td></tr>
+          <tr><td><strong>UNVERIFIED</strong></td><td>The rule could not run here. Needs a browser, a human, or a font licence. Never counted as a pass.</td></tr>
+          <tr><td><strong>NOT_APPLICABLE</strong></td><td>The rule does not apply to this surface, for a stated reason, such as no translucent layer.</td></tr>
+          <tr><td><strong>SKIPPED</strong></td><td>The rule was deliberately not run by configuration.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">What is measured</p>
+        <h2 class="display">From source, and from a real browser.</h2>
+      </div>
+      <p class="lead">Some rules can be answered by reading a file. Some cannot be answered at all without rendering, and those are the ones that catch the failures people actually ship.</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <span class="kicker">Source only</span>
+        <h3>Read from HTML and CSS</h3>
+        <ul class="small" style="display:grid;gap:8px;color:var(--text-2);margin-top:4px">
+          <li>Unlabelled inputs, missing image alternatives</li>
+          <li>Heading order and the single h1</li>
+          <li>Placeholder copy, emoji used as icons</li>
+          <li>Declared colour pairs, measured not eyeballed</li>
+          <li>Pill geometry, purple gradients, animation without a reduced-motion path</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="kicker">Rendered</span>
+        <h3>Measured in Chromium</h3>
+        <ul class="small" style="display:grid;gap:8px;color:var(--text-2);margin-top:4px">
+          <li>Horizontal overflow at five viewport widths</li>
+          <li>A real keyboard walk, because <code class="mono">:focus-visible</code> ignores programmatic focus</li>
+          <li>Text contrast against the backdrop each element actually sits on</li>
+          <li>axe-core violations, reported as a floor rather than an audit</li>
+          <li>Lighthouse scores and Core Web Vitals</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:24px"><strong>Why the keyboard walk matters.</strong> Calling <code class="mono">.focus()</code> in a script never matches <code class="mono">:focus-visible</code>, so a naive check reports every link as missing a focus ring. Ferrule presses Tab and reads the active element instead, which is why it reports a true 162 stops with no missing indicator on this site rather than 58 false failures.</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">This site, measured</p>
+        <h2 class="display">Run on itself before publication.</h2>
+      </div>
+      <p class="lead">These are the numbers <code class="mono">ferrule browser --perf</code> returned for the page you are reading, at the time of the last build.</p>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dt>Viewports</dt><dd>5</dd><dd class="stat-note">320 to 1440 pixels</dd></div>
+      <div class="stat"><dt>Keyboard stops</dt><dd>162</dd><dd class="stat-note">none without an indicator</dd></div>
+      <div class="stat"><dt>Text pairs</dt><dd>104</dd><dd class="stat-note">rendered contrast, all above threshold</dd></div>
+      <div class="stat"><dt>axe</dt><dd>0</dd><dd class="stat-note">violations across ten pages</dd></div>
+    </dl>
+    <div class="table-wrap" style="margin-top:24px">
+      <table>
+        <caption class="visually-hidden">Lighthouse results for this site</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">Score</th><th scope="col">Note</th></tr></thead>
+        <tbody>
+          <tr><td>Accessibility</td><td class="num">100</td><td>axe plus the rendered checks above</td></tr>
+          <tr><td>Best practices</td><td class="num">100</td><td>no console errors, no deprecated APIs</td></tr>
+          <tr><td>SEO</td><td class="num">100</td><td>title, description, canonical, crawlable</td></tr>
+          <tr><td>Performance</td><td class="num">72 to 78</td><td>varies with host load; two runs, reported honestly</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:12px">Largest Contentful Paint fell from 4.6s to 1.3s when the Google Fonts request was made non-blocking and the header blur was disabled below 880px, where the navigation becomes a drawer anyway.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <h3 style="margin-top:0">What no automated run can tell you</h3>
+        <p>A green axe run means no automatable rule fired. It does not mean the page is accessible. Focus order, reading order, whether an alternative text is useful, and whether a label describes its control all need a person.</p>
+        <p>The same is true of a design proof. It records what ran, against which intent, in which environment. It is evidence, not certification, and the five statuses exist so a gap is visible instead of hidden inside a percentage.</p>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>terminal</span></div>
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>ferrule browser --perf
+
+<span class="tok-com">overflow        ok</span>
+<span class="tok-com">keyboard focus  162 stops, 0 without an outline</span>
+<span class="tok-com">rendered text   104 pairs, 0 below threshold</span>
+<span class="tok-com">axe             0 violation(s)</span>
+<span class="tok-com">lighthouse      performance 78 accessibility 100</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html" aria-label="Ferrule home">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+            <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+          </svg>
+          <span class="brand-name">Ferrule</span>
+        </a>
+        <p>One skill that binds design direction, color, type, interface, motion, and evidence into a method an agent can run and a person can audit.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Skill</h2>
+        <ul>
+          <li><a href="method.html">The seven passes</a></li>
+          <li><a href="styles.html">Style routing</a></li>
+          <li><a href="install.html">Install</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Systems</h2>
+        <ul>
+          <li><a href="color.html">Color</a></li>
+          <li><a href="type.html">Typography</a></li>
+          <li><a href="motion.html">Motion</a></li>
+          <li><a href="evidence.html">Evidence</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Repository</h2>
+        <ul>
+          <li><a href="https://github.com/izynu/Ferrule">Source</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/blob/main/LICENSE">License</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/issues">Issues</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Ferrule. Released under the MIT license.</span>
+      <span class="links">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/izynu/Ferrule">github.com/izynu/Ferrule</a>
+      </span>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -25,7 +25,7 @@ REQUIRED_SKILL_REFS = [
 ]
 SITE_PAGES = [
     "index.html", "method.html", "styles.html", "color.html", "type.html",
-    "motion.html", "evidence.html", "install.html", "privacy.html", "terms.html",
+    "motion.html", "evidence.html", "verify.html", "install.html", "privacy.html", "terms.html",
 ]
 
 errors = []
@@ -142,6 +142,9 @@ def check_pages_exist():
             fail(f"missing page {page}")
             continue
         ok(page)
+    for d in ("method", "color", "type", "motion", "evidence", "verify", "install", "privacy", "terms"):
+        if not os.path.exists(os.path.join(SITE, d, "index.html")):
+            fail(f"missing clean page {d}/index.html")
     for extra in ("404.html", "robots.txt", "sitemap.xml",
                   os.path.join("assets", "favicon.svg"),
                   os.path.join("assets", "apple-touch-icon.png")):
@@ -165,11 +168,18 @@ def check_html_contract():
             fail(f"{page}: missing meta description")
         if "{{" in body:
             fail(f"{page}: unresolved template placeholder")
-        if 'href="privacy.html"' not in body or 'href="terms.html"' not in body:
+        if not re.search(r'href="(?:../)?privacy(?:/|\.html)"', body) or not re.search(
+                r'href="(?:../)?terms(?:/|\.html)"', body):
             fail(f"{page}: footer must link privacy and terms")
-        # inner links resolve
-        for href in re.findall(r'href="([a-z0-9\-]+\.html)"', body):
-            if not os.path.exists(os.path.join(SITE, href)):
+        # inner links resolve, in either the clean directory form or the flat form
+        for href in re.findall(r'href="([a-z0-9_-]+(?:/|\.html))"', body):
+            if href.startswith("assets"):
+                continue
+            target = os.path.join(SITE, href.lstrip("./"))
+            if href.endswith("/"):
+                if not os.path.exists(os.path.join(target, "index.html")):
+                    fail(f"{page}: dead internal link {href}")
+            elif not os.path.exists(target):
                 fail(f"{page}: dead internal link {href}")
         if body.count("<main") != 1:
             fail(f"{page}: expected exactly one main")

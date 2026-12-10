@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Style routing | Ferrule</title>
+<meta name="description" content="Thirty-one documented visual directions, each with the context it fits and the context where it harms the product, plus the combination rules that prevent a style collage.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3efe9" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://izynu.github.io/Ferrule/styles/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Style routing | Ferrule">
+<meta property="og:description" content="Thirty-one documented visual directions, each with the context it fits and the context where it harms the product, plus the combination rules that prevent a style collage.">
+<meta property="og:url" content="https://izynu.github.io/Ferrule/styles/">
+<meta property="og:site_name" content="Ferrule">
+<meta property="og:image" content="https://izynu.github.io/Ferrule/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../assets/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("ferrule-theme");
+      if (saved === "light" || saved === "dark") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Ferrule home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M7 7.5h10M7 12h10M7 16.5h6" stroke="currentColor" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span class="brand-name">Ferrule</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="method/">Method</a>
+<a href="styles/" aria-current="page">Styles</a>
+<a href="color/">Color</a>
+<a href="type/">Type</a>
+<a href="motion/">Motion</a>
+<a href="evidence/">Evidence</a>
+<a href="verify/">Verify</a>
+<a href="install/">Install</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch to light theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" data-menu-toggle type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobile-nav" data-mobile-nav data-open="false" aria-label="Mobile" inert>
+  <ul>
+    <li><a href="method/">Method</a></li>
+<li><a href="styles/" aria-current="page">Styles</a></li>
+<li><a href="color/">Color</a></li>
+<li><a href="type/">Type</a></li>
+<li><a href="motion/">Motion</a></li>
+<li><a href="evidence/">Evidence</a></li>
+<li><a href="verify/">Verify</a></li>
+<li><a href="install/">Install</a></li>
+  </ul>
+  <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
+</nav>
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Ferrule</a><span aria-hidden="true">/</span><span aria-current="page">Styles</span></nav>
+    <p class="eyebrow" style="margin-top:20px">Style routing</p>
+    <h1 class="display">Thirty-one directions, and the discipline to combine two.</h1>
+    <p class="lead">A direction is a decision about what the product should feel like. Ferrule separates five distinct kinds of decision that are routinely confused, then applies a routing table with real avoid conditions, not a mood board.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Classify first</p>
+        <h2 class="display">Five kinds of decision.</h2>
+      </div>
+      <p class="lead">The most common design failure is treating these as one category. A bento dashboard wearing minimalism is a layout plus a style, which is legitimate. Calling bento a style is not.</p>
+    </div>
+    <div class="grid cols-3">
+      <div class="card"><span class="kicker">Category 01</span><h3>Visual style</h3><p>What it looks and feels like. Minimalism, editorial, brutalist, glass, clay, japandi, terminal, and their siblings.</p></div>
+      <div class="card"><span class="kicker">Category 02</span><h3>Layout pattern</h3><p>How content is organized. Bento grid, split hero, master-detail, single column, editorial spread.</p></div>
+      <div class="card"><span class="kicker">Category 03</span><h3>Interaction paradigm</h3><p>How the user moves through it. Spatial UI, progressive disclosure, command palette, inline editing.</p></div>
+      <div class="card"><span class="kicker">Category 04</span><h3>Platform material</h3><p>Which named system material is targeted. Liquid Glass on Apple platforms, Material on Android.</p></div>
+      <div class="card"><span class="kicker">Category 05</span><h3>Period or genre</h3><p>Which era or world is staged. Art deco, mid-century, Y2K, cyberpunk, vaporwave, futuristic HUD.</p></div>
+      <div class="card" style="border-color:color-mix(in oklab, var(--gold) 35%, transparent)"><span class="kicker" style="color:var(--gold)">Rule</span><h3>One primary direction</h3><p>It owns palette, surfaces, radii, shadows, type, and motion feel. Everything else is a borrowed technique that must add function.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The routing table</p>
+        <h2 class="display">Choose when, avoid when.</h2>
+      </div>
+      <p class="lead">Each direction has a context it genuinely fits and a context where it actively harms the product. The avoid column is the part that keeps work honest.</p>
+    </div>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
+      <table>
+        <caption class="visually-hidden">Direction routing, choose and avoid conditions</caption>
+        <thead>
+          <tr><th scope="col">Direction</th><th scope="col">Choose when</th><th scope="col">Avoid when</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Minimalism</strong></td><td>Content is the product; reading dominates; quiet confidence</td><td>Playful audience; empty space reads as unfinished</td></tr>
+          <tr><td><strong>Editorial</strong></td><td>Publishing, docs, news, cultural brands</td><td>Dense operational tools where scanning beats reading</td></tr>
+          <tr><td><strong>Swiss</strong></td><td>Objectivity, grid discipline, data leads</td><td>Emotional consumer branding</td></tr>
+          <tr><td><strong>Brutalism</strong></td><td>A statement; honesty about mechanics; developer tools</td><td>Finance, health, government, checkout</td></tr>
+          <tr><td><strong>Neo-brutalism</strong></td><td>Consumer tools with energy and legibility</td><td>Enterprise surfaces; borders eat density</td></tr>
+          <tr><td><strong>Glassmorphism</strong></td><td>Chrome over media or maps worth seeing</td><td>Dense text, forms, tables, low-power devices</td></tr>
+          <tr><td><strong>Liquid Glass</strong></td><td>Native-feeling floating controls on Apple platforms</td><td>Content layers; any web claim of real refraction</td></tr>
+          <tr><td><strong>Neumorphism</strong></td><td>A single soft material cluster, decorative</td><td>Controls that must be unmistakable; contrast risk</td></tr>
+          <tr><td><strong>Claymorphism</strong></td><td>Friendly onboarding, learning, playful brands</td><td>Dense dashboards and data</td></tr>
+          <tr><td><strong>Material</strong></td><td>Android and cross-platform familiarity</td><td>Brand-differentiated marketing</td></tr>
+          <tr><td><strong>Flat</strong></td><td>Dense tools, icon systems, type-led sites</td><td>Products needing physical depth</td></tr>
+          <tr><td><strong>Maximalism</strong></td><td>Culture, music, fashion, abundance as identity</td><td>Productivity, finance, health</td></tr>
+          <tr><td><strong>Terminal</strong></td><td>Developer tools, observability, status</td><td>Consumer products where it reads as hostile</td></tr>
+          <tr><td><strong>Japandi</strong></td><td>Calm premium lifestyle; quiet luxury</td><td>Urgent, dense, high-contrast operations</td></tr>
+          <tr><td><strong>Art deco</strong></td><td>Luxury, hospitality, ceremony</td><td>Utility software and everyday workflows</td></tr>
+          <tr><td><strong>Retro</strong></td><td>A mid-century reference is the point</td><td>Trust-critical surfaces</td></tr>
+          <tr><td><strong>Y2K</strong></td><td>Millennium nostalgia; playful or gaming</td><td>Banking, health, government</td></tr>
+          <tr><td><strong>Vaporwave</strong></td><td>The genre is the point</td><td>Trust-critical surfaces</td></tr>
+          <tr><td><strong>Cyberpunk</strong></td><td>A staged world is the point</td><td>Dense reading; regulated products</td></tr>
+          <tr><td><strong>Frutiger Aero</strong></td><td>2004 to 2013 nostalgia</td><td>Trust-critical surfaces</td></tr>
+          <tr><td><strong>Memphis</strong></td><td>Postmodern play is the reference</td><td>Enterprise and regulated products</td></tr>
+          <tr><td><strong>Corporate Memphis</strong></td><td>Optimistic illustration system for onboarding</td><td>Dense dashboards; trust-critical</td></tr>
+          <tr><td><strong>Hand-drawn</strong></td><td>Sketchbook voice; education</td><td>High-density; regulated</td></tr>
+          <tr><td><strong>Pixel</strong></td><td>Sprite discipline is the point</td><td>Reading surfaces</td></tr>
+          <tr><td><strong>Futuristic HUD</strong></td><td>Instrument panel is the point</td><td>Reading surfaces</td></tr>
+          <tr><td><strong>Spatial UI</strong></td><td>Immersive content, 3D, media</td><td>Text-heavy work</td></tr>
+          <tr><td><strong>Bento grid</strong></td><td>Feature overview; dashboard where grid is IA</td><td>Long reading; narrative flow</td></tr>
+          <tr><td><strong>Split hero</strong></td><td>Copy plus a real product visual</td><td>No real visual to show</td></tr>
+          <tr><td><strong>Master-detail</strong></td><td>Browsing many items; operations</td><td>Simple single-item views</td></tr>
+          <tr><td><strong>Command palette</strong></td><td>Expert audience with many actions</td><td>First-time users without vocabulary</td></tr>
+          <tr><td><strong>Progressive disclosure</strong></td><td>Complex forms where most fields are rare</td><td>Simple flows</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Combination</p>
+        <h2 class="display">Legal hybrids, and the failures.</h2>
+      </div>
+      <p class="lead">A hybrid is coherent when one direction owns the language and a second one is borrowed only where it adds function. The material budget is two expressive materials per surface region, flat fills and standard elevation free.</p>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <span class="kicker" style="color:var(--gold)">Legitimate</span>
+        <h3>Minimal plus bento</h3>
+        <p>Quiet surfaces, strict module grid. The grid is the information architecture; minimalism is the voice.</p>
+      </div>
+      <div class="card">
+        <span class="kicker" style="color:var(--gold)">Legitimate</span>
+        <h3>Editorial plus glass</h3>
+        <p>Magazine type and one glass side rail over media. Content stays opaque; only chrome is translucent.</p>
+      </div>
+      <div class="card">
+        <span class="kicker" style="color:var(--gold)">Legitimate</span>
+        <h3>Terminal plus command palette</h3>
+        <p>Monospace density with a keyboard-driven action layer. Both serve an expert audience.</p>
+      </div>
+      <div class="card">
+        <span class="kicker" style="color:var(--gold)">Legitimate</span>
+        <h3>Liquid Glass plus audit trail</h3>
+        <p>Glass floating actions, opaque content with visible provenance. The material signals controls, not content.</p>
+      </div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card" style="border-color:color-mix(in oklab, var(--red) 35%, transparent)">
+        <span class="kicker" style="color:var(--red)">Failure</span>
+        <h3>Glass on every card</h3>
+        <p>No hierarchy, contrast fails on the worst backdrop, and the compositor pays for every card on scroll.</p>
+      </div>
+      <div class="card" style="border-color:color-mix(in oklab, var(--red) 35%, transparent)">
+        <span class="kicker" style="color:var(--red)">Failure</span>
+        <h3>Two materials on one plane</h3>
+        <p>A clay card under a glass header on the same z-level. The depth story becomes incoherent.</p>
+      </div>
+      <div class="card" style="border-color:color-mix(in oklab, var(--red) 35%, transparent)">
+        <span class="kicker" style="color:var(--red)">Failure</span>
+        <h3>Neo-brutalism in admin</h3>
+        <p>Thick borders and candy fills fight the density an operational tool needs.</p>
+      </div>
+      <div class="card" style="border-color:color-mix(in oklab, var(--red) 35%, transparent)">
+        <span class="kicker" style="color:var(--red)">Failure</span>
+        <h3>The template default</h3>
+        <p>Purple gradient hero, pill CTA, centered white text on an overlay, a row of logos. Not a direction.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="split wide-left">
+      <div class="prose">
+        <p class="eyebrow" style="margin-bottom:12px">Translate the request</p>
+        <h2 class="display" style="font-size:clamp(1.7rem,3vw,2.2rem)">What "premium" actually means.</h2>
+        <p>Stakeholder language is a clue, not a spec. Ferrule records the interpretation so it can be audited later.</p>
+        <ul>
+          <li><strong>Premium:</strong> smaller type, fewer colors, more space, one restrained material, tighter tracking on display sizes, real detail in states.</li>
+          <li><strong>Modern:</strong> current type, generous spacing, one accent, no shadows that read as 2014.</li>
+          <li><strong>Fun:</strong> a real palette, expressive type, one playful element used precisely, not everywhere.</li>
+        </ul>
+      </div>
+      <div class="code">
+        <div class="code-bar"><span>route</span></div>
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py route \
+  --brief <span class="tok-str">"calm premium finance dashboard"</span> \
+  --top 4 --json
+
+<span class="tok-com"># [{ "id": "minimalism", "score": 4.0,</span>
+<span class="tok-com">#    "reasons": ["brief mentions premium",</span>
+<span class="tok-com">#                "audience fit: finance"] }, ...]</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./" aria-label="Ferrule home">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="2.5" width="17" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+            <path d="M3.5 15.5c2.6 0 3.4 3 6 3s3.4-3 6-3 3.4 3 5 3" fill="none" stroke="#c6a15b" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M3.5 9c2.6 0 3.4 2 6 2s3.4-2 6-2 3.4 2 5 2" fill="none" stroke="#c4707f" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+          </svg>
+          <span class="brand-name">Ferrule</span>
+        </a>
+        <p>One skill that binds design direction, color, type, interface, motion, and evidence into a method an agent can run and a person can audit.</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Skill</h2>
+        <ul>
+          <li><a href="method/">The seven passes</a></li>
+          <li><a href="styles/">Style routing</a></li>
+          <li><a href="install/">Install</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Systems</h2>
+        <ul>
+          <li><a href="color/">Color</a></li>
+          <li><a href="type/">Typography</a></li>
+          <li><a href="motion/">Motion</a></li>
+          <li><a href="evidence/">Evidence</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-col__title">Repository</h2>
+        <ul>
+          <li><a href="https://github.com/izynu/Ferrule">Source</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/blob/main/LICENSE">License</a></li>
+          <li><a href="https://github.com/izynu/Ferrule/issues">Issues</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span data-year>2026</span> Ferrule. Released under the MIT license.</span>
+      <span class="links">
+        <a href="privacy/">Privacy</a>
+        <a href="terms/">Terms</a>
+        <a href="https://github.com/izynu/Ferrule">github.com/izynu/Ferrule</a>
+      </span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

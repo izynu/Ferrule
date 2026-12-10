@@ -279,8 +279,8 @@ banned content, icon dimensions, plugin manifest, eval shape, and the colour mat
 
 ```bash
 ```bash
-python3 -m pytest tests/ -q        # 65 tests
-python3 scripts/audit.py           # 36 repository checks
+python3 -m pytest tests/ -q        # 88 tests
+python3 scripts/audit.py           # 37 repository checks
 python3 evals/run.py               # trigger recall and precision
 python3 evals/scores.py            # gate fixtures
 python3 scripts/build_site.py      # assemble the static site
@@ -299,10 +299,12 @@ ferrule install --detect           # link the skill into them
 ferrule init                       # write .ferrule/intent.yaml
 ferrule design discover            # framework, tokens, colours, type, breakpoints
 ferrule verify                     # run the rules over the project
-ferrule browser                    # inspect the rendered page in Chromium
+ferrule browser --perf             # five viewports, keyboard walk, axe, Lighthouse
 ferrule proof create               # write a proof passport
 ferrule impact --changed src/a.css # what the change affects
-ferrule mcp serve                  # MCP server over stdio
+ferrule mcp serve                  # MCP over stdio
+ferrule mcp http --token "$T"      # MCP over HTTP, loopback by default
+ferrule perf                       # Lighthouse and Core Web Vitals
 ```
 
 Every command takes `--json` and uses the same exit codes: 0 success, 1 findings,
@@ -338,10 +340,33 @@ adapter file; Aider has no integration. The full matrix, with the source URL and
 limitation for each, is in
 [docs/UNIVERSAL_AGENT_COMPATIBILITY.md](docs/UNIVERSAL_AGENT_COMPATIBILITY.md).
 
+## Verification
+
+`ferrule browser` drives Chromium at five viewports and reports five things a source scan
+cannot: horizontal overflow, the result of a real keyboard walk, axe-core violations, the
+contrast of text against the backdrop it actually sits on, and console errors. Only rules
+that could run are ever reported as passing; everything else is `UNVERIFIED` with the
+reason.
+
+On this repository's own site: 164 keyboard stops with no missing indicator, 104 rendered
+text pairs above threshold, zero axe violations across twelve pages, Lighthouse 100 for
+accessibility, best practices and SEO.
+
+`ferrule perf` runs Lighthouse and reports Core Web Vitals plus the largest opportunities.
+Scores vary with host load and are reported as samples, not grades.
+
+## Limitations
+
+Native and mobile verification, and certification-level accessibility claims, are out of
+scope. [docs/LIMITATIONS.md](docs/LIMITATIONS.md) states each gap, what exists instead, and
+what closing it would take.
+
 ## Security
 
-No network at runtime, no telemetry, no secrets read, stdio-only MCP, and an installer that
-refuses to overwrite anything it did not create. See [docs/SECURITY.md](docs/SECURITY.md).
+No network at runtime, no telemetry, no secrets read, and an installer that refuses to
+overwrite anything it did not create. MCP over stdio opens no socket; MCP over HTTP refuses
+a non-loopback bind without `--allow-remote` and a bearer token. See
+[docs/SECURITY.md](docs/SECURITY.md).
 
 ---
 
@@ -355,8 +380,8 @@ Ferrule/
 │   ├── engine/                  contrast, intent, discovery, rules,
 │   │                            browser, route, proof, impact
 │   ├── adapters/                host registry and installer
-│   └── integrations/mcp/        MCP server
-├── integrations/playwright/     Node browser probe
+│   └── integrations/mcp/        MCP server, stdio and HTTP
+├── integrations/playwright/     browser probe, axe, Lighthouse
 ├── skill/ferrule/
 │   ├── SKILL.md                 seven passes, scale tiers, gotchas
 │   ├── references/              routing, composition, colour, type,

@@ -22,7 +22,8 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <script>
   (function () {
@@ -56,6 +57,7 @@
 <a href="type.html" aria-current="page">Type</a>
 <a href="motion.html">Motion</a>
 <a href="evidence.html">Evidence</a>
+<a href="verify.html">Verify</a>
 <a href="install.html">Install</a>
     </nav>
 
@@ -79,6 +81,7 @@
 <li><a href="type.html" aria-current="page">Type</a></li>
 <li><a href="motion.html">Motion</a></li>
 <li><a href="evidence.html">Evidence</a></li>
+<li><a href="verify.html">Verify</a></li>
 <li><a href="install.html">Install</a></li>
   </ul>
   <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
@@ -134,7 +137,7 @@
       </div>
       <p class="lead">The site's own tokens, shown at their real size. Body is 15px. Nothing is inflated to feel premium; hierarchy comes from weight, space, and color.</p>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
       <table>
         <caption class="visually-hidden">Type scale tokens and their usage</caption>
         <thead><tr><th scope="col">Token</th><th scope="col">Size</th><th scope="col">Weight</th><th scope="col">Use</th></tr></thead>
@@ -168,7 +171,7 @@
       </div>
       <div class="code">
         <div class="code-bar"><span>curated pairing</span></div>
-        <pre><code>python3 scripts/decide.py pair \
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py pair \
   --heading newsreader
 
 <span class="tok-com"># newsreader + inter [reading-app]</span>
@@ -191,7 +194,7 @@
     <div class="grid cols-2">
       <div class="code">
         <div class="code-bar"><span>@font-face with matched fallback metrics</span><button class="copy" type="button" data-copy="font-face">Copy</button></div>
-        <pre><code id="font-face">@font-face {
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code id="font-face">@font-face {
   font-family: <span class="tok-str">"Body"</span>;
   src: url(<span class="tok-str">"/fonts/body-var.woff2"</span>) format(<span class="tok-str">"woff2"</span>);
   font-weight: <span class="tok-num">400</span> <span class="tok-num">700</span>;
@@ -221,7 +224,7 @@
       <div class="prose">
         <h3 style="margin-top:0">Numerals carry meaning</h3>
         <p>Tables align because figures are tabular. Prose does not need them. The difference is one declaration and it is the one people forget.</p>
-        <div class="table-wrap" style="margin-top:16px">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable" style="margin-top:16px">
           <table>
             <caption class="visually-hidden">Tabular versus proportional figures</caption>
             <thead><tr><th scope="col">Row</th><th scope="col">Tabular</th><th scope="col">Proportional</th></tr></thead>
@@ -235,7 +238,7 @@
       </div>
       <div class="code">
         <div class="code-bar"><span>figures</span></div>
-        <pre><code><span class="tok-com">/* tables and prices */</span>
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code><span class="tok-com">/* tables and prices */</span>
 td.num {
   font-variant-numeric: tabular-nums;
 }
@@ -256,7 +259,7 @@ p { font-variant-numeric: proportional-nums; }</code></pre>
       </div>
       <p class="lead">The data layer records script coverage, license, variable axes, and a source URL per family. A shortlist is filtered before it is scored, so a font that fails a constraint never appears with a high score.</p>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
       <table>
         <caption class="visually-hidden">Example shortlist for a dashboard in Latin script</caption>
         <thead><tr><th scope="col">Family</th><th scope="col">License</th><th scope="col">Category</th><th scope="col">Why it scored</th></tr></thead>

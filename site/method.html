@@ -22,7 +22,8 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <script>
   (function () {
@@ -56,6 +57,7 @@
 <a href="type.html">Type</a>
 <a href="motion.html">Motion</a>
 <a href="evidence.html">Evidence</a>
+<a href="verify.html">Verify</a>
 <a href="install.html">Install</a>
     </nav>
 
@@ -79,6 +81,7 @@
 <li><a href="type.html">Type</a></li>
 <li><a href="motion.html">Motion</a></li>
 <li><a href="evidence.html">Evidence</a></li>
+<li><a href="verify.html">Verify</a></li>
 <li><a href="install.html">Install</a></li>
   </ul>
   <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
@@ -100,7 +103,7 @@
       <div class="prose">
         <h2 class="display sub" style="margin-top:0;font-size:clamp(1.35rem,2.2vw,1.7rem)">The five tiers</h3>
         <p>Before touching code, the task is classified. The tier decides which passes run and how much output they produce.</p>
-        <div class="table-wrap" style="margin-top:16px">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable" style="margin-top:16px">
           <table>
             <caption class="visually-hidden">Task tiers and the passes each one runs</caption>
             <thead><tr><th scope="col">Tier</th><th scope="col">Typical task</th><th scope="col">Process</th></tr></thead>
@@ -148,7 +151,7 @@
       </div>
       <div class="code">
         <div class="code-bar"><span>terminal</span></div>
-        <pre><code><span class="tok-com"># rank directions for a brief</span>
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code><span class="tok-com"># rank directions for a brief</span>
 python3 scripts/decide.py route \
   --brief <span class="tok-str">"premium editorial docs"</span> \
   --audience <span class="tok-str">"designers"</span> --top 3
@@ -173,7 +176,7 @@ python3 scripts/decide.py route \
       </div>
       <div class="code">
         <div class="code-bar"><span>containers before viewports</span></div>
-        <pre><code><span class="tok-com">/* the card adapts to its container, not the page */</span>
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code><span class="tok-com">/* the card adapts to its container, not the page */</span>
 .card-list { container-type: inline-size; }
 
 @container (min-width: 28rem) {
@@ -203,7 +206,7 @@ python3 scripts/decide.py route \
       </div>
       <div class="code">
         <div class="code-bar"><span>gate</span></div>
-        <pre><code>python3 scripts/decide.py contrast \
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py contrast \
   --pairs <span class="tok-str">"#E8E6E1,#0A0B0F"</span> <span class="tok-str">"#9A9DA6,#12141B"</span>
 
 <span class="tok-com"># #E8E6E1 on #0A0B0F: 15.77:1 -> AA-text</span>
@@ -224,7 +227,7 @@ python3 scripts/decide.py route \
       </div>
       <div class="code">
         <div class="code-bar"><span>shortlist with reasons</span></div>
-        <pre><code>python3 scripts/decide.py fonts \
+        <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py fonts \
   --project dashboard --script latin \
   --tone neutral --top 3
 
@@ -267,7 +270,7 @@ python3 scripts/decide.py route \
         <p>Animate transform and opacity. Exits are faster than enters. Reduced motion gets a static equivalent, not a disabled toggle. No scroll hijacking, no parallax on text, no custom cursor.</p>
       </div>
       <div class="prose">
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable">
           <table>
             <caption class="visually-hidden">Motion durations</caption>
             <thead><tr><th scope="col">Interaction</th><th scope="col">Duration</th><th scope="col">Easing</th></tr></thead>
@@ -297,7 +300,7 @@ python3 scripts/decide.py route \
       <div class="stack">
         <div class="code">
           <div class="code-bar"><span>audit</span></div>
-          <pre><code>python3 scripts/decide.py audit site
+          <pre tabindex="0" role="region" aria-label="Code, scrollable"><code>python3 scripts/decide.py audit site
 
 <span class="tok-com"># audit clean: no mechanical</span>
 <span class="tok-com"># anti-slop violations found</span></code></pre>

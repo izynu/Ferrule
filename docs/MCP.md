@@ -14,8 +14,21 @@ method, which is a weaker setup than installing both.
 ferrule mcp serve
 ```
 
-The server speaks JSON-RPC over stdio: one message per line on stdin and stdout. It opens
-no socket and listens on no port. Logging goes to stderr only.
+The server speaks JSON-RPC over stdio: one message per line on stdin and stdout. Logging
+goes to stderr only.
+
+An HTTP transport is also available when a host needs one:
+
+```bash
+ferrule mcp http --port 8765 --token "$FERRULE_MCP_TOKEN"
+```
+
+It binds to loopback by default and **refuses to bind a non-loopback address** unless
+`--allow-remote` is passed, in which case a token is mandatory. Every request must carry
+`Authorization: Bearer <token>`. There are no CORS headers, so a web page cannot reach it
+cross-origin, and requests are rate limited per client address. TLS is deliberately left to
+a reverse proxy; shipping a self-signed server would teach people to click through
+certificate warnings. `GET /health` is open so a supervisor can check liveness.
 
 ## Protocol versions
 
@@ -44,6 +57,8 @@ client asks for a revision it does not serve. Older clients get the `initialize`
 | `ferrule_palette` | no | An 11-step OKLCH ramp from a seed, with gamut clamping |
 | `ferrule_recommend_direction` | no | Rank visual directions for a brief |
 | `ferrule_create_proof` | **yes** | Run verification and write a proof under `.ferrule/proofs` |
+| `ferrule_browser` | no | Five viewports in a real browser: overflow, keyboard focus, axe, rendered contrast |
+| `ferrule_performance` | no | Lighthouse scores, Core Web Vitals, largest opportunities |
 | `ferrule_list_proofs` | no | List proofs with staleness against the current intent |
 
 Every tool is read-only except `ferrule_create_proof`, which refuses unless the caller
@@ -114,8 +129,8 @@ output beyond what a tool is explicitly asked to measure. See
 
 ## Limitations
 
-- No HTTP transport. Adding one means solving authentication and TLS, which is out of
-  scope for a local tool.
 - The server does not stream partial results; each tool call returns one complete payload.
-- Browser-based tools are not exposed over MCP in this release. Run `ferrule browser`
-  directly when you need rendered measurements.
+- HTTP mode has no TLS of its own. Terminate TLS at a proxy if the hop crosses a network.
+- Browser and Lighthouse tools need their Node dependencies installed in
+  `integrations/playwright`. Without them they return `available: false` with a reason;
+  they never pretend to have run.

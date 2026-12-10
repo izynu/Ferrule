@@ -22,7 +22,8 @@
 <link rel="manifest" href="assets/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400..500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site.css">
 <script>
   (function () {
@@ -56,6 +57,7 @@
 <a href="type.html">Type</a>
 <a href="motion.html" aria-current="page">Motion</a>
 <a href="evidence.html">Evidence</a>
+<a href="verify.html">Verify</a>
 <a href="install.html">Install</a>
     </nav>
 
@@ -79,6 +81,7 @@
 <li><a href="type.html">Type</a></li>
 <li><a href="motion.html" aria-current="page">Motion</a></li>
 <li><a href="evidence.html">Evidence</a></li>
+<li><a href="verify.html">Verify</a></li>
 <li><a href="install.html">Install</a></li>
   </ul>
   <p class="meta">A single agent skill: art direction, composition, color, type, interface, motion, evidence.</p>
@@ -149,7 +152,7 @@
       <div class="prose">
         <h3 style="margin-top:0">The ladder</h3>
         <p>Choose the lowest rung that meets the need. Climbing without a reason adds bundle weight and failure modes.</p>
-        <div class="table-wrap" style="margin-top:16px">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrollable" style="margin-top:16px">
           <table>
             <caption class="visually-hidden">Motion technique ladder</caption>
             <thead><tr><th scope="col">Rung</th><th scope="col">Tool</th><th scope="col">Use for</th></tr></thead>
@@ -167,7 +170,7 @@
         <p>A global kill switch is the floor. Where motion carried information, the static equivalent still changes state; it just does not travel.</p>
         <div class="code" style="margin-top:12px">
           <div class="code-bar"><span>css</span><button class="copy" type="button" data-copy="rm">Copy</button></div>
-          <pre><code id="rm">@media (prefers-reduced-motion: reduce) {
+          <pre tabindex="0" role="region" aria-label="Code, scrollable"><code id="rm">@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: <span class="tok-num">0.01ms</span> !important;
     transition-duration: <span class="tok-num">0.01ms</span> !important;
@@ -192,7 +195,7 @@
     </div>
     <div class="code">
       <div class="code-bar"><span>javascript</span><button class="copy" type="button" data-copy="vt">Copy</button></div>
-      <pre><code id="vt">if (document.startViewTransition) {
+      <pre tabindex="0" role="region" aria-label="Code, scrollable"><code id="vt">if (document.startViewTransition) {
   document.startViewTransition(<span class="tok-fn">updateTheDom</span>);
 } <span class="tok-key">else</span> {
   <span class="tok-fn">updateTheDom</span>(); <span class="tok-com">// instant swap, no fake fade</span>
