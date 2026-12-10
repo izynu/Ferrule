@@ -305,6 +305,55 @@ def check_evals():
     ok("evals")
 
 
+def check_package():
+    pkg = os.path.join(ROOT, "ferrule")
+    if not os.path.isdir(pkg):
+        return fail("missing ferrule/ package")
+    for mod in ("cli.py", "yamlish.py", "engine/intent.py", "engine/rules.py",
+                "engine/discovery.py", "engine/contrast.py", "engine/proof.py",
+                "engine/route.py", "engine/browser.py",
+                "adapters/registry.py", "adapters/install.py",
+                "integrations/mcp/server.py"):
+        path = os.path.join(pkg, mod)
+        if not os.path.exists(path):
+            fail(f"missing module {mod}")
+            continue
+        r = subprocess.run([sys.executable, "-m", "py_compile", path], capture_output=True)
+        if r.returncode != 0:
+            fail(f"{mod} does not compile")
+    schema = os.path.join(pkg, "schemas", "intent.schema.json")
+    if os.path.exists(schema):
+        try:
+            json.load(open(schema, encoding="utf-8"))
+        except json.JSONDecodeError:
+            fail("intent.schema.json is not valid JSON")
+    else:
+        fail("missing ferrule/schemas/intent.schema.json")
+    ok("package modules")
+
+
+def check_adapters():
+    """An adapter may not claim native skill support without paths and a date."""
+    sys.path.insert(0, ROOT)
+    try:
+        from ferrule.adapters import registry
+    except Exception as exc:
+        return fail(f"cannot import adapter registry: {exc}")
+    for a in registry.all_adapters():
+        if a.level not in ("FULL", "PARTIAL", "ADAPTER", "MCP", "MANUAL"):
+            fail(f"adapter {a.id} has unknown level {a.level}")
+        if a.level == "FULL":
+            if not a.skill_paths.get("workspace") and not a.skill_paths.get("global"):
+                fail(f"adapter {a.id} claims FULL with no skill paths")
+            if a.verified == "pending" or not a.source_urls:
+                fail(f"adapter {a.id} claims FULL without verification")
+        for scope in ("global", "workspace"):
+            for rel in a.instruction_files.get(scope, []):
+                if rel.startswith("/") or ".." in rel:
+                    fail(f"adapter {a.id} has an unsafe instruction path {rel}")
+    ok("adapters")
+
+
 def check_plugin_manifest():
     p = os.path.join(ROOT, ".claude-plugin", "plugin.json")
     if not os.path.exists(p):
@@ -347,6 +396,8 @@ def main():
     check_python()
     check_contrast_smoke()
     check_icons()
+    check_package()
+    check_adapters()
     check_evals()
     check_stated_counts()
     check_plugin_manifest()

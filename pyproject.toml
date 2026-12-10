@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ferrule-skill"
+version = "1.1.0"
+description = "Universal design intelligence for AI coding agents: intent contracts, design-system discovery, verification, and design proofs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+  { name = "Zynu", email = "zynu@users.noreply.github.com" },
+  { name = "Shraddha", email = "xhraddha@users.noreply.github.com" },
+]
+keywords = ["design", "design-system", "agent-skills", "mcp", "accessibility", "oklch", "wcag"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6"]
+browser = ["playwright>=1.40"]
+a11y = ["axe-playwright-python>=0.1.11"]
+dev = ["pytest>=8", "PyYAML>=6", "playwright>=1.40"]
+
+[project.scripts]
+ferrule = "ferrule.cli:main"
+
+[project.urls]
+Homepage = "https://izynu.github.io/Ferrule/"
+Repository = "https://github.com/izynu/Ferrule"
+Changelog = "https://github.com/izynu/Ferrule/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+packages = ["ferrule", "ferrule.engine", "ferrule.integrations"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+ferrule = ["schemas/*.json", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

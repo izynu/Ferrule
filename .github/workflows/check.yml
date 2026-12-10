@@ -9,31 +9,70 @@ permissions:
   contents: read
 
 jobs:
-  audit:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Unit and integration tests
+        run: python -m pytest tests/ -q
+      - name: Repository audit
+        run: python scripts/audit.py
+      - name: Anti-slop audit
+        run: python scripts/decide.py audit .
+      - name: Trigger eval
+        run: python evals/run.py
+      - name: Gate fixtures
+        run: python evals/scores.py
+      - name: Build the site
+        run: python scripts/build_site.py
+      - name: Every CLI command runs
+        run: |
+          ferrule version
+          ferrule doctor
+          ferrule adapters list
+          ferrule adapters detect
+          ferrule adapters instructions --target cursor
+          ferrule contrast --pairs "#e9e7e2,#08090d"
+          ferrule palette --seed "#c4707f"
+          ferrule route --brief "premium docs site"
+          ferrule init --name ci --path /tmp/ci-proj
+          ferrule intent validate --path /tmp/ci-proj
+          ferrule design discover --path /tmp/ci-proj
+          ferrule proof create --path /tmp/ci-proj
+          ferrule proof list --path /tmp/ci-proj
+          ferrule impact --path . --changed site/assets/site.css
+          ferrule install --target codex --path /tmp/ci-proj --dry-run
+          ferrule mcp serve < /dev/null
+
+  mcp-protocol:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build site
-        run: python3 scripts/build_site.py
-      - name: Repository audit
-        run: python3 scripts/audit.py
-      - name: Anti-slop audit
-        run: python3 scripts/decide.py audit .
-      - name: Token contrast
-        run: python3 scripts/check_contrast.py
-      - name: Trigger eval
-        run: python3 evals/run.py
-      - name: Gate fixtures
-        run: python3 evals/scores.py
-      - name: Every command runs
+      - name: Install
+        run: python -m pip install -e .
+      - name: Stateless discovery and a tool call over stdio
         run: |
-          python3 scripts/decide.py palette --seed "#C4707F" > /dev/null
-          python3 scripts/decide.py contrast --pairs "#000,#fff" > /dev/null
-          python3 scripts/decide.py theme --seed "#C4707F" --mode both > /dev/null
-          python3 scripts/decide.py route --brief "dashboard" > /dev/null
-          python3 scripts/decide.py fonts --project dashboard --top 3 > /dev/null
-          python3 scripts/decide.py pair --heading newsreader > /dev/null
-          python3 scripts/decide.py contrast-file evals/fixtures/settings.html > /dev/null
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"ferrule_contrast","arguments":{"pairs":[["#000000","#ffffff"]]}}}' \
+            | ferrule mcp serve > /tmp/out.jsonl
+          python - <<'PY'
+          import json
+          lines = [json.loads(l) for l in open("/tmp/out.jsonl") if l.strip()]
+          assert lines[0]["result"]["supportedVersions"][0] == "2026-07-28"
+          assert lines[0]["result"]["resultType"] == "complete"
+          payload = json.loads(lines[1]["result"]["content"][0]["text"])
+          assert payload["pairs"][0]["wcag"] == 21.0
+          print("mcp protocol ok")
+          PY

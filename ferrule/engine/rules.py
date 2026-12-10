@@ -1,0 +1,426 @@
+"""Verification rules.
+
+Each rule takes a verification context (parsed pages, intent, discovery) and returns
+zero or more results. Rules are pure: they read the context and produce findings. The
+only I/O is reading files already listed in the context.
+
+Rule ids come from skill/ferrule/references/gates.md, so a finding here and a rule a
+human cites are the same thing. A rule with no mechanical implementation is not
+pretended to have one; the engine reports it as UNVERIFIED with the reason.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass, field
+
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from ferrule.engine import contrast as C  # noqa: E402
+from ferrule.engine.proof import RuleResult, PASS, FAIL, UNVERIFIED, NOT_APPLICABLE, SKIPPED
+
+
+@dataclass
+class Page:
+    path: str
+    html: str
+    title: str = ""
+    lang: str = ""
+
+
+@dataclass
+class Context:
+    root: str
+    intent: object
+    design_system: object
+    pages: list[Page] = field(default_factory=list)
+    stylesheets: list[tuple[str, str]] = field(default_factory=list)
+    rendered: dict | None = None  # optional browser results
+
+    def text(self) -> str:
+        return "\n".join(p.html for p in self.pages)
+
+
+# --------------------------------------------------------------------------- helpers
+
+TAG_RE = re.compile(r"<(h[1-6]|p|a|button|label|img|input|span|li|td|th|strong|em|small|code|div|section|main|nav|header|footer)\b([^>]*)>", re.I)
+ATTR_RE = re.compile(r"([\w:-]+)\s*=\s*\"([^\"]*)\"|([\w:-]+)\s*=\s*'([^']*)'")
+STYLE_BLOCK = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
+INLINE_STYLE = re.compile(r"style\s*=\s*\"([^\"]*)\"", re.I)
+HEX = re.compile(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b")
+RGBA = re.compile(r"rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)")
+
+
+def attrs(raw: str) -> dict[str, str]:
+    out = {}
+    for m in ATTR_RE.finditer(raw):
+        if m.group(1):
+            out[m.group(1).lower()] = m.group(2)
+        elif m.group(3):
+            out[m.group(3).lower()] = m.group(4)
+    return out
+
+
+def _colours_in(text: str) -> list[str]:
+    found = [m.group(0).lower() for m in HEX.finditer(text)]
+    for m in RGBA.finditer(text):
+        r, g, b = (int(float(x)) for x in m.groups())
+        if 0 <= r <= 255 and 0 <= g <= 255 and 0 <= b <= 255:
+            found.append("#%02x%02x%02x" % (r, g, b))
+    return found
+
+
+def _result(rid, title, status, tier, detail="", measured=None, evidence=None):
+    return RuleResult(rid, title, status, tier, detail, measured or {}, evidence or [])
+
+
+# --------------------------------------------------------------------------- rules
+
+
+def f01_no_fabricated_proof(ctx: Context) -> list[RuleResult]:
+    text = ctx.text()
+    hits = []
+    for pat, label in [
+        (r"(?i)trusted by[^.\n]{0,30}\d", "trusted-by count"),
+        (r"(?i)(loved|used) by[^.\n]{0,20}(thousands|millions|\d{2,})", "usage claim"),
+        (r"(?i)\b\d{1,3}(?:,\d{3})*\+?\s+(customers|users|teams|companies|developers)\b", "counter"),
+    ]:
+        for m in re.finditer(pat, text):
+            hits.append(m.group(0)[:60])
+    if hits:
+        return [_result("f01", "No fabricated proof", FAIL, "floor",
+                        f"{len(hits)} unsourced social-proof claim(s): {'; '.join(hits[:3])}")]
+    return [_result("f01", "No fabricated proof", PASS, "floor")]
+
+
+def f03_contrast(ctx: Context) -> list[RuleResult]:
+    """Text contrast measured from the page's own declared colours.
+
+    Only pairs the page actually declares are checked: an element that inherits its
+    background cannot be judged here, so it is reported as unverified rather than
+    assumed to pass.
+    """
+    pairs = []
+    for page in ctx.pages:
+        for m in INLINE_STYLE.finditer(page.html):
+            decl = m.group(1)
+            fg = re.search(r"(?:^|;)\s*color\s*:\s*([^;]+)", decl)
+            bg = re.search(r"background(?:-color)?\s*:\s*([^;]+)", decl)
+            if fg and bg:
+                f = _colours_in(fg.group(1))
+                b = _colours_in(bg.group(1))
+                if f and b:
+                    pairs.append((page.path, f[0], b[0]))
+    if not pairs:
+        r = (ctx.rendered or {}).get("contrast") or {}
+        if r.get("checked"):
+            if r.get("count"):
+                worst = r["failures"][0]
+                return [_result("f03", "Body contrast", FAIL, "floor",
+                                f"{r['count']} rendered pair(s) below threshold",
+                                {"worst": worst.get("ratio"), "text": worst.get("text", "")[:40]})]
+            return [_result("f03", "Body contrast", PASS, "floor",
+                            measured={"pairs": r["checked"]})]
+        return [_result("f03", "Body contrast", UNVERIFIED, "floor",
+                        "no element declares both colour and background; measure in a browser")]
+    worst = None
+    for path, fg, bg in pairs:
+        r = C.wcag_ratio(C.parse_hex(fg), C.parse_hex(bg))
+        if worst is None or r < worst[0]:
+            worst = (r, path, fg, bg)
+    status = PASS if worst[0] >= 4.5 else FAIL
+    return [_result("f03", "Body contrast", status, "floor",
+                    f"worst pair {worst[2]} on {worst[3]} in {os.path.basename(worst[1])}",
+                    {"ratio": round(worst[0], 2)})]
+
+
+def f06_semantics(ctx: Context) -> list[RuleResult]:
+    hits = []
+    for page in ctx.pages:
+        for m in re.finditer(r"<(div|span)\b([^>]*)onclick=", page.html, re.I):
+            hits.append(f"{page.path}: <{m.group(1)} onclick>")
+        for m in re.finditer(r"<a\b([^>]*)href=\"#\"[^>]*>", page.html, re.I):
+            if "button" in (attrs(m.group(1)).get("role") or ""):
+                hits.append(f"{page.path}: anchor styled as button")
+    if hits:
+        return [_result("f06", "Semantic interactive elements", FAIL, "floor",
+                        f"{len(hits)} clickable non-controls: {hits[0]}")]
+    return [_result("f06", "Semantic interactive elements", PASS, "floor")]
+
+
+def f07_labels(ctx: Context) -> list[RuleResult]:
+    missing = []
+    for page in ctx.pages:
+        label_for = {attrs(m.group(1)).get("for") for m in
+                     re.finditer(r"<label\b([^>]*)>", page.html, re.I)}
+        for m in re.finditer(r"<input\b([^>]*)>", page.html, re.I):
+            a = attrs(m.group(1))
+            if a.get("type") in ("hidden", "submit", "button", "reset"):
+                continue
+            if a.get("aria-label") or a.get("aria-labelledby"):
+                continue
+            if a.get("id") and a["id"] in label_for:
+                continue
+            missing.append(f"{page.path}: input#{a.get('id','<no id>')}")
+    if missing:
+        return [_result("f07", "Form labels", FAIL, "floor",
+                        f"{len(missing)} unlabelled input(s): {missing[0]}")]
+    return [_result("f07", "Form labels", PASS, "floor")]
+
+
+def f08_headings(ctx: Context) -> list[RuleResult]:
+    issues = []
+    for page in ctx.pages:
+        levels = [int(m.group(1)) for m in
+                  re.finditer(r"<h([1-6])\b", page.html, re.I)]
+        h1 = levels.count(1)
+        if h1 != 1:
+            issues.append(f"{page.path}: {h1} h1 elements")
+        prev = 0
+        for lvl in levels:
+            if prev and lvl > prev + 1:
+                issues.append(f"{page.path}: h{prev} to h{lvl}")
+                break
+            prev = lvl
+    if issues:
+        return [_result("f08", "Heading order", FAIL, "floor", "; ".join(issues[:3]))]
+    return [_result("f08", "Heading order", PASS, "floor")]
+
+
+def f09_no_hscroll(ctx: Context) -> list[RuleResult]:
+    r = ctx.rendered or {}
+    if r.get("overflow") is not None:
+        if r["overflow"].get("overflow"):
+            detail = r["overflow"].get("detail")
+            where = detail[0] if isinstance(detail, tuple) and detail else detail
+            return [_result("f09", "No horizontal scroll", FAIL, "floor",
+                            f"horizontal overflow at {where}")]
+        return [_result("f09", "No horizontal scroll", PASS, "floor",
+                        measured={"viewports": len(r.get("viewports") or {})})]
+    return [_result("f09", "No horizontal scroll", UNVERIFIED, "floor",
+                    "needs a rendered page; source alone cannot prove it")]
+
+
+def f10_reduced_motion(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(text for _, text in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    if not re.search(r"(animation|transition)\s*:", css):
+        return [_result("f10", "Reduced motion", NOT_APPLICABLE, "floor", "no animation declared")]
+    if "prefers-reduced-motion" in css:
+        return [_result("f10", "Reduced motion", PASS, "floor")]
+    return [_result("f10", "Reduced motion", FAIL, "floor",
+                    "animation without a prefers-reduced-motion path")]
+
+
+def f11_placeholder(ctx: Context) -> list[RuleResult]:
+    text = ctx.text()
+    if re.search(r"(?i)lorem ipsum|dolor sit amet", text):
+        return [_result("f11", "No placeholder copy", FAIL, "floor", "lorem ipsum present")]
+    return [_result("f11", "No placeholder copy", PASS, "floor")]
+
+
+def f12_emoji_icons(ctx: Context) -> list[RuleResult]:
+    hits = [ch for ch in ctx.text() if "\U0001F300" <= ch <= "\U0001FAFF"]
+    if hits:
+        return [_result("f12", "No emoji as icons", FAIL, "floor",
+                        f"{len(hits)} emoji character(s)")]
+    return [_result("f12", "No emoji as icons", PASS, "floor")]
+
+
+def f13_alt(ctx: Context) -> list[RuleResult]:
+    missing = []
+    for page in ctx.pages:
+        for m in re.finditer(r"<img\b([^>]*)>", page.html, re.I):
+            if "alt" not in attrs(m.group(1)):
+                missing.append(f"{page.path}: <img> without alt")
+    if missing:
+        return [_result("f13", "Image alternatives", FAIL, "floor", missing[0])]
+    return [_result("f13", "Image alternatives", PASS, "floor")]
+
+
+def f14_not_colour_alone(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    red_only = re.findall(r"\.(?:error|invalid|danger)\b[^{]*\{[^}]*color\s*:", css)
+    if red_only and not re.search(r"(aria-invalid|role=\"alert\"|\.error\s*[^{]*\{[^}]*border)", ctx.text() + css):
+        return [_result("f14", "Status not by colour alone", UNVERIFIED, "floor",
+                        "error styling found; confirm an icon or text channel exists")]
+    return [_result("f14", "Status not by colour alone", PASS, "floor")]
+
+
+def f15_glass_fallback(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    if "backdrop-filter" not in css:
+        return [_result("f15", "Glass fallback", NOT_APPLICABLE, "floor", "no backdrop-filter")]
+    has_support = "@supports not" in css
+    has_rt = "prefers-reduced-transparency" in css
+    if has_support and has_rt:
+        return [_result("f15", "Glass fallback", PASS, "floor")]
+    missing = [n for n, ok in (("@supports fallback", has_support),
+                               ("prefers-reduced-transparency", has_rt)) if not ok]
+    return [_result("f15", "Glass fallback", FAIL, "floor", f"missing {', '.join(missing)}")]
+
+
+def r03_purple_gradient(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    for m in re.finditer(r"(linear|radial)-gradient\(([^)]*)\)", css):
+        body = m.group(2).lower()
+        if re.search(r"#(7c3aed|8b5cf6|a855f7|9333ea|6d28d9|7e22ce)|violet|purple|indigo", body):
+            return [_result("r03", "No default purple gradient", FAIL, "reflex",
+                            "purple or violet gradient used as a design default")]
+    return [_result("r03", "No default purple gradient", PASS, "reflex")]
+
+
+def r04_pill_buttons(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    if re.search(r"border-radius\s*:\s*9999?px", css) or re.search(r"(width|height)\s*:\s*9999?px", css):
+        return [_result("r04", "No default pill geometry", FAIL, "reflex")]
+    return [_result("r04", "No default pill geometry", PASS, "reflex")]
+
+
+def r05_body_size(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    sizes = re.findall(r"font-size\s*:\s*([\d.]+)px", css)
+    if not sizes:
+        return [_result("r05", "Body text size", UNVERIFIED, "reflex", "no px font sizes declared")]
+    body = [float(s) for s in sizes if 12 <= float(s) <= 24]
+    if not body:
+        return [_result("r05", "Body text size", SKIPPED, "reflex", "no body-range size found")]
+    smallest = min(body)
+    if smallest > 18:
+        return [_result("r05", "Body text size", FAIL, "reflex",
+                        f"body copy at {smallest}px reads as inflated", {"px": smallest})]
+    return [_result("r05", "Body text size", PASS, "reflex", measured={"smallest_px": smallest})]
+
+
+def r06_font_families(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    families = set()
+    for m in re.finditer(r"font-family\s*:\s*([^;}{]+)", css):
+        first = m.group(1).split(",")[0].strip().strip("'\"").lower()
+        if first and first not in ("inherit", "initial", "unset", "var(--font-sans)"):
+            families.add(first)
+    limit = ctx.intent.max_font_families
+    if len(families) > limit:
+        return [_result("r06", "Font family budget", FAIL, "reflex",
+                        f"{len(families)} families ({', '.join(sorted(families))}), limit {limit}")]
+    return [_result("r06", "Font family budget", PASS, "reflex",
+                    measured={"families": len(families), "limit": limit})]
+
+
+def r08_spacing_scale(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    values = set()
+    for m in re.finditer(r"(?:padding|margin|gap)[a-z-]*\s*:\s*([^;}{]+)", css):
+        for num in re.findall(r"([\d.]+)px", m.group(1)):
+            values.add(float(num))
+    off = sorted(v for v in values if v and abs(v % 4) > 0.01)
+    if len(off) > 3:
+        return [_result("r08", "Spacing scale", FAIL, "reflex",
+                        f"{len(off)} off-scale values: {', '.join(f'{v:g}px' for v in off[:5])}")]
+    return [_result("r08", "Spacing scale", PASS, "reflex", measured={"off_scale": len(off)})]
+
+
+def r11_motion_purpose(ctx: Context) -> list[RuleResult]:
+    text = ctx.text()
+    if re.search(r"cursor\s*:\s*url\(", text):
+        return [_result("r11", "Motion restraint", FAIL, "reflex", "custom cursor")]
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    if re.search(r"scroll-behavior\s*:\s*smooth", css + text) and "prefers-reduced-motion" not in css:
+        return [_result("r11", "Motion restraint", FAIL, "reflex",
+                        "smooth scroll without a reduced-motion guard")]
+    return [_result("r11", "Motion restraint", PASS, "reflex")]
+
+
+def r18_chroma(ctx: Context) -> list[RuleResult]:
+    css = "\n".join(t for _, t in ctx.stylesheets)
+    css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    oklch = re.findall(r"oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)", css)
+    over = []
+    for L, Cc, H in oklch:
+        l = float(L.rstrip("%")) / (100 if L.endswith("%") else 1)
+        c = float(Cc)
+        if 0.55 <= l <= 0.75 and c > 0.16:
+            over.append(f"oklch({L} {C} {H})")
+    if over:
+        return [_result("r18", "UI chroma budget", FAIL, "reflex",
+                        f"{len(over)} colour(s) above 0.16: {', '.join(over[:3])}")]
+    return [_result("r18", "UI chroma budget", PASS if oklch else NOT_APPLICABLE, "reflex")]
+
+
+# Rules with no mechanical implementation. They are reported, never faked.
+MANUAL_RULES = {
+    "r01": ("One visual direction", "reflex", "requires design judgement across the whole surface"),
+    "r02": ("Material budget", "reflex", "requires identifying which materials are expressive"),
+    "r05b": ("Reading measure", "reflex", "needs rendered line boxes"),
+    "r07": ("State matrix", "reflex", "requires interacting with each control"),
+    "r09": ("Measure 45 to 75ch", "reflex", "needs rendered text"),
+    "r10": ("Dark mode derived", "reflex", "requires comparing both themes"),
+    "r13": ("Font license verified", "reflex", "requires reading the foundry license"),
+    "r14": ("Text spacing overrides", "reflex", "needs the text-spacing bookmarklet or 1.4.12 check"),
+    "r15": ("Host tokens reused", "reflex", "requires knowing the host system's intent"),
+    "r16": ("Real icon set", "reflex", "requires inspecting the icon source"),
+    "r17": ("Empty, loading and error states", "reflex", "requires triggering each state"),
+    "r19": ("Four glass fallbacks", "reflex", "partially mechanical; f15 covers support and transparency"),
+    "r20": ("No em dashes in UI copy", "reflex", "mechanical in the audit command, not the page scan"),
+    "f05": ("No hover-only affordance", "floor", "requires pointer and keyboard comparison"),
+    "s01": ("Optical size compensation", "finish", "requires font metrics for the paired faces"),
+    "s02": ("Tabular numerals", "finish", "requires a rendered numeric column"),
+}
+
+def f04_keyboard(ctx: Context) -> list[RuleResult]:
+    r = ctx.rendered or {}
+    focus = r.get("focus") or {}
+    if not focus.get("measured"):
+        return [_result("f04", "Keyboard operable", UNVERIFIED, "floor",
+                        "needs a keyboard walk; source alone cannot prove it")]
+    missing = focus.get("count", 0)
+    if missing:
+        return [_result("f04", "Keyboard operable", FAIL, "floor",
+                        f"{missing} focus stop(s) without a visible indicator",
+                        {"stops": focus.get("total", 0), "missing": missing})]
+    return [_result("f04", "Keyboard operable", PASS, "floor",
+                    measured={"stops": focus.get("total", 0)})]
+
+
+RULES = [
+    ("f01", f01_no_fabricated_proof), ("f03", f03_contrast), ("f04", f04_keyboard),
+    ("f06", f06_semantics),
+    ("f07", f07_labels), ("f08", f08_headings), ("f09", f09_no_hscroll),
+    ("f10", f10_reduced_motion), ("f11", f11_placeholder), ("f12", f12_emoji_icons),
+    ("f13", f13_alt), ("f14", f14_not_colour_alone), ("f15", f15_glass_fallback),
+    ("r03", r03_purple_gradient), ("r04", r04_pill_buttons), ("r05", r05_body_size),
+    ("r06", r06_font_families), ("r08", r08_spacing_scale), ("r11", r11_motion_purpose),
+    ("r18", r18_chroma),
+]
+
+FLOOR_IDS = {"f01", "f03", "f06", "f07", "f08", "f09", "f11", "f12", "f13", "f15"}
+
+
+def run_all(ctx: Context, include_manual: bool = True) -> list[RuleResult]:
+    results = []
+    for rid, fn in RULES:
+        try:
+            results.extend(fn(ctx))
+        except Exception as exc:  # a rule must never take the run down
+            results.append(_result(rid, rid, UNVERIFIED, "floor",
+                                   f"rule crashed: {type(exc).__name__}: {exc}"))
+    if include_manual:
+        for rid, (title, tier, why) in MANUAL_RULES.items():
+            results.append(_result(rid, title, UNVERIFIED, tier,
+                                   f"not machine-checkable here: {why}"))
+    return results
+
+
+def by_id(results: list[RuleResult]) -> dict[str, RuleResult]:
+    return {r.id: r for r in results}
+
+
+def failing(results: list[RuleResult]) -> list[RuleResult]:
+    return [r for r in results if r.status == FAIL]

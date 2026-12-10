@@ -6,7 +6,37 @@ All notable changes to Ferrule are recorded here. The format follows
 
 ## [Unreleased]
 
-- _Nothing yet._
+### Added in 1.1.0
+
+- A Python package, `ferrule`, with a CLI, so Ferrule works without an AI agent.
+- A portable copy of the skill at `.agents/skills/ferrule`, the convention Codex, Gemini,
+  Goose, OpenCode, Windsurf and Zed read.
+- Fourteen host adapters with an honest support level, generated from one registry, plus a
+  compatibility matrix with a source URL and limitation for each.
+- An installer that links or copies into detected hosts, records what it wrote, refuses to
+  overwrite anything that is not Ferrule, and supports dry-run and uninstall.
+- The executable design intent contract: `.ferrule/intent.yaml`, with validation, diff,
+  export and a JSON schema.
+- Design-system discovery: framework, UI library, token files, colours, type and
+  breakpoints, with duplicate-token and font-sprawl findings.
+- A verification engine where every rule carries a gate id and a tier, degrades to
+  UNVERIFIED without evidence, and never reports PASS on a check it could not run.
+- Browser verification through Playwright plus a bundled Node probe, with a real keyboard
+  walk for focus, inherited-background resolution for contrast, and five viewports.
+- Design proof passports with staleness detection against the intent fingerprint.
+- A design impact graph that maps a changed file to affected tokens, pages, rules and
+  proofs, with a reason for each.
+- An MCP server over stdio with nine tools, supporting both the stateless 2026-07-28
+  revision and the legacy initialize handshake.
+- 65 tests, run in CI on Python 3.9 and 3.12, plus a release workflow that builds a wheel
+  and smoke-tests it in a clean environment.
+
+### Fixed in 1.1.0
+
+- The README claimed 15/20/10 gate rules; the file has 18/25/10. A repository check now
+  compares stated counts against the data.
+- Canonical URLs pointed at a placeholder domain that does not resolve.
+- Heading levels skipped from h2 to h4 on nine pages.
 
 ### Added after 1.0.0
 

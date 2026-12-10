@@ -278,15 +278,70 @@ banned content, icon dimensions, plugin manifest, eval shape, and the colour mat
 </table>
 
 ```bash
-python3 scripts/build_site.py      # assemble the static site
-python3 scripts/audit.py           # 33 repository checks
-python3 scripts/decide.py audit .  # gate ids and tiers
-python3 scripts/check_contrast.py  # rendered token pairs
+```bash
+python3 -m pytest tests/ -q        # 65 tests
+python3 scripts/audit.py           # 36 repository checks
 python3 evals/run.py               # trigger recall and precision
 python3 evals/scores.py            # gate fixtures
+python3 scripts/build_site.py      # assemble the static site
 ```
 
-The same six run in CI on every push.
+The same run in CI on every push, on Python 3.9 and 3.12.
+
+## The CLI
+
+Installed as `ferrule`, or run as `python3 -m ferrule.cli`.
+
+```bash
+ferrule doctor                     # environment check
+ferrule adapters detect            # which agent hosts are on this machine
+ferrule install --detect           # link the skill into them
+ferrule init                       # write .ferrule/intent.yaml
+ferrule design discover            # framework, tokens, colours, type, breakpoints
+ferrule verify                     # run the rules over the project
+ferrule browser                    # inspect the rendered page in Chromium
+ferrule proof create               # write a proof passport
+ferrule impact --changed src/a.css # what the change affects
+ferrule mcp serve                  # MCP server over stdio
+```
+
+Every command takes `--json` and uses the same exit codes: 0 success, 1 findings,
+2 usage, 3 operational failure.
+
+## The intent contract
+
+`.ferrule/intent.yaml` records the decisions a project has made, and every rule resolves
+against it:
+
+```yaml
+version: 1
+project: {name: acme, platform: web}
+identity: {direction: editorial, density: balanced}
+typography: {max_font_families: 2}
+accessibility: {target: WCAG-2.2-AA, keyboard_navigation: required}
+verification: {fail_on: [floor]}
+```
+
+`ferrule intent validate` rejects unknown directions and short waiver reasons before they
+reach a build.
+
+## MCP
+
+`ferrule mcp serve` exposes nine tools over stdio, including per-element verification and
+proof creation. It speaks both the stateless `2026-07-28` revision and the older
+`initialize` handshake. See [docs/MCP.md](docs/MCP.md).
+
+## Agent compatibility
+
+Nine hosts read the portable skill at `.agents/skills/ferrule` natively; two need an
+adapter file; Aider has no integration. The full matrix, with the source URL and
+limitation for each, is in
+[docs/UNIVERSAL_AGENT_COMPATIBILITY.md](docs/UNIVERSAL_AGENT_COMPATIBILITY.md).
+
+## Security
+
+No network at runtime, no telemetry, no secrets read, stdio-only MCP, and an installer that
+refuses to overwrite anything it did not create. See [docs/SECURITY.md](docs/SECURITY.md).
 
 ---
 
@@ -294,6 +349,14 @@ The same six run in CI on every push.
 
 ```text
 Ferrule/
+├── .agents/skills/ferrule/      the portable skill (canonical)
+├── ferrule/                     the Python package
+│   ├── cli.py                   ferrule command
+│   ├── engine/                  contrast, intent, discovery, rules,
+│   │                            browser, route, proof, impact
+│   ├── adapters/                host registry and installer
+│   └── integrations/mcp/        MCP server
+├── integrations/playwright/     Node browser probe
 ├── skill/ferrule/
 │   ├── SKILL.md                 seven passes, scale tiers, gotchas
 │   ├── references/              routing, composition, colour, type,
