@@ -149,7 +149,7 @@
       <div class="stage">
         <div class="stage-grid" aria-hidden="true"></div>
         <div class="glass-sample" data-glass>
-          <h4>Playback controls</h4>
+          <h3 class="spec-title">Playback controls</h3>
           <p>Glass belongs on floating chrome over content. Behind this panel is a gradient field and text; the material should blur both, not hide them.</p>
           <div class="row"><span class="mini">Previous</span><span class="mini">Play</span><span class="mini">Next</span></div>
         </div>
@@ -250,6 +250,8 @@
   var seedOklch = document.querySelector("[data-seed-oklch]");
 
   function render() {
+    // <input type="color"> normalises invalid input to #000000 before JS sees it,
+    // so the value is always a valid six-digit hex here.
     var rgb = hexToLin(seed.value);
     var lch = linToOklch(rgb);
     var h = harmony.value === "neutral" ? 270 : parseFloat(hue.value);

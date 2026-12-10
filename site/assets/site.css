@@ -736,7 +736,7 @@ select { font-family: var(--font-ui); }
     inset 0 -1px 0 rgba(0, 0, 0, 0.18),
     0 20px 40px -16px rgba(0, 0, 0, 0.6);
 }
-.glass-sample h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; margin-bottom: 4px; }
+.glass-sample h3, .glass-sample h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; margin-bottom: 4px; }
 .glass-sample p { font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.5; }
 .glass-sample .row { display: flex; gap: 8px; margin-top: 14px; }
 .glass-sample .mini {
@@ -826,7 +826,7 @@ select { font-family: var(--font-ui); }
   color: var(--gold);
   padding-top: 3px;
 }
-.step h4 { margin-bottom: 2px; }
+.step h3, .step h4 { margin-bottom: 2px; }
 .step p { font-size: var(--text-sm); color: var(--muted); }
 
 /* footer */
@@ -834,7 +834,7 @@ select { font-family: var(--font-ui); }
 .footer-grid { display: grid; gap: var(--s6); }
 @media (min-width: 760px) { .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; } }
 .footer-grid p { font-size: var(--text-sm); color: var(--muted); max-width: 34ch; margin-top: var(--s2); }
-.footer-col h4 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 500; margin-bottom: var(--s3); }
+.footer-col__title, .footer-col h4 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 500; margin-bottom: var(--s3); }
 .footer-col ul { display: grid; gap: 8px; }
 .footer-col a { font-size: var(--text-sm); color: var(--text-2); transition: color 160ms var(--ease-out); }
 .footer-col a:hover { color: var(--text); }
@@ -863,7 +863,7 @@ select { font-family: var(--font-ui); }
 
 /* toc */
 .toc { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s4) var(--s5); display: grid; gap: 8px; background: var(--surface); }
-.toc h4 { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+.toc__title, .toc h4 { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
 .toc a { font-size: var(--text-sm); color: var(--text-2); }
 .toc a:hover { color: var(--gold); }
 

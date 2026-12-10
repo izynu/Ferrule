@@ -255,6 +255,31 @@ def check_icons():
     ok("icons")
 
 
+def check_stated_counts():
+    """Numbers written in prose must match the data they describe."""
+    routes = len(json.load(open(os.path.join(DATA, "routes.json")))["routes"])
+    fonts = len(json.load(open(os.path.join(DATA, "fonts.json")))["fonts"])
+    pairs = len(json.load(open(os.path.join(DATA, "pairings.json")))["pairings"])
+    gates = open(os.path.join(SKILL, "references", "gates.md"), encoding="utf-8").read()
+    tiers = {t: len(re.findall(r"^\| " + t + r"\d", gates, re.M)) for t in ("f", "r", "s")}
+    refs = len([f for f in REQUIRED_SKILL_REFS])
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    expect = [
+        (f"{routes} visual directions", "route count"),
+        (f"{fonts} font records", "font count"),
+        (f"{pairs} curated pairings", "pairing count"),
+        (f"{refs} references", "reference count"),
+    ]
+    for needle, label in expect:
+        if needle not in readme:
+            fail(f"README does not state the current {label} ({needle})")
+    words = {"f": "floor", "r": "reflex", "s": "finish"}
+    for tier, n in tiers.items():
+        if str(n) not in readme and words[tier] not in readme:
+            warn(f"README does not mention the {words[tier]} tier count ({n})")
+    ok("stated counts")
+
+
 def check_evals():
     t = os.path.join(ROOT, "evals", "trigger.json")
     q = os.path.join(ROOT, "evals", "quality.json")
@@ -323,6 +348,7 @@ def main():
     check_contrast_smoke()
     check_icons()
     check_evals()
+    check_stated_counts()
     check_plugin_manifest()
     check_links_absolute()
 

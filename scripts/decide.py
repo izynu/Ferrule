@@ -289,6 +289,10 @@ def cmd_contrast(args):
     pairs = []
     if args.pairs:
         for spec in args.pairs:
+            if spec.count(",") != 1:
+                print(f'Error: --pairs expects "foreground,background", got "{spec}". '
+                      'Example: --pairs "#E9E7E2,#08090D"')
+                return 2
             fg, bg = spec.split(",")
             pairs.append((fg.strip(), bg.strip()))
     else:
@@ -525,6 +529,9 @@ def cmd_audit(args):
     else:
         files = [path]
     for fp in sorted(files):
+        if not os.path.exists(fp):
+            print(f"Error: cannot read {fp}")
+            return 2
         if "/references/" in fp or "/examples/" in fp or "/fixtures/" in fp or fp.endswith(("README.md", "CHANGELOG.md", "CONTRIBUTING.md")):
             continue  # documentation names the rules it teaches
         with open(fp, encoding="utf-8", errors="replace") as fh:
@@ -650,7 +657,16 @@ def build_parser():
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (ValueError, KeyError) as exc:
+        print(f"Error: {exc}")
+        return 2
+    except FileNotFoundError as exc:
+        print(f"Error: {exc.strerror}: {exc.filename}")
+        return 2
+    except BrokenPipeError:
+        return 0
 
 
 if __name__ == "__main__":

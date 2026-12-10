@@ -234,7 +234,7 @@
       <div class="stage">
         <div class="stage-grid" aria-hidden="true"></div>
         <div class="glass-sample" data-glass>
-          <h4>Playback controls</h4>
+          <h3 class="spec-title">Playback controls</h3>
           <p>Glass belongs on floating chrome over content. Behind this panel is a gradient field and text; the material should blur both, not hide them.</p>
           <div class="row"><span class="mini">Previous</span><span class="mini">Play</span><span class="mini">Next</span></div>
         </div>
@@ -335,6 +335,8 @@
   var seedOklch = document.querySelector("[data-seed-oklch]");
 
   function render() {
+    // <input type="color"> normalises invalid input to #000000 before JS sees it,
+    // so the value is always a valid six-digit hex here.
     var rgb = hexToLin(seed.value);
     var lch = linToOklch(rgb);
     var h = harmony.value === "neutral" ? 270 : parseFloat(hue.value);
@@ -440,7 +442,7 @@
         <p>One skill that binds design direction, color, type, interface, motion, and evidence into a method an agent can run and a person can audit.</p>
       </div>
       <div class="footer-col">
-        <h4>Skill</h4>
+        <h2 class="footer-col__title">Skill</h2>
         <ul>
           <li><a href="method.html">The seven passes</a></li>
           <li><a href="styles.html">Style routing</a></li>
@@ -448,7 +450,7 @@
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Systems</h4>
+        <h2 class="footer-col__title">Systems</h2>
         <ul>
           <li><a href="color.html">Color</a></li>
           <li><a href="type.html">Typography</a></li>
@@ -457,7 +459,7 @@
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Repository</h4>
+        <h2 class="footer-col__title">Repository</h2>
         <ul>
           <li><a href="https://github.com/izynu/ferrule">Source</a></li>
           <li><a href="https://github.com/izynu/ferrule/blob/main/CHANGELOG.md">Changelog</a></li>

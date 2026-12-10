@@ -88,7 +88,7 @@ come from a standard-library Python CLI, not from prose. Same input, same output
 </td>
 <td width="50%" valign="top">
 
-**Progressive references.** A short `SKILL.md`; nine references that load only when a pass
+**Progressive references.** A short `SKILL.md`; 9 references that load only when a pass
 needs them.
 
 **Verification, not assertion.** Every rule has an id and a severity. The audit exits
@@ -203,7 +203,7 @@ reports every pair with its ratio. It lists what it skipped rather than implying
 coverage.
 
 **Tiered findings.** `floor` never ships with a violation, `reflex` ships only with a
-written waiver, `finish` is a note. Fifteen, twenty and ten rules respectively.
+written waiver, `finish` is a note. Eighteen floor, twenty-five reflex and ten finish rules.
 
 </td>
 </tr>

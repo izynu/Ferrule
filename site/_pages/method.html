@@ -13,7 +13,7 @@
   <div class="wrap">
     <div class="split wide-left">
       <div class="prose">
-        <h3 style="margin-top:0">The five tiers</h3>
+        <h2 class="display sub" style="margin-top:0;font-size:clamp(1.35rem,2.2vw,1.7rem)">The five tiers</h3>
         <p>Before touching code, the task is classified. The tier decides which passes run and how much output they produce.</p>
         <div class="table-wrap" style="margin-top:16px">
           <table>
@@ -33,7 +33,7 @@
       <aside class="stack" aria-label="Related">
         <div class="callout blue"><strong>Why order matters.</strong> Choosing type before composition means the measure is wrong. Choosing color before hierarchy means every element competes. The sequence is the point.</div>
         <nav class="toc" aria-label="On this page">
-          <h4>Passes</h4>
+          <h3 class="toc__title">Passes</h3>
           <a href="#p1">01 Direction</a>
           <a href="#p2">02 Composition</a>
           <a href="#p3">03 Color</a>
@@ -218,7 +218,7 @@ python3 scripts/decide.py route \
 <span class="tok-com"># anti-slop violations found</span></code></pre>
         </div>
         <div class="prose">
-          <h4>Every rule has a tier</h4>
+          <h3 class="card-title">Every rule has a tier</h3>
           <p>Findings carry an id and one of three severities, so a reviewer knows what stops a ship and what is a note. <code class="mono">floor</code> never ships with a violation, <code class="mono">reflex</code> ships only with a written waiver, <code class="mono">finish</code> is polish. The full list is in <code class="mono">references/gates.md</code>.</p>
         </div>
       </div>
