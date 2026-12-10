@@ -318,6 +318,9 @@ Ferrule/
 
 ## Credits
 
+Built and maintained by [Zynu](https://github.com/izynu) and
+[Shraddha](https://github.com/xhraddha).
+
 Font records and pairings derive from [Fontlore](https://github.com/izynu/fontlore) (MIT),
 which sources each record from its foundry or catalogue page. The style taxonomy builds on
 [Ochrelle](https://github.com/izynu/ochrelle) (MIT), the verification method on

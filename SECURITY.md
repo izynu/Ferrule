@@ -9,7 +9,7 @@ are therefore in how it is used, not in what it runs.
 ## Reporting
 
 Open a private security advisory at
-https://github.com/izynu/ferrule/security/advisories/new, or email the
+https://github.com/izynu/Ferrule/security/advisories/new, or email the
 maintainer listed in the repository profile. Do not open a public issue for a
 vulnerability.
 
