@@ -182,7 +182,15 @@ system, use its tokens. Ferrule's rules live in the skill; this file only points
 
 
 def cmd_install(args):
-    targets = args.target or (["all"] if args.detect else [])
+    targets = list(args.target or [])
+    if args.detect:
+        found = registry.detect(_root(args), _home())
+        targets += [f["id"] for f in found]
+        if not found:
+            print("No agent hosts detected on this machine.")
+            print("Pass --target <id> to install into a host that is not detected.")
+            return OK
+    targets = sorted(set(targets))
     if not targets:
         print("Error: pass --target <id>, --target all, or --detect")
         return USAGE
@@ -767,8 +775,10 @@ def main(argv=None) -> int:
     if not getattr(args, "command", None):
         parser.print_help()
         return OK
-    if getattr(args, "adapters_cmd", "x") is None and args.command == "adapters":
-        parser.parse_args(["adapters", "list"])
+    if getattr(args, "command", None) == "adapters" and not getattr(args, "adapters_cmd", None):
+        # Bare `ferrule adapters` lists them rather than crashing on a missing subcommand.
+        args.json = False
+        return cmd_adapters_list(args)
     if getattr(args, "command", None) == "intent" and not getattr(args, "intent_cmd", None):
         print("Error: pass intent inspect, validate, diff or export")
         return USAGE

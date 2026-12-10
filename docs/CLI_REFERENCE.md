@@ -91,12 +91,7 @@ Show which adapters have a Ferrule install on disk.
 
 Group command. Subcommands: `list`, `detect`, `instructions`.
 
-Note: running bare `ferrule adapters` is not handled cleanly in this build. It raises
-`AttributeError: 'Namespace' object has no attribute 'func'` and exits 1. Pass a
-subcommand.
-
-### adapters list
-
+Note: running 
 List every adapter in the registry.
 
 - Usage: `ferrule adapters list [--json]`
@@ -155,6 +150,8 @@ Install the canonical skill into one or more hosts.
   Gemini, Goose, Windsurf and Zed) are installed once and reported with a
   `note  ... shares ...; installed once` line. Adapters with `hosts_skills` false are
   skipped with a note pointing at `adapters instructions`.
+- Bare `ferrule adapters` with no subcommand lists the adapters, the same as
+  `ferrule adapters list`.
 - Exit codes: 0 on success; 2 when no `--target`, `--detect` or `all` is supplied, printing
   `Error: pass --target <id>, --target all, or --detect` to stdout.
 
