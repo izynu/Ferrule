@@ -38,23 +38,26 @@ jobs:
       - name: Build the site
         run: python scripts/build_site.py
       - name: Every CLI command runs
+        shell: bash
         run: |
-          ferrule version
-          ferrule doctor
-          ferrule adapters list
-          ferrule adapters detect
-          ferrule adapters instructions --target cursor
-          ferrule contrast --pairs "#e9e7e2,#08090d"
-          ferrule palette --seed "#c4707f"
-          ferrule route --brief "premium docs site"
-          ferrule init --name ci --path /tmp/ci-proj
-          ferrule intent validate --path /tmp/ci-proj
-          ferrule design discover --path /tmp/ci-proj
-          ferrule proof create --path /tmp/ci-proj
-          ferrule proof list --path /tmp/ci-proj
-          ferrule impact --path . --changed site/assets/site.css
-          ferrule install --target codex --path /tmp/ci-proj --dry-run
-          ferrule mcp serve < /dev/null
+          set -u
+          run() { echo "\$ ferrule $*"; ferrule "$@" > /dev/null || { echo "FAILED: ferrule $*"; exit 1; }; }
+          run version
+          run doctor
+          run adapters list
+          run adapters detect
+          run adapters instructions --target cursor
+          run contrast --pairs "#e9e7e2,#08090d"
+          run palette --seed "#c4707f"
+          run route --brief "premium docs site"
+          run init --name ci --path /tmp/ci-proj
+          run intent validate --path /tmp/ci-proj
+          run design discover --path /tmp/ci-proj
+          run proof create --path /tmp/ci-proj
+          run proof list --path /tmp/ci-proj
+          run impact --path . --changed site/assets/site.css
+          run install --target codex --path /tmp/ci-proj --dry-run
+          printf "" | ferrule mcp serve
 
   mcp-protocol:
     runs-on: ubuntu-latest

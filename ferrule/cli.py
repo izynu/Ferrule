@@ -66,7 +66,9 @@ def cmd_doctor(args):
     add("python", sys.version_info >= (3, 9), sys.version.split()[0])
     add("canonical skill", os.path.exists(os.path.join(_repo_root(), CANONICAL, "SKILL.md")),
         os.path.join(_repo_root(), CANONICAL))
-    add("intent file", intent_mod.find(_root(args)) is not None, intent_mod.find(_root(args)) or "not found")
+    # An intent file is optional: a project can run every check without one.
+    ip = intent_mod.find(_root(args))
+    add("intent file (optional)", True, ip or "none yet; run `ferrule init` to add one")
     try:
         import yaml  # noqa: F401
         add("pyyaml (optional)", True, "installed")
