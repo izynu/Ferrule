@@ -2,30 +2,149 @@
   "skill_name": "ferrule",
   "method": "Trigger eval queries. 8 to 10 should-trigger and 8 to 10 should-not-trigger, per the Agent Skills guidance. Negatives are deliberate near-misses: tasks that mention CSS, pages, or files but need no design judgment.",
   "queries": [
-    { "id": "s01", "query": "make the signup page look less like a template", "should_trigger": true, "why": "Design direction request with no style vocabulary" },
-    { "id": "s02", "query": "our dashboard feels cheap, can you fix the typography and spacing", "should_trigger": true, "why": "Type and spacing under a vague complaint" },
-    { "id": "s03", "query": "which font should I use for a fintech app that also renders Hindi", "should_trigger": true, "why": "Font choice with a script constraint" },
-    { "id": "s04", "query": "the gray text on our cards is hard to read, is it accessible", "should_trigger": true, "why": "Contrast audit phrased by symptom" },
-    { "id": "s05", "query": "build a settings page using our existing design tokens", "should_trigger": true, "why": "Component and page work" },
-    { "id": "s06", "query": "add a transition when this drawer opens", "should_trigger": true, "why": "Motion request" },
-    { "id": "s07", "query": "is #C4707F on #0A0B0F enough contrast", "should_trigger": true, "why": "Direct color pair check" },
-    { "id": "s08", "query": "review this landing page before we ship it", "should_trigger": true, "why": "Interface review" },
-    { "id": "s09", "query": "the mobile nav overflows on small screens", "should_trigger": true, "why": "Responsive layout bug" },
-    { "id": "s10", "query": "pick a visual direction for a docs site for a database company", "should_trigger": true, "why": "Explicit art direction" },
-    { "id": "s11", "query": "convert our brand color into a set of css variables", "should_trigger": true, "why": "Token system work" },
-    { "id": "s12", "query": "something feels off about this hero, too much going on", "should_trigger": true, "why": "Hierarchy judgment with no technical term" },
-
-    { "id": "n01", "query": "rename this CSS class from btn-primary to button-primary", "should_trigger": false, "why": "Mechanical edit, one step, no judgment" },
-    { "id": "n02", "query": "set up a postgres migration for the users table", "should_trigger": false, "why": "Backend work" },
-    { "id": "n03", "query": "write a haiku about fog", "should_trigger": false, "why": "Unrelated writing" },
-    { "id": "n04", "query": "why is my docker build failing with exit code 137", "should_trigger": false, "why": "Infrastructure debugging" },
-    { "id": "n05", "query": "add a retry with backoff to this fetch call", "should_trigger": false, "why": "Data layer" },
-    { "id": "n06", "query": "explain what a closure is", "should_trigger": false, "why": "Concept question" },
-    { "id": "n07", "query": "update the copyright year in the footer to 2027", "should_trigger": false, "why": "Trivial one-step text edit" },
-    { "id": "n08", "query": "fix the TypeScript error in src/api/client.ts", "should_trigger": false, "why": "Type error" },
-    { "id": "n09", "query": "generate a strong random password", "should_trigger": false, "why": "Utility request" },
-    { "id": "n10", "query": "summarize this PDF and list the action items", "should_trigger": false, "why": "Document analysis" },
-    { "id": "n11", "query": "bump the version in package.json and add a changelog entry", "should_trigger": false, "why": "Release chores, not design" },
-    { "id": "n12", "query": "rename this React component file to match its hook", "should_trigger": false, "why": "Mechanical rename with a UI word in it" }
+    {
+      "id": "s01",
+      "query": "make the signup page look less like a template",
+      "should_trigger": true,
+      "why": "Design direction request with no style vocabulary"
+    },
+    {
+      "id": "s02",
+      "query": "our dashboard feels cheap, can you fix the typography and spacing",
+      "should_trigger": true,
+      "why": "Type and spacing under a vague complaint"
+    },
+    {
+      "id": "s03",
+      "query": "which font should I use for a fintech app that also renders Hindi",
+      "should_trigger": true,
+      "why": "Font choice with a script constraint"
+    },
+    {
+      "id": "s04",
+      "query": "the grey text on our cards is hard to read, is it accessible",
+      "should_trigger": true,
+      "why": "Contrast audit phrased by symptom"
+    },
+    {
+      "id": "s05",
+      "query": "build a settings page using our existing design tokens",
+      "should_trigger": true,
+      "why": "Component and page work"
+    },
+    {
+      "id": "s06",
+      "query": "add a transition when this drawer opens",
+      "should_trigger": true,
+      "why": "Motion request"
+    },
+    {
+      "id": "s07",
+      "query": "is #C4707F on #0A0B0F enough contrast",
+      "should_trigger": true,
+      "why": "Direct color pair check"
+    },
+    {
+      "id": "s08",
+      "query": "review this landing page before we ship it",
+      "should_trigger": true,
+      "why": "Interface review"
+    },
+    {
+      "id": "s09",
+      "query": "the mobile nav overflows on small screens",
+      "should_trigger": true,
+      "why": "Responsive layout bug"
+    },
+    {
+      "id": "s10",
+      "query": "pick a visual direction for a docs site for a database company",
+      "should_trigger": true,
+      "why": "Explicit art direction"
+    },
+    {
+      "id": "s11",
+      "query": "convert our brand colour into a set of css variables",
+      "should_trigger": true,
+      "why": "Token system work"
+    },
+    {
+      "id": "s12",
+      "query": "something feels off about this hero, too much going on",
+      "should_trigger": true,
+      "why": "Hierarchy judgment with no technical term"
+    },
+    {
+      "id": "n01",
+      "query": "rename this CSS class from btn-primary to button-primary",
+      "should_trigger": false,
+      "why": "Mechanical edit, one step, no judgment"
+    },
+    {
+      "id": "n02",
+      "query": "set up a postgres migration for the users table",
+      "should_trigger": false,
+      "why": "Backend work"
+    },
+    {
+      "id": "n03",
+      "query": "write a haiku about fog",
+      "should_trigger": false,
+      "why": "Unrelated writing"
+    },
+    {
+      "id": "n04",
+      "query": "why is my docker build failing with exit code 137",
+      "should_trigger": false,
+      "why": "Infrastructure debugging"
+    },
+    {
+      "id": "n05",
+      "query": "add a retry with backoff to this fetch call",
+      "should_trigger": false,
+      "why": "Data layer"
+    },
+    {
+      "id": "n06",
+      "query": "explain what a closure is",
+      "should_trigger": false,
+      "why": "Concept question"
+    },
+    {
+      "id": "n07",
+      "query": "update the copyright year in the footer to 2027",
+      "should_trigger": false,
+      "why": "Trivial one-step text edit"
+    },
+    {
+      "id": "n08",
+      "query": "fix the TypeScript error in src/api/client.ts",
+      "should_trigger": false,
+      "why": "Type error"
+    },
+    {
+      "id": "n09",
+      "query": "generate a strong random password",
+      "should_trigger": false,
+      "why": "Utility request"
+    },
+    {
+      "id": "n10",
+      "query": "summarize this PDF and list the action items",
+      "should_trigger": false,
+      "why": "Document analysis"
+    },
+    {
+      "id": "n11",
+      "query": "bump the version in package.json and add a changelog entry",
+      "should_trigger": false,
+      "why": "Release chores, not design"
+    },
+    {
+      "id": "n12",
+      "query": "rename this React component file to match its hook",
+      "should_trigger": false,
+      "why": "Mechanical rename with a UI word in it"
+    }
   ]
 }

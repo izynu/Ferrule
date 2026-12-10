@@ -230,10 +230,6 @@ PAIRINGS = load("pairings.json")
 FONT_INDEX = {f["slug"]: f for f in FONT_DB["fonts"]}
 
 
-def tokens_for(slug):
-    return {t: FONT_INDEX[t] for t in FONT_INDEX if t}
-
-
 # ---------------------------------------------------------------- commands
 
 
@@ -331,7 +327,7 @@ def cmd_theme(args):
         print(":root {")
         emit("  ", [
             ("bg", (0.985, 0.006, H)), ("surface", (0.965, 0.009, H)),
-            ("surface-raised", (1.0, 0.004, H) if False else (0.995, 0.008, H)),
+            ("surface-raised", (0.995, 0.008, H)),
             ("text", (0.22, 0.02, H)), ("text-muted", (0.48, 0.02, H)),
             ("border", (0.88, 0.012, H)), ("accent", ramp["600"]),
             ("on-accent", (0.15, 0.02, H)), ("ring", ramp["600"]),

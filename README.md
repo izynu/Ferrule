@@ -1,138 +1,341 @@
-# Ferrule
+<div align="center">
 
-**Design decisions that hold under use.** One open Agent Skill that binds art direction,
-composition, color, typography, interface craft, motion, and evidence into a method an
-agent can run and a person can audit.
+<img src="https://raw.githubusercontent.com/izynu/Ferrule/main/.github/assets/header.svg" alt="Ferrule: seven passes that bind a design into one coherent surface" width="100%"/>
 
-Ferrule loads automatically on interface work. No command is required. A two-line spacing
-fix gets a two-minute pass; a new product shell gets the full sequence.
+<br/>
 
-- **Site:** https://izynu.github.io/Ferrule
-- **Format:** [Agent Skills](https://agentskills.io/specification), one `SKILL.md` plus
-  eight on-demand references
-- **Tools:** one standard-library Python CLI, no network, no dependencies
-- **License:** MIT
+**One Agent Skill for design work that has to survive review.**
+Seven passes, deterministic tools, and evidence for every claim.
 
-## Why it exists
+<br/>
 
-Most agent output fails the same way. The palette is fine, the type is fine, the spacing
-is fine, and together they read as a template. The parts were chosen in isolation and
-never reconciled.
+[![License: MIT](https://img.shields.io/badge/license-MIT-c6a15b?style=flat-square&labelColor=08090d)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-e9e7e2?style=flat-square&labelColor=08090d)](CHANGELOG.md)
+[![Checks](https://img.shields.io/badge/checks-33_passing-c4707f?style=flat-square&labelColor=08090d)](scripts/audit.py)
+[![Trigger eval](https://img.shields.io/badge/trigger_eval-0.92_recall-8fa9c9?style=flat-square&labelColor=08090d)](evals/trigger.json)
+[![Format](https://img.shields.io/badge/format-Agent_Skills-a99bc4?style=flat-square&labelColor=08090d)](https://agentskills.io/specification)
+[![Site](https://img.shields.io/badge/site-live-c6a15b?style=flat-square&labelColor=08090d)](https://izynu.github.io/Ferrule/)
 
-Ferrule fixes that with three things: one committed visual direction, computed color and
-contrast instead of guesses, and an evidence pass that labels what was actually verified.
+<a href="https://izynu.github.io/Ferrule/">Site</a> ·
+<a href="#install">Install</a> ·
+<a href="#the-seven-passes">Method</a> ·
+<a href="#the-tools">Tools</a> ·
+<a href="#what-it-refuses">Rules</a> ·
+<a href="https://izynu.github.io/Ferrule/privacy.html">Privacy</a>
 
-## What is inside
+</div>
 
-| Part | Contents |
-|---|---|
-| `skill/ferrule/SKILL.md` | The seven-pass method, scale tiers, universal rules, banned defaults |
-| `skill/ferrule/references/` | Routing, composition, color, typography, interface, liquid glass, motion, evidence, gates |
-| `skill/ferrule/examples/` | A worked run and an anti-pattern catalog |
-| `data/routes.json` | 31 visual directions with choose and avoid conditions |
-| `data/fonts.json` | 165 font records, license and source attached |
-| `data/pairings.json` | 66 curated pairings with rationale |
-| `scripts/decide.py` | `palette`, `contrast`, `theme`, `route`, `fonts`, `pair`, `audit`, `contrast-file` |
-| `scripts/contrast_audit.py` | Resolves text and background per element in an HTML page |
-| `evals/` | Trigger queries and gate fixtures with runners |
-| `scripts/audit.py` | Structural and anti-slop audit for this repository |
-| `scripts/build_site.py` | Static site assembler, no runtime build |
-| `site/` | The project site, eleven pages, dark by default |
-| `.claude-plugin/` | Plugin and marketplace manifests for one-command install |
+---
+
+## Why
+
+Ask an agent to "make it look good" and you get the same page back: Inter, a soft
+gradient, a 12px radius, a shadow between Tailwind's `md` and `lg`. It is technically
+correct and aesthetically generic, because three things are missing.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**A single direction**
+
+Glass here, brutalist borders there, a gradient because a section looked empty. The
+surface has no owner, so every element negotiates for prominence.
+
+</td>
+<td width="33%" valign="top">
+
+**Computed colour**
+
+Muted grey on a dark card reads as "premium" until it measures 2.9:1. Contrast is a gate,
+not a preference, and a ratio that was eyeballed is a guess.
+
+</td>
+<td width="33%" valign="top">
+
+**Labelled claims**
+
+Invented metrics, an unverified font licence, a "trusted by" row assembled from logos.
+The report is polished and none of it can be audited.
+
+</td>
+</tr>
+</table>
+
+Ferrule is the method between the request and the pixels: what the direction is, what the
+tokens compute to, which states exist, what motion is allowed, and what was actually
+verified.
+
+---
+
+## What it is
+
+One **Agent Skill**: a folder an agent reads. It loads on interface work without being
+called by name, and a two-line spacing fix gets a two-minute pass rather than a design
+document.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**A skill, not a plugin.** A plugin packages several skills, agents and hooks. Ferrule is
+one method, so it ships as one skill. The plugin manifest exists only to add two optional
+commands.
+
+**Deterministic where it matters.** Ramps, contrast, tokens, shortlists and routing scores
+come from a standard-library Python CLI, not from prose. Same input, same output.
+
+</td>
+<td width="50%" valign="top">
+
+**Progressive references.** A short `SKILL.md`; nine references that load only when a pass
+needs them.
+
+**Verification, not assertion.** Every rule has an id and a severity. The audit exits
+non-zero only for floor and reflex violations, so polish never blocks a ship.
+
+</td>
+</tr>
+</table>
+
+---
+
+## The seven passes
+
+<table>
+<tr>
+<td align="center" width="14%"><sub><b>01</b></sub><br/><b>Direction</b><br/><sub>one committed<br/>visual language</sub></td>
+<td align="center" width="14%"><sub><b>02</b></sub><br/><b>Composition</b><br/><sub>hierarchy, grid,<br/>scale, density</sub></td>
+<td align="center" width="14%"><sub><b>03</b></sub><br/><b>Colour</b><br/><sub>OKLCH tokens,<br/>gated contrast</sub></td>
+<td align="center" width="14%"><sub><b>04</b></sub><br/><b>Type</b><br/><sub>constrained shortlist,<br/>no layout shift</sub></td>
+<td align="center" width="14%"><sub><b>05</b></sub><br/><b>Surface</b><br/><sub>one material,<br/>full state matrix</sub></td>
+<td align="center" width="14%"><sub><b>06</b></sub><br/><b>Motion</b><br/><sub>purpose test,<br/>reduced-motion path</sub></td>
+<td align="center" width="14%"><sub><b>07</b></sub><br/><b>Proof</b><br/><sub>verified, unverified,<br/>blocked</sub></td>
+</tr>
+</table>
+
+Depth scales with the task; the order does not, because each pass closes a mistake the next
+one cannot repair. Five tiers: **patch**, **component**, **page**, **system**, **research**.
+
+---
 
 ## Install
 
-**As a user skill** (every project on your machine):
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**User level**
+
+Every project on this machine.
 
 ```bash
-git clone https://github.com/izynu/ferrule.git
+git clone https://github.com/izynu/Ferrule.git
 mkdir -p ~/.claude/skills
-cp -R ferrule/skill/ferrule ~/.claude/skills/ferrule
+cp -R Ferrule/skill/ferrule ~/.claude/skills/ferrule
 ```
 
-**As a project skill** (shared with a repository):
+</td>
+<td width="33%" valign="top">
+
+**Project level**
+
+Shared with a repository.
 
 ```bash
 mkdir -p .claude/skills
-cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule
+cp -R path/to/Ferrule/skill/ferrule \
+     .claude/skills/ferrule
 ```
 
-**As a plugin** (adds two commands, `/ferrule:audit` and `/ferrule:palette`):
+</td>
+<td width="33%" valign="top">
 
-```bash
-/plugin marketplace add izynu/ferrule
+**Plugin**
+
+Adds two commands: `audit` and `palette`.
+
+```text
+/plugin marketplace add izynu/Ferrule
 /plugin install ferrule@ferrule
 ```
 
-The skill activates from its description. The commands are optional shortcuts.
+</td>
+</tr>
+</table>
 
-The description is tested, not assumed: `evals/run.py` scores it against 24 labelled
-queries and refuses to pass under recall 0.75 or precision 0.80. The scorer is a lexical
-proxy, not a model, and says so; run the real eval in a session before a release.
+Requirements: an agent that can read repository files. Python 3.11 or newer is optional,
+for the tools. No network, no third-party packages.
 
-## The method
-
-| Pass | Focus | Output |
-|---|---|---|
-| 01 | Direction | One committed visual direction, research routed |
-| 02 | Composition | Hierarchy, grid, spacing scale, density |
-| 03 | Color | OKLCH tokens, every pair gated on computed contrast |
-| 04 | Type | Families by constraint, a scale that ships small |
-| 05 | Surface | One material, full interaction state matrix |
-| 06 | Motion | Only motion that passes the purpose test |
-| 07 | Evidence | Verified, unverified, blocked, stated plainly |
-
-Every rule carries an id and a tier in `references/gates.md`: `floor` (never ships with a
-violation), `reflex` (ships only with a written waiver), `finish` (a note). The audit maps
-mechanical checks to those ids and exits non-zero only for floor and reflex findings.
+---
 
 ## The tools
 
 ```bash
-python3 scripts/decide.py palette --seed "#C4707F"
-python3 scripts/decide.py contrast --pairs "#E8E6E1,#0A0B0F"
-python3 scripts/decide.py theme --seed "#C4707F" --mode both
-python3 scripts/decide.py route --brief "premium finance dashboard" --top 3
-python3 scripts/decide.py fonts --project dashboard --script latin --tone neutral
-python3 scripts/decide.py pair --heading newsreader
-python3 scripts/decide.py audit site
-python3 scripts/decide.py contrast-file page.html
-python3 evals/run.py            # trigger recall and precision
-python3 evals/scores.py         # gate fixtures
+python3 scripts/decide.py palette      --seed "#C4707F"     # 11-step OKLCH ramp + gates
+python3 scripts/decide.py contrast     --pairs "#E9E7E2,#08090D"
+python3 scripts/decide.py theme        --seed "#C4707F" --mode both
+python3 scripts/decide.py route        --brief "premium finance dashboard" --top 3
+python3 scripts/decide.py fonts        --project dashboard --script latin --tone neutral
+python3 scripts/decide.py pair         --heading newsreader
+python3 scripts/decide.py audit        site                  # gate ids + severity tiers
+python3 scripts/decide.py contrast-file page.html            # per-element contrast
 ```
 
-Deterministic and offline. The same input produces the same output, so a design note can
-be reproduced by a reviewer.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## Develop the site
+**Colour math is implemented, not quoted.** OKLab round-trips exactly, WCAG 2.2 relative
+luminance matches the published 21:1 for black on white, and APCA returns 111.3. Each is
+asserted in the audit.
 
-```bash
-python3 scripts/build_site.py     # assemble site/_pages into site/
-python3 scripts/make_icons.py     # regenerate PNG icons and the OG card
-python3 scripts/audit.py          # structural and anti-slop audit
-python3 scripts/check_contrast.py  # rendered token pairs
-python3 -m http.server -d site 8000
-```
+**Chroma is hue-aware.** A flat 0.06 to 0.16 band is not displayable at every hue: gold
+tops out near 0.113, teal near 0.094. The engine clamps against the sRGB boundary and says
+where it capped.
+
+</td>
+<td width="50%" valign="top">
+
+**Contrast resolves per element.** `contrast-file` walks the DOM for inline styles, class
+selectors, CSS variables and simple inheritance, composites translucent layers, and
+reports every pair with its ratio. It lists what it skipped rather than implying full
+coverage.
+
+**Tiered findings.** `floor` never ships with a violation, `reflex` ships only with a
+written waiver, `finish` is a note. Fifteen, twenty and ten rules respectively.
+
+</td>
+</tr>
+</table>
+
+---
 
 ## What it refuses
 
-Purple gradients as a design decision. Pill buttons by default. Emoji icons. Fake reviews,
-counters, or "trusted by" rows. Vague hero copy. Scroll hijacking and custom cursors.
-AI stock imagery presented as product screenshots. Placeholder body copy in a deliverable.
-Em dashes in interface copy.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-The audit tool flags the mechanical ones; the rest are review rules in the skill.
+- Purple or violet gradients standing in for a decision
+- Pill-shaped buttons as the default geometry
+- Emoji used as interface icons
+- Fake reviews, counters, or "trusted by" rows
+- Vague hero copy that never says what the product does
 
-## Credits and provenance
+</td>
+<td width="50%" valign="top">
 
-Font records and curated pairings are derived from [Fontlore](https://github.com/izynu/fontlore)
-(MIT), which sources each record from its foundry or catalog page. The style taxonomy and
-combination rules build on [Ochrelle](https://github.com/izynu/ochrelle) (MIT). The
-verification method builds on [Weftline](https://github.com/izynu/Weftline) (MIT), the
-color gates on [Chromary](https://github.com/izynu/chromary) (MIT), and the evidence
-ledger on [Arguo](https://github.com/izynu/arguo) (Apache-2.0). Verify font licenses at the
-source URL before shipping any typeface.
+- Scroll hijacking, parallax on text, custom cursors
+- Entrance animations that delay reading
+- AI stock imagery presented as product screenshots
+- Placeholder copy in a deliverable
+- Em dashes in interface copy
 
-## License
+</td>
+</tr>
+</table>
 
-MIT. See [LICENSE](LICENSE).
+The audit flags the mechanical ones. The rest are review rules, and the skill says which is
+which rather than implying a clean run means a good page.
+
+---
+
+## Proving it works
+
+The claim that the skill loads without being called rested on a description nobody had
+tested. It is tested now.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Trigger evals** · `evals/run.py`
+
+24 realistic prompts: 12 that should load the skill, 12 near-miss negatives such as
+renaming a CSS class or fixing a TypeScript error. Recall **0.92**, precision **1.00**,
+zero false fires. CI fails below 0.75 / 0.80.
+
+The runner is a lexical proxy, not a model, and says so in its own header. Real activation
+is decided by the model; run the full eval in a session before a release.
+
+</td>
+<td width="50%" valign="top">
+
+**Gate fixtures** · `evals/scores.py`
+
+One page full of defects the gates must flag, one clean page where the gates must stay
+silent. A false positive on good work is a failure, not caution.
+
+**Repository checks** · `scripts/audit.py`
+
+33 checks: frontmatter against the Agent Skills spec, data integrity, HTML contract,
+banned content, icon dimensions, plugin manifest, eval shape, and the colour math above.
+
+</td>
+</tr>
+</table>
+
+```bash
+python3 scripts/build_site.py      # assemble the static site
+python3 scripts/audit.py           # 33 repository checks
+python3 scripts/decide.py audit .  # gate ids and tiers
+python3 scripts/check_contrast.py  # rendered token pairs
+python3 evals/run.py               # trigger recall and precision
+python3 evals/scores.py            # gate fixtures
+```
+
+The same six run in CI on every push.
+
+---
+
+## Repository
+
+```text
+Ferrule/
+├── skill/ferrule/
+│   ├── SKILL.md                 seven passes, scale tiers, gotchas
+│   ├── references/              routing, composition, colour, type,
+│   │                            interface, liquid glass, motion,
+│   │                            evidence, gates
+│   └── examples/                a worked run and an anti-pattern catalogue
+├── scripts/
+│   ├── decide.py                eight commands, standard library only
+│   ├── contrast_audit.py        per-element contrast resolution
+│   ├── audit.py                 33 repository checks
+│   └── build_site.py            static site assembler
+├── data/
+│   ├── routes.json              31 visual directions
+│   ├── fonts.json               165 font records with source and licence
+│   └── pairings.json            66 curated pairings
+├── evals/                       trigger queries and gate fixtures
+├── site/                        eleven static pages
+└── .claude-plugin/              plugin and marketplace manifests
+```
+
+---
+
+## Credits
+
+Font records and pairings derive from [Fontlore](https://github.com/izynu/fontlore) (MIT),
+which sources each record from its foundry or catalogue page. The style taxonomy builds on
+[Ochrelle](https://github.com/izynu/ochrelle) (MIT), the verification method on
+[Weftline](https://github.com/izynu/Weftline) (MIT), the colour gates on
+[Chromary](https://github.com/izynu/chromary) (MIT), and the evidence ledger on
+[Arguo](https://github.com/izynu/arguo) (Apache-2.0).
+
+Verify a font licence at its source URL before shipping the typeface. Ferrule ships no font
+files and grants no font licence.
+
+---
+
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/izynu/Ferrule/main/.github/assets/divider.svg" alt="" width="100%"/>
+
+<sub><a href="https://github.com/izynu/Ferrule/blob/main/LICENSE">MIT</a> ·
+<a href="https://izynu.github.io/Ferrule/privacy.html">Privacy</a> ·
+<a href="https://izynu.github.io/Ferrule/terms.html">Terms</a> ·
+<a href="https://github.com/izynu/Ferrule/issues">Issues</a></sub>
+
+</div>

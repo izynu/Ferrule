@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="ft-fr-title">
+  <title id="ft-fr-title">Ferrule. Seven passes that bind a design into one coherent surface.</title>
+  <defs>
+    <linearGradient id="ft-chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f5f8"/>
+      <stop offset="0.42" stop-color="#c9ccd4"/>
+      <stop offset="0.5" stop-color="#8d919c"/>
+      <stop offset="0.58" stop-color="#c9ccd4"/>
+      <stop offset="1" stop-color="#f4f5f8"/>
+    </linearGradient>
+    <linearGradient id="ft-rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d89aa5"/>
+      <stop offset="1" stop-color="#a04a5a"/>
+    </linearGradient>
+    <linearGradient id="ft-gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dbc08a"/>
+      <stop offset="1" stop-color="#a5803c"/>
+    </linearGradient>
+    <linearGradient id="ft-rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d89aa5" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#d89aa5"/>
+      <stop offset="0.55" stop-color="#dbc08a"/>
+      <stop offset="1" stop-color="#dbc08a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="ft-glow" cx="0.24" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#c4707f" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#c4707f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ft-glow2" cx="0.82" cy="0.1" r="0.6">
+      <stop offset="0" stop-color="#c6a15b" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#c6a15b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ft-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <style>
+    .bg { fill: #08090d; }
+    .frame { fill: none; stroke: #ffffff; stroke-opacity: 0.08; }
+
+    /* strand drawing */
+    .strand {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      animation: draw 2.6s cubic-bezier(.45,0,.2,1) forwards;
+    }
+    .s1 { stroke: #d0707f; animation-delay: .10s; }
+    .s2 { stroke: #8fa9c9; animation-delay: .24s; }
+    .s3 { stroke: #a99bc4; animation-delay: .38s; }
+    .s4 { stroke: #e0b865; animation-delay: .52s; }
+    .s5 { stroke: #d3a0b4; animation-delay: .66s; }
+    .s6 { stroke: #c2686d; animation-delay: .80s; }
+    .s7 { stroke: #f2f0ec; animation-delay: .94s; }
+
+    /* the ferrule that binds them */
+    .band {
+      fill: none;
+      stroke: url(#ft-gold);
+      stroke-width: 2;
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      animation: drawBand 1.2s cubic-bezier(.45,0,.2,1) 1.5s forwards;
+    }
+    .band-fill { fill: #0d0f15; opacity: 0; animation: fade .7s ease-out 1.55s forwards; }
+    .band-line { fill: none; stroke-width: 1.4; opacity: 0; animation: fade .8s ease-out 2.2s forwards; }
+    .band-line.gold { stroke: #c6a15b; stroke-opacity: .6; }
+    .band-line.rose { stroke: #c4707f; stroke-opacity: .5; }
+    .shine {
+      fill: url(#ft-chrome);
+      opacity: 0;
+      animation: shine 1.1s ease-out 2.1s forwards;
+    }
+    .band-label {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 2.6px;
+      fill: #e9e7e2;
+      opacity: 0;
+      animation: fade 1s ease-out 2.4s forwards;
+    }
+    .band-label2 {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 8px;
+      letter-spacing: 2.2px;
+      fill: #8a8e99;
+      opacity: 0;
+      animation: fade 1s ease-out 2.55s forwards;
+    }
+
+    /* wordmark */
+    .word {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 74px;
+      letter-spacing: -2.6px;
+      fill: url(#ft-chrome);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: rise .95s cubic-bezier(.2,.8,.2,1) .55s forwards;
+    }
+    .tag {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      letter-spacing: 4.6px;
+      fill: #8a8e99;
+      opacity: 0;
+      animation: fade 1s ease-out 1s forwards;
+    }
+    .tag2 { animation-delay: 1.35s; }
+    .rule {
+      fill: none;
+      stroke: url(#ft-rule);
+      stroke-width: 1;
+      stroke-dasharray: 700;
+      stroke-dashoffset: 700;
+      animation: drawRule 1.6s cubic-bezier(.45,0,.2,1) 1.1s forwards;
+    }
+
+    /* pass pips */
+    .pip {
+      fill: #0e1016;
+      stroke: #4a4f5a;
+      stroke-width: 1.2;
+      animation: pipIn .5s ease-out forwards;
+    }
+    .pip-label {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 8.5px;
+      letter-spacing: 1.2px;
+      fill: #7a7f8b;
+      opacity: 0;
+      animation: fade .6s ease-out forwards;
+    }
+    .pip-0 { animation-delay: 2.6s; }
+    .pip-1 { animation-delay: 2.72s; }
+    .pip-2 { animation-delay: 2.84s; }
+    .pip-3 { animation-delay: 2.96s; }
+    .pip-4 { animation-delay: 3.08s; }
+    .pip-5 { animation-delay: 3.2s; }
+    .pip-6 { animation-delay: 3.32s; }
+    .lbl-0 { animation-delay: 2.72s; }
+    .lbl-1 { animation-delay: 2.84s; }
+    .lbl-2 { animation-delay: 2.96s; }
+    .lbl-3 { animation-delay: 3.08s; }
+    .lbl-4 { animation-delay: 3.2s; }
+    .lbl-5 { animation-delay: 3.32s; }
+    .lbl-6 { animation-delay: 3.44s; }
+
+    /* ambient drift, very slow, positional only */
+    .aurora { animation: drift 26s ease-in-out infinite alternate; }
+    .aurora2 { animation: drift2 31s ease-in-out infinite alternate; }
+
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes drawBand { to { stroke-dashoffset: 0; } }
+    @keyframes drawRule { to { stroke-dashoffset: 0; } }
+    @keyframes shine { from { opacity: 0; } 60% { opacity: .30; } to { opacity: .10; } }
+    @keyframes fade { to { opacity: 1; } }
+    @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+    @keyframes pipIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes drift { from { transform: translate3d(-10px, 4px, 0); } to { transform: translate3d(14px, -6px, 0); } }
+    @keyframes drift2 { from { transform: translate3d(8px, -3px, 0); } to { transform: translate3d(-12px, 6px, 0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .strand, .band, .rule, .shine, .word, .tag, .pip, .pip-label, .band-label, .aurora, .aurora2 {
+        animation: none !important;
+        opacity: 1;
+        stroke-dashoffset: 0;
+        transform: none;
+      }
+    }
+  </style>
+
+  <rect class="bg" width="1200" height="300" rx="18"/>
+  <rect class="frame" x="0.5" y="0.5" width="1199" height="299" rx="18"/>
+
+  <g class="aurora" filter="url(#ft-soft)">
+    <ellipse cx="210" cy="40" rx="300" ry="190" fill="url(#ft-glow)"/>
+  </g>
+  <g class="aurora2" filter="url(#ft-soft)">
+    <ellipse cx="1010" cy="30" rx="260" ry="170" fill="url(#ft-glow2)"/>
+  </g>
+
+  <!-- the band: this is the ferrule -->
+  <rect class="band-fill" x="736.5" y="87.5" width="127" height="147" rx="15"/>
+  <rect class="shine" x="736.5" y="87.5" width="127" height="44" rx="15"/>
+  <rect class="band" x="735" y="86" width="130" height="150" rx="16"/>
+
+  <!-- seven threads enter from the left and converge into the band -->
+  <g>
+    <path class="strand s1" d="M20 70 C 360 70, 560 104, 728 112"/>
+    <path class="strand s2" d="M20 96 C 340 96, 540 116, 728 124"/>
+    <path class="strand s3" d="M20 122 C 320 122, 520 128, 728 136"/>
+    <path class="strand s4" d="M20 148 C 300 148, 500 140, 728 148"/>
+    <path class="strand s5" d="M20 174 C 300 174, 500 156, 728 160"/>
+    <path class="strand s6" d="M20 200 C 320 200, 520 168, 728 172"/>
+    <path class="strand s7" d="M20 226 C 340 226, 540 180, 728 184"/>
+  </g>
+
+  <!-- one braided bundle leaves the band and runs to the wordmark -->
+  <g>
+    <path class="strand s1" style="animation-delay:1.35s" d="M865 136 C 880 132, 886 146, 902 140"/>
+    <path class="strand s2" style="animation-delay:1.42s" d="M865 148 C 882 154, 888 138, 902 146"/>
+    <path class="strand s4" style="animation-delay:1.49s" d="M865 160 C 880 156, 888 168, 902 158"/>
+    <path class="strand s3" style="animation-delay:1.56s" d="M865 124 C 882 130, 888 120, 902 126"/>
+  </g>
+
+  <text class="band-label" x="745" y="202">7</text>
+  <text class="band-label" x="745" y="218" font-size="7.5">PASSES</text>
+  <text class="band-label2" x="745" y="232">ONE</text>
+  
+
+  <!-- wordmark -->
+  <text class="word" x="905" y="132">Ferrule</text>
+  <text class="tag" x="909" y="166">DESIGN · COLOUR · TYPE</text>
+  <text class="tag tag2" x="909" y="184">MOTION · EVIDENCE</text>
+  <line class="rule" x1="909" y1="204" x2="1188" y2="204"/>
+
+  <!-- seven pass pips -->
+  <g>
+    <circle class="pip pip-0" cx="915" cy="238" r="5.5"/>
+    <circle class="pip pip-1" cx="960" cy="238" r="5.5"/>
+    <circle class="pip pip-2" cx="1005" cy="238" r="5.5"/>
+    <circle class="pip pip-3" cx="1050" cy="238" r="5.5"/>
+    <circle class="pip pip-4" cx="1095" cy="238" r="5.5"/>
+    <circle class="pip pip-5" cx="1140" cy="238" r="5.5"/>
+    <circle class="pip pip-6" cx="1185" cy="238" r="5.5"/>
+    <text class="pip-label lbl-0" x="915" y="262" text-anchor="middle">DIR</text>
+    <text class="pip-label lbl-1" x="960" y="262" text-anchor="middle">COMP</text>
+    <text class="pip-label lbl-2" x="1005" y="262" text-anchor="middle">COLOUR</text>
+    <text class="pip-label lbl-3" x="1050" y="262" text-anchor="middle">TYPE</text>
+    <text class="pip-label lbl-4" x="1095" y="262" text-anchor="middle">SURFACE</text>
+    <text class="pip-label lbl-5" x="1140" y="262" text-anchor="middle">MOTION</text>
+    <text class="pip-label lbl-6" x="1185" y="262" text-anchor="middle">PROOF</text>
+  </g>
+</svg>
