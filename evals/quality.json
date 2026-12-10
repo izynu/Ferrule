@@ -1,0 +1,42 @@
+{
+  "skill_name": "ferrule",
+  "method": "Output-quality evals. Each case names a fixture and the gate ids from references/gates.md that a correct Ferrule run must produce, and the ids it must not raise falsely. scores.py runs the mechanical gates as a checksum on the deterministic layer, not as a judge of the design.",
+  "cases": [
+    {
+      "id": "landing-before",
+      "fixture": "evals/fixtures/landing.html",
+      "expect": [
+        "review a landing page before shipping"
+      ],
+      "must_flag": [
+        "f01",
+        "f11",
+        "f12",
+        "r01"
+      ],
+      "must_not_flag": [
+        "f03"
+      ],
+      "note": "Fabricated proof, placeholder copy, emoji icons, and vague hero are all present. Color contrast is not the failure here."
+    },
+    {
+      "id": "settings-solid",
+      "fixture": "evals/fixtures/settings.html",
+      "expect": [
+        "a settings page that already uses tokens and passes its gates"
+      ],
+      "must_flag": [],
+      "must_not_flag": [
+        "f01",
+        "f11",
+        "f12",
+        "r01",
+        "r03",
+        "r04",
+        "r11",
+        "r20"
+      ],
+      "note": "A clean page must produce no false positives. The mechanics should be quiet when the work is right."
+    }
+  ]
+}

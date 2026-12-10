@@ -32,7 +32,9 @@ contrast instead of guesses, and an evidence pass that labels what was actually 
 | `data/routes.json` | 31 visual directions with choose and avoid conditions |
 | `data/fonts.json` | 165 font records, license and source attached |
 | `data/pairings.json` | 66 curated pairings with rationale |
-| `scripts/decide.py` | `palette`, `contrast`, `theme`, `route`, `fonts`, `pair`, `audit` (tiered findings) |
+| `scripts/decide.py` | `palette`, `contrast`, `theme`, `route`, `fonts`, `pair`, `audit`, `contrast-file` |
+| `scripts/contrast_audit.py` | Resolves text and background per element in an HTML page |
+| `evals/` | Trigger queries and gate fixtures with runners |
 | `scripts/audit.py` | Structural and anti-slop audit for this repository |
 | `scripts/build_site.py` | Static site assembler, no runtime build |
 | `site/` | The project site, eleven pages, dark by default |
@@ -64,6 +66,10 @@ cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule
 
 The skill activates from its description. The commands are optional shortcuts.
 
+The description is tested, not assumed: `evals/run.py` scores it against 24 labelled
+queries and refuses to pass under recall 0.75 or precision 0.80. The scorer is a lexical
+proxy, not a model, and says so; run the real eval in a session before a release.
+
 ## The method
 
 | Pass | Focus | Output |
@@ -90,6 +96,9 @@ python3 scripts/decide.py route --brief "premium finance dashboard" --top 3
 python3 scripts/decide.py fonts --project dashboard --script latin --tone neutral
 python3 scripts/decide.py pair --heading newsreader
 python3 scripts/decide.py audit site
+python3 scripts/decide.py contrast-file page.html
+python3 evals/run.py            # trigger recall and precision
+python3 evals/scores.py         # gate fixtures
 ```
 
 Deterministic and offline. The same input produces the same output, so a design note can

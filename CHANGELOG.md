@@ -8,6 +8,19 @@ All notable changes to Ferrule are recorded here. The format follows
 
 - _Nothing yet._
 
+### Added after 1.0.0
+
+- `evals/trigger.json` and `evals/run.py`: 24 labelled trigger queries with a recall and
+  precision floor, run in CI. The description was rewritten around user vocabulary and
+  moved from recall 0.08 to 0.92 at precision 1.00.
+- `evals/quality.json` and `evals/scores.py`: a defective fixture the gates must flag and a
+  clean fixture where they must stay silent.
+- `scripts/contrast_audit.py` and `decide.py contrast-file`: per-element contrast resolution
+  for an HTML page, including simple inheritance, class selectors, and alpha compositing.
+- `references/gates.md` wired into the audit: every finding now carries a gate id and a
+  floor, reflex, or finish tier, and only floor and reflex findings exit non-zero.
+- Audit and eval checks in `scripts/audit.py` and the CI workflow.
+
 ### Fixed in 1.0.0 before release
 
 - The UI chroma band was documented as 0.06 to 0.16 flat, which is not displayable at every

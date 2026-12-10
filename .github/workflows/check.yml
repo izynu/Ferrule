@@ -18,11 +18,17 @@ jobs:
           python-version: "3.12"
       - name: Build site
         run: python3 scripts/build_site.py
-      - name: Audit repository
+      - name: Repository audit
         run: python3 scripts/audit.py
-      - name: Check token contrast
+      - name: Anti-slop audit
+        run: python3 scripts/decide.py audit .
+      - name: Token contrast
         run: python3 scripts/check_contrast.py
-      - name: Verify CLI commands run
+      - name: Trigger eval
+        run: python3 evals/run.py
+      - name: Gate fixtures
+        run: python3 evals/scores.py
+      - name: Every command runs
         run: |
           python3 scripts/decide.py palette --seed "#C4707F" > /dev/null
           python3 scripts/decide.py contrast --pairs "#000,#fff" > /dev/null
@@ -30,3 +36,4 @@ jobs:
           python3 scripts/decide.py route --brief "dashboard" > /dev/null
           python3 scripts/decide.py fonts --project dashboard --top 3 > /dev/null
           python3 scripts/decide.py pair --heading newsreader > /dev/null
+          python3 scripts/decide.py contrast-file evals/fixtures/settings.html > /dev/null

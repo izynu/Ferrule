@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Settings</title>
+<style>
+  body { margin:0; background:#08090d; color:#e9e7e2; font: 15px/1.6 "Instrument Sans", system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 24px; }
+  h2 { font-size: 17px; margin: 32px 0 12px; }
+  label { display:block; font-size:13px; color:#8a8e99; margin-bottom:6px; }
+  input { width:100%; padding:8px 10px; background:#13161e; border:1px solid #2a2e3a; border-radius:6px; color:#e9e7e2; }
+  .row { margin-bottom:16px; }
+  button { min-height:36px; padding:0 16px; border-radius:6px; border:1px solid #8a3546; background:#a04a5a; color:#fffaf8; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #e2aab4; outline-offset: 2px; }
+  .hint { font-size:12px; color:#7a7f8b; margin-top:6px; }
+</style></head>
+<body><main>
+  <h1>Billing settings</h1>
+  <section><h2>Current plan</h2>
+    <div class="row"><label for="plan">Plan</label><select id="plan"><option>Team</option><option>Business</option></select></div>
+  </section>
+  <section><h2>Payment method</h2>
+    <form>
+      <div class="row"><label for="card">Card number</label><input id="card" autocomplete="cc-number" inputmode="numeric" aria-describedby="cardhint"><p class="hint" id="cardhint">Visa or Mastercard.</p></div>
+      <div class="row"><label for="exp">Expiry</label><input id="exp" autocomplete="cc-exp" inputmode="numeric"></div>
+      <button type="submit">Save payment method</button>
+    </form>
+  </section>
+</main></body></html>

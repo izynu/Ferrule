@@ -162,10 +162,38 @@ cp -R path/to/ferrule/skill/ferrule .claude/skills/ferrule</code></pre>
           <tr><td class="mono">route --brief</td><td>A ranked shortlist of visual directions with reasons</td></tr>
           <tr><td class="mono">fonts --project</td><td>A constraint-filtered font shortlist from the verified data</td></tr>
           <tr><td class="mono">pair --heading</td><td>Curated pairings only, each with rationale</td></tr>
-          <tr><td class="mono">audit &lt;path&gt;</td><td>Mechanical anti-slop violations in markup and copy</td></tr>
+          <tr><td class="mono">audit &lt;path&gt;</td><td>Mechanical violations, each tagged with a gate id and a tier</td></tr>
+          <tr><td class="mono">contrast-file &lt;page&gt;</td><td>Resolves text and background per element and checks each pair</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Proving it works</p>
+        <h2 class="display">Tested, not asserted.</h2>
+      </div>
+      <p class="lead">The claim that the skill loads without being called is a claim about its description. Ferrule tests that description against labelled queries, and tests the gate rules against pages that should and should not fail.</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <span class="kicker">evals/trigger.json</span>
+        <h3>Trigger queries</h3>
+        <p>Twenty-four realistic prompts, twelve that should load the skill and twelve near-miss negatives such as a class rename or a TypeScript error. The runner reports recall and precision against a floor.</p>
+        <p class="mono small" style="color:var(--faint);margin-top:auto">current: recall 0.92, precision 1.00</p>
+      </div>
+      <div class="card">
+        <span class="kicker">evals/quality.json</span>
+        <h3>Fixture checks</h3>
+        <p>Two pages: one full of defects the gates must flag, one clean page where the gates must stay silent. A false positive on clean work is a failure, not caution.</p>
+        <p class="mono small" style="color:var(--faint);margin-top:auto">current: both cases correct</p>
+      </div>
+    </div>
+    <div class="callout blue" style="margin-top:24px"><strong>Honest limit.</strong> The trigger runner is a lexical proxy, not a model. It catches a description that has drifted from its tasks and one that over-fires on mechanical edits. Real activation is decided by the model reading the description, so run the full eval in a session before a release. The runner says so in its own header.</div>
   </div>
 </section>
 

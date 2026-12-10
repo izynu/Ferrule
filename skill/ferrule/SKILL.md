@@ -1,6 +1,6 @@
 ---
 name: ferrule
-description: Design guidance for any task that produces or evaluates a visual surface. Use when building or changing pages, layouts, components, or design systems; when choosing colors, fonts, spacing, or motion; when a UI looks generic, templated, or default and needs a direction specific to the subject; when reviewing contrast, accessibility, or responsive behavior; or when a design decision rests on a claim that needs a verifiable source. Covers art direction, OKLCH color with WCAG and APCA gates, type pairing and loading, interaction states, liquid glass, motion, and evidence. Refuses fabricated metrics, fake social proof, emoji icons, and purple-gradient defaults.
+description: Use when a task involves what a user sees or touches in a browser, even if they never say design. That includes building or changing a page, layout, component, form, dashboard, or design system; making something look less like a template or less cheap; choosing fonts, colors, hex values, css variables, spacing, or tokens; fixing text that is hard to read or a layout that overflows on small screens; adjusting contrast or accessibility; adding or removing a transition, animation, or drawer; reviewing a landing page before shipping; picking a visual direction; or checking whether a design claim is true.
 license: MIT
 compatibility: Reads repository files and optional Python 3.11+ scripts. No network access or third-party packages are required for the core guidance.
 metadata:
@@ -169,8 +169,9 @@ Before reporting done:
 
 Read `references/evidence.md` when the task involves research, sourcing,
 benchmarks, competitor claims, or any deliverable someone will act on.
-Run `scripts/audit.py <path>` to catch mechanical anti-slop violations in the
-markup and copy.
+Run `scripts/decide.py audit <path>` for mechanical violations and
+`scripts/decide.py contrast-file <page.html>` for the contrast of every
+text pair it can resolve.
 
 Report results in three buckets: verified (you saw it work), unverified
 (implemented, not tested here), blocked (could not do it, with the reason).

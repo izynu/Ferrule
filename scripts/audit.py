@@ -201,7 +201,7 @@ def check_banned_content():
 
 
 def check_python():
-    for name in ("decide.py", "audit.py", "build_site.py", "make_icons.py"):
+    for name in ("decide.py", "audit.py", "build_site.py", "make_icons.py", "contrast_audit.py"):
         p = os.path.join(ROOT, "scripts", name)
         if not os.path.exists(p):
             fail(f"missing script {name}")
@@ -255,6 +255,31 @@ def check_icons():
     ok("icons")
 
 
+def check_evals():
+    t = os.path.join(ROOT, "evals", "trigger.json")
+    q = os.path.join(ROOT, "evals", "quality.json")
+    for p in (t, q):
+        if not os.path.exists(p):
+            return fail(f"missing eval file {os.path.basename(p)}")
+    trig = json.load(open(t, encoding="utf-8"))
+    qs = trig.get("queries", [])
+    if len(qs) < 20:
+        fail(f"trigger eval needs at least 20 queries, found {len(qs)}")
+    pos = sum(1 for x in qs if x.get("should_trigger"))
+    neg = len(qs) - pos
+    if pos < 8 or neg < 8:
+        fail(f"trigger eval split is {pos} positive / {neg} negative; want at least 8 each")
+    ids = [x["id"] for x in qs]
+    if len(ids) != len(set(ids)):
+        fail("duplicate eval query ids")
+    qual = json.load(open(q, encoding="utf-8"))
+    for case in qual.get("cases", []):
+        fx = os.path.join(ROOT, case["fixture"])
+        if not os.path.exists(fx):
+            fail(f"quality case {case['id']} fixture missing")
+    ok("evals")
+
+
 def check_plugin_manifest():
     p = os.path.join(ROOT, ".claude-plugin", "plugin.json")
     if not os.path.exists(p):
@@ -293,6 +318,7 @@ def main():
     check_python()
     check_contrast_smoke()
     check_icons()
+    check_evals()
     check_plugin_manifest()
     check_links_absolute()
 

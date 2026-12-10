@@ -480,7 +480,7 @@ def cmd_pair(args):
 AUDIT_RULES = [
     ("purple-gradient", "r03", r"linear-gradient\([^)]*(?:#(?:7c3aed|8b5cf6|a855f7|9333ea|6d28d9|7e22ce)|violet|purple|indigo)",
      "purple or violet gradient used as a design default"),
-    ("pill-button", "r04", r"(?:width|height):\s*9999?px",
+    ("pill-button", "r04", r"(?:width|height):\s*9999?px|border-radius:\s*999*px",
      "pill geometry on a button; use a measured radius unless the brand specifies a capsule"),
     ("emoji-icon", "f12", "[\U0001F300-\U0001FAFF☀-➿]",
      "emoji in markup; use a real icon set"),
@@ -529,7 +529,7 @@ def cmd_audit(args):
     else:
         files = [path]
     for fp in sorted(files):
-        if "/references/" in fp or "/examples/" in fp or fp.endswith(("README.md", "CHANGELOG.md", "CONTRIBUTING.md")):
+        if "/references/" in fp or "/examples/" in fp or "/fixtures/" in fp or fp.endswith(("README.md", "CHANGELOG.md", "CONTRIBUTING.md")):
             continue  # documentation names the rules it teaches
         with open(fp, encoding="utf-8", errors="replace") as fh:
             body = fh.read()
@@ -556,6 +556,37 @@ def cmd_audit(args):
         if findings:
             print(f"\n{len(findings)} finding(s), {blocking} blocking")
     return 1 if blocking else 0
+
+
+def cmd_contrast_file(args):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import contrast_audit
+
+    if not os.path.exists(args.path):
+        print(f"Error: cannot read {args.path}")
+        return 2
+    pairs, skipped = contrast_audit.audit(args.path)
+    seen = set()
+    unique = []
+    for p in pairs:
+        key = (p["label"], p["fg"], p["bg"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(p)
+    failing = [p for p in unique if not p["pass"]]
+    if args.json:
+        print(json.dumps({"pairs": unique, "skipped": skipped, "failing": len(failing)}, indent=2))
+    else:
+        for p in unique:
+            state = "ok  " if p["pass"] else "FAIL"
+            print(f"{state} {p['label']:<22} {p['fg']} on {p['bg']}  {p['wcag']:>5}:1  "
+                  f"(need {p['need']})  APCA {p['apca']:>6.1f}")
+        for s in skipped:
+            print(f"note  {s}")
+        print()
+        print(f"{len(unique)} pairs checked, "
+              + (f"{len(failing)} fail" if failing else "all pass"))
+    return 1 if failing else 0
 
 
 def build_parser():
@@ -613,6 +644,11 @@ def build_parser():
     au.add_argument("path")
     au.add_argument("--json", action="store_true")
     au.set_defaults(func=cmd_audit)
+
+    ca = sub.add_parser("contrast-file", help="contrast audit for an HTML page or CSS file")
+    ca.add_argument("path")
+    ca.add_argument("--json", action="store_true")
+    ca.set_defaults(func=cmd_contrast_file)
     return p
 
 
