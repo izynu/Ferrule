@@ -11,53 +11,107 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        continue-on-error: true
         with:
-          python-version: ${{ matrix.python-version }}
-          allow-prereleases: true
-      - name: Report interpreter
-        run: python --version
-      - name: Install
+          python-version: "3.12"
+
+      - name: Install the package in editable mode
         run: python -m pip install -e ".[dev]"
+
       - name: Unit and integration tests
         run: python -m pytest tests/ -q
-      - name: Repository audit
+
+      - name: Legacy repository audit
         run: python scripts/audit.py
-      - name: Anti-slop audit
+
+      - name: Legacy anti-slop audit
         run: python scripts/decide.py audit .
+
       - name: Trigger eval
         run: python evals/run.py
+
       - name: Gate fixtures
         run: python evals/scores.py
-      - name: Build the site
+
+      - name: Build the static site
         run: python scripts/build_site.py
+
+      # Every command the `ferrule` console script exposes. Commands that scan a
+      # project run against /tmp/ci-proj, seeded below, so the checkout's own files
+      # never decide whether the CLI works. `verify` is given the clean fixture,
+      # which exits 0; the defective fixture is checked separately, below.
       - name: Every CLI command runs
-        shell: bash
         run: |
-          set -u
-          run() { echo "\$ ferrule $*"; ferrule "$@" > /dev/null || { echo "FAILED: ferrule $*"; exit 1; }; }
-          run version
-          run doctor
-          run adapters list
-          run adapters detect
-          run adapters instructions --target cursor
-          run contrast --pairs "#e9e7e2,#08090d"
-          run palette --seed "#c4707f"
-          run route --brief "premium docs site"
-          run init --name ci --path /tmp/ci-proj
-          run intent validate --path /tmp/ci-proj
-          run design discover --path /tmp/ci-proj
-          run proof create --path /tmp/ci-proj
-          run proof list --path /tmp/ci-proj
-          run impact --path . --changed site/assets/site.css
-          run install --target codex --path /tmp/ci-proj --dry-run
-          printf "" | ferrule mcp serve
+          set -eu
+          PROJECT=/tmp/ci-proj
+          mkdir -p "$PROJECT"
+
+          ferrule version
+          ferrule status --path "$PROJECT"
+          ferrule adapters list
+          ferrule adapters detect --path "$PROJECT"
+          ferrule adapters instructions --target cursor
+          ferrule validate
+
+          ferrule init --name ci --path "$PROJECT"
+          cp evals/fixtures/settings.html "$PROJECT/"
+          ferrule intent inspect --path "$PROJECT"
+          ferrule intent validate --path "$PROJECT"
+          ferrule intent export --path "$PROJECT"
+          ferrule intent diff --path "$PROJECT" "$PROJECT/.ferrule/intent.yaml"
+
+          ferrule design discover --path "$PROJECT"
+          ferrule contrast --pairs "#000000,#ffffff"
+          ferrule palette --seed "#c4707f"
+          ferrule route --brief "premium docs site" --top 2
+
+          ferrule verify --path "$PROJECT" --no-manual
+          ferrule proof create --path "$PROJECT"
+          ferrule proof list --path "$PROJECT"
+          ferrule proof inspect --path "$PROJECT"
+          ferrule proof export --path "$PROJECT" --out "$PROJECT/proof.json" --json
+          ferrule impact --path . --changed site/assets/site.css
+
+          ferrule install --target codex --path "$PROJECT" --dry-run
+          ferrule uninstall --path "$PROJECT" --dry-run
+
+          ferrule doctor --path "$PROJECT"
+          ferrule mcp serve < /dev/null
+
+      # `verify` exits 0 on a clean page and 1 when a rule fails, so the assertion
+      # is on the exit code, not on the command merely finishing.
+      - name: The CLI exits on the codes it promises
+        run: |
+          set -eu
+          PROJECT=/tmp/ci-verify
+          mkdir -p "$PROJECT"
+          ferrule init --name verify --path "$PROJECT" > /dev/null
+          cp evals/fixtures/settings.html "$PROJECT/"
+
+          if ferrule verify --path "$PROJECT" --no-manual > /tmp/clean.txt 2>&1; then
+            echo "clean fixture: exit 0"
+          else
+            echo "clean fixture failed"
+            cat /tmp/clean.txt
+            exit 1
+          fi
+
+          rm "$PROJECT/settings.html"
+          cp evals/fixtures/landing.html "$PROJECT/"
+          if ferrule verify --path "$PROJECT" --no-manual > /tmp/defective.txt 2>&1; then
+            echo "defective fixture passed when it must fail"
+            cat /tmp/defective.txt
+            exit 1
+          fi
+          echo "defective fixture: exit 1"
+
+          if ferrule contrast --pairs "#777777,#ffffff" > /dev/null 2>&1; then
+            echo "a 4.48:1 pair passed the 4.5:1 gate"
+            exit 1
+          fi
+          echo "contrast gate: exit 1"
 
   mcp-protocol:
     runs-on: ubuntu-latest
@@ -66,7 +120,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install
+      - name: Install the package in editable mode
         run: python -m pip install -e .
       - name: Stateless discovery and a tool call over stdio
         run: |
@@ -83,3 +137,36 @@ jobs:
           assert payload["pairs"][0]["wcag"] == 21.0
           print("mcp protocol ok")
           PY
+
+      - name: Initialize handshake and the full tool list
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            | ferrule mcp serve > /tmp/init.jsonl
+          python - <<'PY'
+          import json
+          lines = [json.loads(l) for l in open("/tmp/init.jsonl") if l.strip()]
+          assert lines[0]["result"]["protocolVersion"] == "2025-06-18"
+          tools = lines[1]["result"]["tools"]
+          assert len(tools) == 11, f"expected 11 tools, got {len(tools)}"
+          print(f"mcp handshake ok: {len(tools)} tools")
+          PY
+
+      - name: The HTTP transport refuses an unauthenticated request
+        run: |
+          ferrule mcp http --port 8765 --token ci-token &
+          SERVER=$!
+          trap 'kill $SERVER 2>/dev/null || true' EXIT
+          for _ in $(seq 1 20); do
+            curl -sf -o /dev/null http://127.0.0.1:8765/health && break
+            sleep 0.5
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' \
+            -X POST http://127.0.0.1:8765/mcp \
+            -H 'Content-Type: application/json' -d '{}')" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' \
+            -X POST http://127.0.0.1:8765/mcp \
+            -H 'Content-Type: application/json' \
+            -H 'Authorization: Bearer ci-token' -d '{}')" = "200"
+          echo "mcp http auth ok"

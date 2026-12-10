@@ -23,9 +23,11 @@ REQUIRED_SKILL_REFS = [
     "design-routing.md", "composition.md", "color.md", "typography.md",
     "interface.md", "liquid-glass.md", "motion.md", "evidence.md", "gates.md",
 ]
+# Clean directory URLs: index.html at the root, every other page at <slug>/index.html.
 SITE_PAGES = [
-    "index.html", "method.html", "styles.html", "color.html", "type.html",
-    "motion.html", "evidence.html", "verify.html", "install.html", "privacy.html", "terms.html",
+    "index.html", "method/index.html", "styles/index.html", "color/index.html",
+    "type/index.html", "motion/index.html", "evidence/index.html",
+    "verify/index.html", "install/index.html", "privacy/index.html", "terms/index.html",
 ]
 
 errors = []
@@ -168,18 +170,15 @@ def check_html_contract():
             fail(f"{page}: missing meta description")
         if "{{" in body:
             fail(f"{page}: unresolved template placeholder")
-        if not re.search(r'href="(?:../)?privacy(?:/|\.html)"', body) or not re.search(
-                r'href="(?:../)?terms(?:/|\.html)"', body):
+        if page != "404.html" and (
+                not re.search(r'href="(?:/Ferrule/)?privacy/"', body)
+                or not re.search(r'href="(?:/Ferrule/)?terms/"', body)):
             fail(f"{page}: footer must link privacy and terms")
-        # inner links resolve, in either the clean directory form or the flat form
-        for href in re.findall(r'href="([a-z0-9_-]+(?:/|\.html))"', body):
-            if href.startswith("assets"):
-                continue
-            target = os.path.join(SITE, href.lstrip("./"))
-            if href.endswith("/"):
-                if not os.path.exists(os.path.join(target, "index.html")):
-                    fail(f"{page}: dead internal link {href}")
-            elif not os.path.exists(target):
+        # inner links resolve: root-absolute clean URLs written by the build
+        for href in re.findall(r'href="(/Ferrule/[a-z0-9_-]+/?)"', body):
+            rel = href[len("/Ferrule/"):].rstrip("/")
+            target = os.path.join(SITE, rel, "index.html") if rel else os.path.join(SITE, "index.html")
+            if not os.path.exists(target):
                 fail(f"{page}: dead internal link {href}")
         if body.count("<main") != 1:
             fail(f"{page}: expected exactly one main")

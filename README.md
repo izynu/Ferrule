@@ -244,18 +244,24 @@ which rather than implying a clean run means a good page.
 
 ## Proving it works
 
-The claim that the skill loads without being called rested on a description nobody had
-tested. It is tested now.
+Everything below was run on this checkout before it was written down. The numbers are
+output, not targets.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
+**Tests** · `tests/`
+
+**89 tests** across four files: the colour math against published reference values,
+intent parsing and validation, the rule engine, the rules that consume browser evidence,
+the impact graph, the MCP server, the installer, and the CLI's exit codes.
+
 **Trigger evals** · `evals/run.py`
 
-24 realistic prompts: 12 that should load the skill, 12 near-miss negatives such as
-renaming a CSS class or fixing a TypeScript error. Recall **0.92**, precision **1.00**,
-zero false fires. CI fails below 0.75 / 0.80.
+24 prompts: 12 that should load the skill, 12 near-miss negatives such as renaming a CSS
+class or fixing a TypeScript error. Recall **0.92**, precision **1.00**, zero false fires.
+CI fails below 0.75 / 0.80.
 
 The runner is a lexical proxy, not a model, and says so in its own header. Real activation
 is decided by the model; run the full eval in a session before a release.
@@ -266,27 +272,35 @@ is decided by the model; run the full eval in a session before a release.
 **Gate fixtures** · `evals/scores.py`
 
 One page full of defects the gates must flag, one clean page where the gates must stay
-silent. A false positive on good work is a failure, not caution.
+silent. The defective fixture raises `f01`, `f11`, `f12` and `r01`; the clean one raises
+nothing. A false positive on good work is a failure, not caution.
 
 **Repository checks** · `scripts/audit.py`
 
-33 checks: frontmatter against the Agent Skills spec, data integrity, HTML contract,
-banned content, icon dimensions, plugin manifest, eval shape, and the colour math above.
+**37 checks passed, 0 warnings**: frontmatter against the Agent Skills spec, data
+integrity, the HTML contract, banned content, icon dimensions, the plugin manifest, eval
+shape, package modules, and the colour math above.
 
 </td>
 </tr>
 </table>
 
 ```bash
-```bash
-python3 -m pytest tests/ -q        # 88 tests
-python3 scripts/audit.py           # 37 repository checks
-python3 evals/run.py               # trigger recall and precision
-python3 evals/scores.py            # gate fixtures
-python3 scripts/build_site.py      # assemble the static site
+python3 -m pytest tests/ -q        # 89 passed
+python3 scripts/audit.py           # 37 checks passed, 0 warnings
+python3 scripts/decide.py audit .  # no mechanical anti-slop violations
+python3 evals/run.py               # recall 0.92, precision 1.00
+python3 evals/scores.py            # fixture gates behave as specified
+python3 scripts/build_site.py      # built 12 pages
 ```
 
-The same run in CI on every push, on Python 3.9 and 3.12.
+The same run is in `.github/workflows/check.yml`, on every push and pull request, on
+Python 3.12. The job installs the package in editable mode and then runs each command
+above from the repository root. A second job exercises the package itself: it drives the
+MCP server over stdio in both protocol modes, asserts the tool list has 11 entries, and
+asserts the HTTP transport answers 401 without a bearer token and 200 with one. A further
+step in the first job asserts the CLI's exit codes: the clean fixture 0, the defective
+fixture 1, a 4.48:1 pair 1.
 
 ## The CLI
 
@@ -380,7 +394,10 @@ Ferrule/
 │   ├── engine/                  contrast, intent, discovery, rules,
 │   │                            browser, route, proof, impact
 │   ├── adapters/                host registry and installer
-│   └── integrations/mcp/        MCP server, stdio and HTTP
+│   ├── integrations/mcp/        MCP server, stdio and HTTP
+│   ├── schemas/                 intent.schema.json
+│   ├── data/                    routes.json shipped inside the wheel
+│   └── yamlish.py               YAML subset used when PyYAML is absent
 ├── integrations/playwright/     browser probe, axe, Lighthouse
 ├── skill/ferrule/
 │   ├── SKILL.md                 seven passes, scale tiers, gotchas
@@ -391,16 +408,47 @@ Ferrule/
 ├── scripts/
 │   ├── decide.py                eight commands, standard library only
 │   ├── contrast_audit.py        per-element contrast resolution
-│   ├── audit.py                 33 repository checks
+│   ├── audit.py                 37 repository checks
 │   └── build_site.py            static site assembler
+├── tests/                       89 tests, standard library plus pytest
 ├── data/
 │   ├── routes.json              31 visual directions
 │   ├── fonts.json               165 font records with source and licence
 │   └── pairings.json            66 curated pairings
 ├── evals/                       trigger queries and gate fixtures
-├── site/                        eleven static pages
+├── site/                        twelve static pages
+├── .github/workflows/
+│   ├── check.yml                tests, audits, evals, CLI, MCP protocol
+│   ├── release.yml              builds a wheel on a tag, publishes nothing
+│   └── pages.yml                deploys the site
 └── .claude-plugin/              plugin and marketplace manifests
 ```
+
+---
+
+## Development
+
+Python 3.12 is what CI runs; the package itself declares 3.9 or newer. From the
+repository root:
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"            # pytest, PyYAML, Playwright
+pytest tests/ -q                   # 89 passed
+python scripts/audit.py            # 37 checks passed, 0 warnings
+python scripts/decide.py audit .   # no mechanical anti-slop violations
+python evals/run.py                # trigger eval
+python evals/scores.py             # gate fixtures
+```
+
+PyYAML is optional but recommended: the built-in `ferrule/yamlish.py` parser rejects
+flow collections, so the starter intent file written by `ferrule init` validates only
+when PyYAML is importable.
+
+A tag push matching `v*` runs `.github/workflows/release.yml`, which builds a wheel with
+`python -m build --wheel` and uploads it as the `ferrule-wheel` artifact. It does not
+publish to any index. The console script is `ferrule`, or `python -m ferrule.cli` from a
+checkout; `docs/CLI_REFERENCE.md` documents every command, flag and exit code.
 
 ---
 

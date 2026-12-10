@@ -106,6 +106,8 @@ def mobile_nav_html(current: str) -> str:
 
 
 CLEAN = True
+# Root-absolute paths so a page inside /method/ links to /color/, not /method/color/.
+BASE_PATH = "/Ferrule/"
 
 
 def clean_url(href: str) -> str:
@@ -121,12 +123,14 @@ def rewrite_links(html: str) -> str:
     import re as _re
 
     def repl(m):
-        return f'href="{clean_url(m.group(1))}"'
+        target = clean_url(m.group(1))
+        return f'href="{BASE_PATH}{"" if target == "./" else target}"'
 
     html = _re.sub(r'href="([a-z0-9_-]+\.html)"', repl, html)
-    # assets live at the site root, so a page inside a directory must climb one level
-    html = html.replace('href="assets/', 'href="../assets/')
-    html = html.replace('src="assets/', 'src="../assets/')
+    html = re.sub(r'\bhref="assets/', f'href="{BASE_PATH}assets/', html)
+    html = re.sub(r'\bsrc="assets/', f'src="{BASE_PATH}assets/', html)
+    # a root-absolute home link
+    html = html.replace(f'href="{BASE_PATH}./"', f'href="{BASE_PATH}"')
     return html
 
 
@@ -176,12 +180,14 @@ def main():
         if CLEAN and slug == "index":
             # Home stays at the site root: that is what a server returns for "/".
             out = rewrite_links(out)
-            out = out.replace("../assets/", "assets/")
             target = os.path.join(SITE, "index.html")
-        elif CLEAN and slug != "404":
+        elif CLEAN:
             out = rewrite_links(out)
-            target = os.path.join(SITE, slug, "index.html")
-            os.makedirs(os.path.dirname(target), exist_ok=True)
+            if slug == "404":
+                target = os.path.join(SITE, "404.html")
+            else:
+                target = os.path.join(SITE, slug, "index.html")
+                os.makedirs(os.path.dirname(target), exist_ok=True)
         else:
             target = os.path.join(SITE, f"{slug}.html")
         with open(target, "w", encoding="utf-8") as fh:
