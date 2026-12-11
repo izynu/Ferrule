@@ -72,6 +72,39 @@ def test_tools_list_has_resulttype_and_cache_fields():
         assert 1 <= len(tool["name"]) <= 128
 
 
+# Tools a host is documented to find. Adding one is fine; removing one silently is not.
+REQUIRED_TOOLS = {
+    "ferrule_discover_project", "ferrule_get_design_intent", "ferrule_validate_intent",
+    "ferrule_verify", "ferrule_contrast", "ferrule_palette",
+    "ferrule_recommend_direction", "ferrule_create_proof", "ferrule_list_proofs",
+    "ferrule_browser", "ferrule_performance", "ferrule_plan", "ferrule_lookup",
+    "ferrule_lint",
+}
+
+
+def test_every_documented_tool_exists():
+    names = {t["name"] for t in rpc("tools/list")["result"]["tools"]}
+    assert REQUIRED_TOOLS <= names, sorted(REQUIRED_TOOLS - names)
+
+
+def test_tool_names_are_unique_and_prefixed():
+    names = [t["name"] for t in rpc("tools/list")["result"]["tools"]]
+    assert len(names) == len(set(names))
+    assert all(n.startswith("ferrule_") for n in names), [n for n in names if not n.startswith("ferrule_")]
+
+
+def test_every_tool_has_a_description():
+    # An unlabelled tool is unreachable: the model picks by description.
+    for t in rpc("tools/list")["result"]["tools"]:
+        assert t.get("description") and len(t["description"]) > 20, t["name"]
+
+
+def test_every_read_only_tool_declares_additional_properties_false():
+    for t in rpc("tools/list")["result"]["tools"]:
+        schema = t["inputSchema"]
+        assert schema.get("additionalProperties") is False, t["name"]
+
+
 def test_unknown_tool_is_a_tool_error_not_a_crash():
     r = rpc("tools/call", {"name": "not_a_tool", "arguments": {}})
     assert r["result"]["isError"] is True

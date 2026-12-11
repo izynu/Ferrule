@@ -149,8 +149,17 @@ jobs:
           lines = [json.loads(l) for l in open("/tmp/init.jsonl") if l.strip()]
           assert lines[0]["result"]["protocolVersion"] == "2025-06-18"
           tools = lines[1]["result"]["tools"]
-          assert len(tools) == 11, f"expected 11 tools, got {len(tools)}"
-          print(f"mcp handshake ok: {len(tools)} tools")
+          names = [t["name"] for t in tools]
+          # Assert the contract, not a count that rots every time a tool is added.
+          required = {"ferrule_verify", "ferrule_contrast", "ferrule_palette",
+                      "ferrule_create_proof", "ferrule_browser"}
+          missing = required - set(names)
+          assert not missing, f"missing tools: {sorted(missing)}"
+          assert len(names) == len(set(names)), "duplicate tool names"
+          for t in tools:
+              assert t["inputSchema"]["type"] == "object", t["name"]
+              assert 1 <= len(t["name"]) <= 128, t["name"]
+          print(f"mcp handshake ok: {len(names)} tools, all schemas valid")
           PY
 
       - name: The HTTP transport refuses an unauthenticated request

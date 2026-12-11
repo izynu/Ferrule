@@ -347,8 +347,8 @@ reach a build.
 
 ## MCP
 
-`ferrule mcp serve` exposes nine tools over stdio, including per-element verification and
-proof creation. It speaks both the stateless `2026-07-28` revision and the older
+`ferrule mcp serve` exposes fourteen tools over stdio, including planning, catalogue
+search, static lint, per-element browser verification and proof creation. It speaks both the stateless `2026-07-28` revision and the older
 `initialize` handshake. See [docs/MCP.md](docs/MCP.md).
 
 ## Agent compatibility

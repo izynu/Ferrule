@@ -19,10 +19,10 @@ Limits, stated plainly:
 * Lexical only. A query whose words never appear in a table, directly or through the
   synonym map, scores zero. There is no embedding model, no fuzzy spelling match and
   no semantic inference. An unknown query returns an empty list, not a guess.
-* Synonyms are a fixed map of about thirty entries. They are one hop: a synonym is
-  never expanded again.
-* The stemmer handles plural and common suffix forms only. It will not connect
-  "dashboard" to "dashboards" across an irregular form, nor "wrote" to "write".
+* Synonyms are a fixed map of 29 entries. They are one hop: a synonym is never
+  expanded again.
+* The stemmer handles plural and common suffix forms only. It does not handle
+  irregular verbs ("wrote" to "write") or derivations ("editorial" to "editor").
 * The tables are a trimmed copy. Columns not queried are still returned with each row,
   but anything dropped at copy time is gone. Row counts match the upstream files.
 * Loading parses and indexes all rows of a domain once, then caches in process. The
