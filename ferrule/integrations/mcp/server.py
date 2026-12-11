@@ -146,6 +146,39 @@ def tool_specs() -> list[dict]:
             },
         },
         {
+            "name": "ferrule_plan",
+            "description": "Turn a brief into a page plan: kind, what leads, visual budget, screen order, gates. Read-only.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"brief": {"type": "string"}},
+                "required": ["brief"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "ferrule_lookup",
+            "description": "Search the design catalogue: 89 styles, 194 products, 194 colour systems, 74 type pairings, 141 UX guidelines. Read-only.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "domain": {"type": "string"},
+                    "query": {"type": "string"},
+                    "top": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
+                },
+                "required": ["domain", "query"],
+                "additionalProperties": False,
+            },
+        },
+        {
+            "name": "ferrule_lint",
+            "description": "Static checks for the defects a linter can find: literal colours, transition: all, missing focus, no reduced-motion path. Read-only.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"path": {"type": "string"}},
+                "additionalProperties": False,
+            },
+        },
+        {
             "name": "ferrule_browser",
             "description": "Inspect a directory in a real browser at five viewports: overflow, keyboard focus, axe violations, rendered contrast. Read-only.",
             "inputSchema": {
@@ -268,6 +301,28 @@ def call_tool(name: str, params: dict) -> dict:
         out = proof.save(root, p)
         return {"status": p.status, "proof_id": p.proof_id, "path": out,
                 "counts": p.counts()}
+
+    if name == "ferrule_plan":
+        from ferrule.engine import planner
+        brief = params.get("brief") or ""
+        if not brief:
+            raise ToolError("brief is required")
+        return planner.plan(brief).as_dict()
+
+    if name == "ferrule_lookup":
+        from ferrule.engine import lookup as L
+        domain = params.get("domain") or ""
+        query = params.get("query") or ""
+        if not domain or not query:
+            raise ToolError("domain and query are required")
+        return {"domain": domain, "query": query,
+                "results": L.lookup(domain, query, top=int(params.get("top", 5)))}
+
+    if name == "ferrule_lint":
+        from ferrule.engine import lint as L
+        findings = L.lint_path(_root(params))
+        return {"counts": L.counts(findings),
+                "findings": [f.as_dict() for f in findings]}
 
     if name == "ferrule_browser":
         from ferrule.engine import browser as B

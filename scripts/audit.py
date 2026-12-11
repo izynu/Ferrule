@@ -320,7 +320,8 @@ def check_package():
         return fail("missing ferrule/ package")
     for mod in ("cli.py", "yamlish.py", "engine/intent.py", "engine/rules.py",
                 "engine/discovery.py", "engine/contrast.py", "engine/proof.py",
-                "engine/route.py", "engine/browser.py",
+                "engine/route.py", "engine/browser.py", "engine/planner.py",
+                "engine/lookup.py", "engine/lint.py", "engine/critique.py",
                 "adapters/registry.py", "adapters/install.py",
                 "integrations/mcp/server.py"):
         path = os.path.join(pkg, mod)

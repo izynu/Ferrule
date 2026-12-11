@@ -458,6 +458,92 @@ def cmd_palette(args):
     return OK
 
 
+def cmd_plan(args):
+    from .engine import planner
+    p = planner.plan(args.brief)
+    if args.markdown:
+        print(planner.render_markdown(p))
+        return OK
+    if args.json:
+        print(json.dumps(p.as_dict(), indent=2))
+        return OK
+    print(f"kind        {p.kind}  (confidence {p.confidence:.2f})")
+    print(f"page type   {p.page_type}")
+    print(f"leads       {p.leads}")
+    print(f"visual      {p.visual}")
+    print(f"words       {p.word_budget[0]} to {p.word_budget[1]} per screen")
+    print(f"sections    {' > '.join(p.sections)}")
+    print("budget      " + ", ".join(f"{k}: {v}" for k, v in p.visual_budget.items()))
+    print("gates       " + ", ".join(p.gates))
+    for n in p.notes:
+        print(f"note        {n}")
+    return OK
+
+
+def cmd_lookup(args):
+    from .engine import lookup as L
+    try:
+        hits = L.lookup(args.domain, args.query, top=args.top)
+    except ValueError as exc:
+        print(f"Error: {exc}")
+        return USAGE
+    key = next((d["key"] for d in L.domains() if d["domain"] == args.domain), None)
+    if args.json:
+        print(json.dumps(hits, indent=2, default=str))
+        return OK
+    if not hits:
+        print(f"no match in {args.domain} for {args.query!r}")
+        return FOUND
+    for i, hit in enumerate(hits, 1):
+        row = hit["row"]
+        head = row.get(key, "") if key else next(iter(row.values()), "")
+        print(f"{i:>2}. {str(head)[:70]}   ({hit['score']})")
+        for col, val in row.items():
+            if col == key:
+                continue
+            text = str(val).strip()
+            if text and len(text) < 120:
+                print(f"    {col.lower()}: {text}")
+    return OK
+
+
+def cmd_lint(args):
+    from .engine import lint as L
+    target = _root(args)
+    findings = L.lint_path(target)
+    if args.json:
+        print(json.dumps({"findings": [f.as_dict() for f in findings],
+                          "counts": L.counts(findings)}, indent=2))
+        return OK
+    if not findings:
+        print("lint clean: no static findings")
+        return OK
+    for f in findings:
+        print(f"{f.severity:5} {f.id:6} {f.tier:7} {os.path.relpath(f.path, target)}:{f.line}  {f.message}")
+    c = L.counts(findings)
+    print(f"\n{c['fail']} fail, {c['warn']} warn, {c['note']} note")
+    return FOUND if c["fail"] else OK
+
+
+def cmd_critique(args):
+    from .engine import critique as C
+    try:
+        c = C.parse(args.scores, args.note, plan_kind=args.kind or "")
+    except ValueError as exc:
+        print(f"Error: {exc}")
+        return USAGE
+    hist = C.history(_root(args))
+    if args.record:
+        path = C.log(_root(args), c)
+        if not args.json:
+            print(f"recorded in {os.path.relpath(path, _root(args))}")
+    if args.json:
+        print(json.dumps(c.as_dict(), indent=2))
+        return OK
+    print(C.render(c, hist))
+    return FOUND if c.revision_needed() else OK
+
+
 def cmd_route(args):
     res = route.recommend(args.brief, args.audience, args.top)
     if args.json:
@@ -732,6 +818,29 @@ def build_parser() -> argparse.ArgumentParser:
     pa = sub.add_parser("palette", help="generate an OKLCH ramp")
     pa.add_argument("--seed", required=True); pa.add_argument("--chroma", type=float)
     pa.add_argument("--json", action="store_true"); pa.set_defaults(func=cmd_palette)
+
+    cr = add("critique", cmd_critique, "score a plan on six axes before building it")
+    cr.add_argument("--scores", required=True, help='e.g. "4,5,3,2,4,3" or "P4 H5 E3 S2 R4 V3"')
+    cr.add_argument("--note", required=True, help="what the weakest axis is and what you changed")
+    cr.add_argument("--kind", default="", help="the plan kind this scores")
+    cr.add_argument("--record", action="store_true", help="append to the critique log")
+
+    pl = sub.add_parser("plan", help="turn a brief into a page plan")
+    pl.add_argument("--brief", required=True)
+    pl.add_argument("--markdown", action="store_true")
+    pl.add_argument("--json", action="store_true")
+    pl.set_defaults(func=cmd_plan)
+
+    lk = sub.add_parser("lookup", help="search the design catalogue")
+    lk.add_argument("--domain", required=True,
+                    help="style, product, colour, typography, reasoning, chart, motion, ux, icon, landing, app")
+    # (domains are listed by `ferrule lookup --help` after the first run)
+    lk.add_argument("--query", required=True)
+    lk.add_argument("--top", type=int, default=5)
+    lk.add_argument("--json", action="store_true")
+    lk.set_defaults(func=cmd_lookup)
+
+    ln = add("lint", cmd_lint, "static checks for the defects a linter can catch")
 
     ro = sub.add_parser("route", help="rank visual directions for a brief")
     ro.add_argument("--brief", required=True); ro.add_argument("--audience", default="")

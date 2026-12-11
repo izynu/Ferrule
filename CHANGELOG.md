@@ -31,6 +31,24 @@ All notable changes to Ferrule are recorded here. The format follows
 - 65 tests, run in CI on Python 3.9 and 3.12, plus a release workflow that builds a wheel
   and smoke-tests it in a clean environment.
 
+### Adopted from three reference skills
+
+Studied Hallmark, ui-ux-pro-max and the taste skill, and took the mechanisms that
+Ferrule lacked, rewritten in Ferrule's own style rather than copied:
+
+- `ferrule plan`: a brief becomes a kind (place, product, service, software, hardware,
+  gaming, editorial) with what leads, a visual budget, a screen order and the gates that
+  matter. Credit to the taste skill's kind-first structure.
+- `ferrule critique`: six axes from 1 to 5 before any CSS exists, a log so consecutive
+  builds do not converge, and a warning when a build repeats the last one. Credit to
+  Hallmark's pre-emit critique.
+- `ferrule lookup`: BM25 over a 1,000-row catalogue (89 styles, 194 products, 194 colour
+  systems, 74 type pairings, 141 UX rules, 25 charts). Credit to ui-ux-pro-max, whose
+  data this is; its licence governs the subset in `ferrule/data`.
+- `ferrule lint`: the static half of the gate list, as a regex linter that states what it
+  cannot see. Run against Ferrule's own site it found two real defects, both fixed.
+- Three more MCP tools: plan, lookup, lint.
+
 ### Added after the 1.1.0 package work
 
 - axe-core inside the browser probe, and a `browser` MCP tool. Ten pages scan clean.

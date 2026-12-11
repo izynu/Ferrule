@@ -54,6 +54,11 @@ Answer before writing any code:
 - What must the user see first, second, third?
 - What single visual direction owns the surface? Commit to one.
 
+**Decide the kind first.** Before style, decide what kind of page this is: a place, a
+product, a service, software, hardware, a game, editorial. The kind decides what leads,
+how many sections the page needs, and whether an effect belongs at all. `ferrule plan`
+returns this from a brief; `references/design-routing.md` explains kind against style.
+
 **Route the style.** Read `references/design-routing.md`. It contains the
 category distinctions (visual style, layout pattern, interaction paradigm,
 platform material, period aesthetic, thematic genre), a choose/avoid table per

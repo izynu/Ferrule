@@ -316,6 +316,10 @@ ferrule verify                     # run the rules over the project
 ferrule browser --perf             # five viewports, keyboard walk, axe, Lighthouse
 ferrule proof create               # write a proof passport
 ferrule impact --changed src/a.css # what the change affects
+ferrule plan --brief "a cafe in Lisbon"   # kind, leads, visual budget, screen order
+ferrule lookup --domain style --query "fintech dashboard"
+ferrule critique --scores 4,5,3,2,4,3 --note "..."
+ferrule lint --path .              # static checks the design rules imply
 ferrule mcp serve                  # MCP over stdio
 ferrule mcp http --token "$T"      # MCP over HTTP, loopback by default
 ferrule perf                       # Lighthouse and Core Web Vitals
@@ -353,6 +357,41 @@ Nine hosts read the portable skill at `.agents/skills/ferrule` natively; two nee
 adapter file; Aider has no integration. The full matrix, with the source URL and
 limitation for each, is in
 [docs/UNIVERSAL_AGENT_COMPATIBILITY.md](docs/UNIVERSAL_AGENT_COMPATIBILITY.md).
+
+## Planning before pixels
+
+Two commands answer the question that comes before styling.
+
+`ferrule plan` reads a brief and decides what kind of page it is: a place, a product, a
+service, software, hardware, a game or editorial. Each kind leads with something
+different, allows a different visual budget, and needs a different screen order. A cafe
+gets photographs and a visit block on screen two; a developer tool gets its own interface
+doing something. A plan that ignores the kind produces the generic landing page.
+
+`ferrule critique` scores a plan on six axes from 1 to 5 before any CSS exists:
+philosophy, hierarchy, execution, specificity, restraint and variety. Anything under 3 is
+a revision, not a note. It keeps a log, so a build that repeats the last one on more than
+three structural axes is flagged rather than quietly shipped.
+
+## The catalogue
+
+`ferrule lookup` searches a curated catalogue instead of rereading prose: 89 visual
+styles, 194 product archetypes, 194 colour systems, 74 type pairings, 141 UX guidelines,
+25 chart choices, 20 motion recipes, plus icons, landing sections and app components.
+Ranking is BM25 over the row's own columns, with a bonus when the query matches a row's
+name, so "fintech dashboard" reaches Financial Dashboard rather than a DeFi style that
+merely mentions finance.
+
+## Static lint
+
+`ferrule lint` finds the defects a linter can: a literal colour outside the token block,
+`transition: all`, an animation with no reduced-motion path, `overflow-x: hidden` on the
+body, a `1fr` track without `minmax(0, ...)`, `:focus` without `:focus-visible`, an emoji
+used as an icon. It is regex-based and says so; the rules it cannot see are listed in its
+own output rather than implied to have passed.
+
+Run against this repository's own site, it found two real failures: `overflow-x: hidden`
+on `body` and a skip link animated with `top`. Both are fixed.
 
 ## Verification
 
