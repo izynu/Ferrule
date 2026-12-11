@@ -268,3 +268,22 @@ def test_bad_top_is_rejected():
 def test_a_miss_is_not_an_error_for_any_domain():
     for d in L.domains():
         assert L.lookup(d["domain"], "zzzqqq", top=3) == []
+
+
+def test_a_generic_noun_does_not_outrank_a_specific_one():
+    # "shop" appears in many product names and in almost no prose; "coffee" is the
+    # term that carries meaning. Before the generic-noun rule, Florist/Plant Shop won
+    # this query on the word "shop" alone.
+    top = labels("product", "coffee shop", top=2)
+    assert any("bakery" in str(x).lower() or "cafe" in str(x).lower() for x in top), top
+
+
+def test_a_specific_noun_still_reaches_its_own_row():
+    top = labels("product", "an online store for plants", top=2)
+    assert any("florist" in str(x).lower() for x in top), top
+
+
+def test_unknown_query_word_does_not_zero_a_synonym():
+    # "roastery" appears in no row; its synonyms must still reach the cafe archetype.
+    top = labels("product", "coffee roastery", top=2)
+    assert any("bakery" in str(x).lower() or "cafe" in str(x).lower() for x in top), top

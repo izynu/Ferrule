@@ -180,6 +180,12 @@ DOMAINS: tuple[Domain, ...] = (
 
 _BY_NAME = {d.name: d for d in DOMAINS}
 
+# Generic nouns that name a container, not a domain. They match many rows and carry
+# almost no discriminating power, so they must not earn the name bonus and should not
+# count toward coverage when a specific term also matched.
+GENERIC = frozenset({"shop", "store", "site", "app", "page", "tool", "product", "brand",
+                     "platform", "service", "thing", "company", "business", "example"})
+
 STOPWORDS = frozenset({
     "a", "an", "and", "are", "as", "at", "be", "been", "but", "by", "can", "do",
     "does", "for", "from", "had", "has", "have", "how", "if", "in", "into", "is",
@@ -219,6 +225,11 @@ SYNONYMS = {
     "education": ("learning", "course", "school", "student"),
     "travel": ("booking", "trip", "flight", "hotel"),
     "food": ("restaurant", "recipe", "delivery", "menu"),
+    "coffee": ("cafe", "bakery", "food", "roastery", "espresso"),
+    "cafe": ("coffee", "bakery", "restaurant", "food"),
+    "bakery": ("cafe", "coffee", "food", "pastry"),
+    "restaurant": ("food", "menu", "dining", "cafe"),
+    "bar": ("cocktail", "food", "drinks"),
     "ai": ("artificial-intelligence", "machine-learning", "chatbot", "llm"),
     "table": ("grid", "data-table"),
     "dark": ("night", "dim"),
@@ -421,20 +432,35 @@ def lookup(domain: str, query: str, top: int = 5) -> list[dict]:
                 if not frequency:
                     continue
                 hit = True
-                score = index.idf.get(idf_key, 0.0)
+                # Prefer the typed term's idf so a rare synonym cannot outrank a direct
+                # hit. When the typed term appears in no document at all (a word the
+                # catalogue never uses, such as "coffee"), its idf is zero and every
+                # variant would score zero; fall back to the variant's own idf so the
+                # synonym still reaches the row it means.
+                score = index.idf.get(idf_key, 0.0) or index.idf.get(term_key, 0.0)
                 score *= frequency * (K1 + 1) / (frequency + K1 * (1 - B + B * norm))
                 score *= weight
                 if score > best:
                     best = score
                 if term_key in index.names[position]:
-                    name_weight = max(name_weight, weight)
+                    # Weight the name bonus by how rare the term is. "shop" appears in
+                    # many names and is a weak claim; "falconry" would be decisive. A
+                    # common word matching a name should not outrank a rare word
+                    # matching the prose.
+                    commonness = index.idf.get(term_key, 1.0) / (max(index.idf.values()) or 1.0)
+                    if term_key in GENERIC:
+                        commonness *= 0.2
+                    name_weight = max(name_weight, weight * max(0.35, commonness))
             if hit:
                 matched.append(term)
-                total += best
+                # A generic noun adds almost nothing on its own; without a specific
+                # term beside it, it must not carry a row over a better match.
+                total += best * (0.15 if _stem(term) in GENERIC else 1.0)
         if total <= 0:
             continue
 
-        coverage = len(matched) / len(terms)
+        specific = [m for m in matched if _stem(m) not in GENERIC]
+        coverage = (len(specific) / len(terms)) if specific else (len(matched) / len(terms))
         total *= COVERAGE_FLOOR + (1 - COVERAGE_FLOOR) * coverage
 
         # A query term that appears in the row's own name is a stronger claim than the

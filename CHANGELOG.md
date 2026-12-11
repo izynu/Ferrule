@@ -33,6 +33,11 @@ All notable changes to Ferrule are recorded here. The format follows
 
 ### Fixed after the catalogue work
 
+- Catalogue ranking let a generic noun win: "coffee shop" returned Florist/Plant Shop
+  because "shop" appears in its name while "coffee" appears in no row at all. Generic
+  container nouns are now weighted down, and a synonym falls back to its own idf when the
+  typed word is absent from the catalogue, so "coffee roastery" reaches Bakery/Cafe.
+
 - The header's gold underline never rendered: the link is `inline-flex`, so the
   `::after` rule collapsed to a zero-width flex item. It is absolutely positioned and
   drawn with a transform now, so it also animates in and out.
