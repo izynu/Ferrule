@@ -31,6 +31,19 @@ All notable changes to Ferrule are recorded here. The format follows
 - 65 tests, run in CI on Python 3.9 and 3.12, plus a release workflow that builds a wheel
   and smoke-tests it in a clean environment.
 
+### Fixed after the catalogue work
+
+- The header's gold underline never rendered: the link is `inline-flex`, so the
+  `::after` rule collapsed to a zero-width flex item. It is absolutely positioned and
+  drawn with a transform now, so it also animates in and out.
+- Switching pages showed no header animation. The header's transition was set to
+  `animation: none` and nothing else was named, so only a plain crossfade ran. The
+  active nav item now carries `view-transition-name: nav-active`, so the indicator
+  morphs from the old page's item to the new one.
+- `ferrule browser` could not measure a site served under a URL prefix: it rooted the
+  static server at the directory, so `/Ferrule/css` 404d and every check ran on
+  unstyled HTML. `full_report` takes `base_path` and exposes the directory under it.
+
 ### Adopted from three reference skills
 
 Studied Hallmark, ui-ux-pro-max and the taste skill, and took the mechanisms that

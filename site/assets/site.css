@@ -261,6 +261,7 @@ h4 { font-size: var(--text-base); font-weight: 600; letter-spacing: -0.005em; }
 .nav { display: none; margin-left: auto; align-items: center; gap: 12px; }
 @media (min-width: 880px) { .nav { display: flex; } }
 .nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 32px;
@@ -273,12 +274,25 @@ h4 { font-size: var(--text-base); font-weight: 600; letter-spacing: -0.005em; }
 }
 .nav a:hover { color: var(--text); background: color-mix(in oklab, var(--text) 7%, transparent); }
 .nav a[aria-current="page"] { color: var(--text); }
-.nav a[aria-current="page"]::after {
+
+/* The rule is absolutely positioned: the link is inline-flex, so an in-flow ::after
+   collapses to zero width. Transform draws it in, which is also what animates. */
+.nav a::after {
   content: "";
-  display: block;
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 4px;
   height: 1px;
-  margin-top: 3px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms var(--ease-out);
+}
+.nav a:hover::after { transform: scaleX(0.55); opacity: 0.6; }
+.nav a[aria-current="page"]::after { transform: scaleX(1); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .nav a::after { transition: none; }
 }
 .header-actions { display: flex; align-items: center; gap: var(--s2); margin-left: auto; }
 @media (min-width: 880px) { .header-actions { margin-left: 0; } }
@@ -915,12 +929,33 @@ select { font-family: var(--font-ui); }
 @keyframes vt-out { to { opacity: 0; transform: translate3d(0, -6px, 0); } }
 @keyframes vt-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
 
-/* The header stays put across transitions so it does not flash. */
+/* The header keeps its own name so the page crossfade does not drag it around. */
 .site-header { view-transition-name: site-header; }
 ::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
 
+/* The active nav item is the one thing that should visibly move between pages:
+   the browser morphs the gold underline from the old item to the new one. Each page
+   has exactly one [aria-current], so the name stays unique per document. */
+.nav a[aria-current="page"] {
+  view-transition-name: nav-active;
+}
+::view-transition-group(nav-active) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(nav-active) {
+  animation: nav-fade-out 200ms ease-out forwards;
+}
+::view-transition-new(nav-active) {
+  animation: nav-fade-in 240ms ease-out 80ms forwards;
+}
+@keyframes nav-fade-out { to { opacity: 0; } }
+@keyframes nav-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root),
+  ::view-transition-old(nav-active), ::view-transition-new(nav-active),
+  ::view-transition-group(nav-active) { animation: none; }
 }
 .hr-ornament { display: flex; align-items: center; gap: 12px; color: var(--faint); }
 .hr-ornament::before, .hr-ornament::after { content: ""; height: 1px; flex: 1; background: var(--line); }

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import socket
 import subprocess
 import sys
@@ -624,13 +625,38 @@ def performance(url: str, form_factor: str = "desktop", timeout_ms: int = 90000)
             "opportunities": data["opportunities"], "form_factor": form_factor}
 
 
-def full_report(directory: str, performance_pass: bool = False) -> dict:
+def full_report(directory: str, performance_pass: bool = False, base_path: str = "") -> dict:
+    """Serve a directory and inspect it.
+
+    `base_path` is the URL prefix the site's own links use, for a project site served
+    under /repo/. When set, the server is rooted one level above a directory of that
+    name so the absolute links resolve and the stylesheet loads. Without it, pages whose
+    links point at /Ferrule/ would 404 their own CSS and every measurement would be
+    taken on unstyled HTML.
+    """
     """Serve a directory, inspect it, and summarise every browser check.
 
     Tries the Python binding first, then the Node probe. The backend used is reported
     so a reader knows which path produced the numbers.
     """
-    httpd, base = serve(directory)
+    serve_root = directory
+    if base_path:
+        want = base_path.rstrip("/").rsplit("/", 1)[-1]
+        if os.path.basename(os.path.normpath(directory)) != want:
+            # Links expect /<want>/, so the server must expose this directory *as*
+            # <want>. Serve the parent when the folder already has that name, else
+            # build a temporary root containing a symlink called <want>.
+            parent = os.path.dirname(os.path.normpath(directory))
+            if os.path.basename(os.path.normpath(directory)) != want:
+                root = tempfile.mkdtemp(prefix="ferrule-serve-")
+                link = os.path.join(root, want)
+                if not os.path.exists(link):
+                    # Absolute: the link lives in a temp dir, so a relative target breaks.
+                    os.symlink(os.path.abspath(directory), link, target_is_directory=True)
+                serve_root = root
+    httpd, base = serve(serve_root)
+    if base_path:
+        base = base.rstrip("/") + "/" + base_path.strip("/") + "/"
     try:
         entry = "index.html" if os.path.exists(os.path.join(directory, "index.html")) else ""
         # Backend order: this interpreter's Playwright, then another interpreter whose
