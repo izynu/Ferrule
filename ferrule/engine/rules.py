@@ -85,6 +85,16 @@ class Context:
 # --------------------------------------------------------------------------- helpers
 
 TAG_RE = re.compile(r"<(h[1-6]|p|a|button|label|img|input|span|li|td|th|strong|em|small|code|div|section|main|nav|header|footer)\b([^>]*)>", re.I)
+SCRIPT_STYLE = re.compile(r"<(script|style)\b[^>]*>.*?</\1>", re.S | re.I)
+
+
+def markup(html: str) -> str:
+    """HTML with script and style bodies removed.
+
+    Markup read out of a JavaScript template string is not markup yet; counting it
+    reported an unlabelled input that only exists inside a render function.
+    """
+    return SCRIPT_STYLE.sub("", html)
 ATTR_RE = re.compile(r"([\w:-]+)\s*=\s*\"([^\"]*)\"|([\w:-]+)\s*=\s*'([^']*)'")
 STYLE_BLOCK = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
 INLINE_STYLE = re.compile(r"style\s*=\s*\"([^\"]*)\"", re.I)
@@ -362,9 +372,10 @@ def f06_semantics(ctx: Context) -> list[RuleResult]:
 def f07_labels(ctx: Context) -> list[RuleResult]:
     missing = []
     for page in ctx.pages:
+        page_html = markup(page.html)
         label_for = {attrs(m.group(1)).get("for") for m in
-                     re.finditer(r"<label\b([^>]*)>", page.html, re.I)}
-        for m in re.finditer(r"<input\b([^>]*)>", page.html, re.I):
+                     re.finditer(r"<label\b([^>]*)>", page_html, re.I)}
+        for m in re.finditer(r"<input\b([^>]*)>", page_html, re.I):
             a = attrs(m.group(1))
             if a.get("type") in ("hidden", "submit", "button", "reset"):
                 continue
@@ -383,7 +394,7 @@ def f08_headings(ctx: Context) -> list[RuleResult]:
     issues = []
     for page in ctx.pages:
         levels = [int(m.group(1)) for m in
-                  re.finditer(r"<h([1-6])\b", page.html, re.I)]
+                  re.finditer(r"<h([1-6])\b", markup(page.html), re.I)]
         h1 = levels.count(1)
         if h1 != 1:
             issues.append(f"{page.path}: {h1} h1 elements")
@@ -446,7 +457,7 @@ def f12_emoji_icons(ctx: Context) -> list[RuleResult]:
 def f13_alt(ctx: Context) -> list[RuleResult]:
     missing = []
     for page in ctx.pages:
-        for m in re.finditer(r"<img\b([^>]*)>", page.html, re.I):
+        for m in re.finditer(r"<img\b([^>]*)>", markup(page.html), re.I):
             if "alt" not in attrs(m.group(1)):
                 missing.append(f"{page.path}: <img> without alt")
     if missing:
@@ -512,20 +523,56 @@ def r05_body_size(ctx: Context) -> list[RuleResult]:
     return [_result("r05", "Body text size", PASS, "reflex", measured={"smallest_px": smallest})]
 
 
+VAR_DEF = re.compile(r"(--[\w-]+)\s*:\s*([^;}{]+)")
+
+
+def css_vars(css: str) -> dict[str, str]:
+    """Declared custom properties, so a token can be resolved to its real value."""
+    out = {}
+    for m in VAR_DEF.finditer(css):
+        out.setdefault(m.group(1), m.group(2).strip())
+    return out
+
+
+def resolve_token(value: str, env: dict[str, str], depth: int = 0) -> str:
+    if depth > 6:
+        return value
+    m = re.fullmatch(r"var\(\s*(--[\w-]+)\s*(?:,\s*([^)]*))?\)", value.strip())
+    if not m:
+        return value
+    name, fallback = m.group(1), m.group(2)
+    if name in env:
+        return resolve_token(env[name], env, depth + 1)
+    return fallback or ""
+
+
 def r06_font_families(ctx: Context) -> list[RuleResult]:
     css = "\n".join(t for _, t in ctx.stylesheets)
     css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
+    env = css_vars(css)
     families = set()
     for m in re.finditer(r"font-family\s*:\s*([^;}{]+)", css):
-        first = m.group(1).split(",")[0].strip().strip("'\"").lower()
-        if first and first not in ("inherit", "initial", "unset", "var(--font-sans)"):
-            families.add(first)
+        first = m.group(1).split(",")[0].strip().strip("'\"")
+        # A token is not a family: resolve it, and if it resolves to nothing usable,
+        # skip it rather than counting the token's own name as a typeface.
+        first = resolve_token(first, env).split(",")[0].strip().strip("'\"")
+        low = first.lower()
+        if first and low not in ("inherit", "initial", "unset", "revert", "") and not low.startswith("var("):
+            families.add(low)
     limit = ctx.intent.max_font_families
-    if len(families) > limit:
+    # A monospace face is a utility for code and numerals, not a voice. typography.md
+    # allows "two families plus a utility face", so a mono does not spend the budget.
+    mono = {f for f in families if any(
+        k in f for k in ("mono", "courier", "consolas", "menlo", "code"))}
+    expressive = families - mono
+    if len(expressive) > limit:
         return [_result("r06", "Font family budget", FAIL, "reflex",
-                        f"{len(families)} families ({', '.join(sorted(families))}), limit {limit}")]
+                        f"{len(expressive)} expressive families "
+                        f"({', '.join(sorted(expressive))}), limit {limit} "
+                        f"plus one utility face")]
     return [_result("r06", "Font family budget", PASS, "reflex",
-                    measured={"families": len(families), "limit": limit})]
+                    measured={"expressive": len(expressive), "utility": len(mono),
+                              "limit": limit})]
 
 
 def r08_spacing_scale(ctx: Context) -> list[RuleResult]:
@@ -533,8 +580,15 @@ def r08_spacing_scale(ctx: Context) -> list[RuleResult]:
     css += "\n".join(m.group(1) for m in STYLE_BLOCK.finditer(ctx.text()))
     values = set()
     for m in re.finditer(r"(?:padding|margin|gap)[a-z-]*\s*:\s*([^;}{]+)", css):
-        for num in re.findall(r"([\d.]+)px", m.group(1)):
-            values.add(float(num))
+        # A value inside clamp(), calc() or min() is a computed expression, not a
+        # scale step: its bounds are deliberately fluid and cannot be off-scale.
+        expr = re.sub(r"(clamp|calc|min|max)\([^)]*\)", " ", m.group(1))
+        for num in re.findall(r"([\d.]+)px", expr):
+            v = float(num)
+            # Values under 4px are hairlines and optical tweaks, not scale steps:
+            # a 1px inset shadow or a 2px nudge is not an off-scale spacing decision.
+            if v >= 4:
+                values.add(v)
     off = sorted(v for v in values if v and abs(v % 4) > 0.01)
     if len(off) > 3:
         return [_result("r08", "Spacing scale", FAIL, "reflex",
@@ -632,6 +686,7 @@ def f04_keyboard(ctx: Context) -> list[RuleResult]:
                     measured={"stops": total})]
 
 
+
 RULES = [
     ("f01", f01_no_fabricated_proof), ("f03", f03_contrast), ("f04", f04_keyboard),
     ("f06", f06_semantics),
@@ -648,8 +703,11 @@ FLOOR_IDS = {"f01", "f03", "f06", "f07", "f08", "f09", "f11", "f12", "f13", "f15
 
 
 def run_all(ctx: Context, include_manual: bool = True) -> list[RuleResult]:
+    # The extra rules live in their own module so the core list stays readable; both
+    # sets obey the same contract and are merged here.
+    from . import rules_extra
     results = []
-    for rid, fn in RULES:
+    for rid, fn in list(RULES) + list(rules_extra.EXTRA_RULES):
         try:
             results.extend(fn(ctx))
         except Exception as exc:  # a rule must never take the run down

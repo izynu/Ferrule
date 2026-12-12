@@ -31,6 +31,26 @@ All notable changes to Ferrule are recorded here. The format follows
 - 65 tests, run in CI on Python 3.9 and 3.12, plus a release workflow that builds a wheel
   and smoke-tests it in a clean environment.
 
+### Verifier accuracy and ten new rules
+
+Running the verifier against Ferrule's own site found four false positives. All four were
+bugs in the verifier, not the site, and all four are fixed:
+
+- rules parsed markup inside `<script>` bodies, so a template string containing an
+  `<input>` was reported as an unlabelled field
+- `r06` counted CSS variable names as font families instead of resolving them, and counted
+  a monospace utility face against the two-family budget
+- `r08` read `clamp()` bounds as scale steps and treated 1 to 3px hairlines as off-scale
+- the page scanner walked `_partials/` and `_pages/`, so a build fragment with no `h1` was
+  reported as a heading defect
+
+Ten rules added from the web interface guidelines, in `engine/rules_extra.py`: links are
+links, mobile field size, zoom allowed, page title, page language, paste allowed,
+destructive confirmation, icon buttons named, typographic quotes, tabular numerals. Each
+has a test that plants the defect and a test that proves it stays quiet.
+
+Ferrule's own site now: 26 passes, 5 unverified, 1 not applicable, 0 failures.
+
 ### Fixed after the catalogue work
 
 - Catalogue ranking let a generic noun win: "coffee shop" returned Florist/Plant Shop

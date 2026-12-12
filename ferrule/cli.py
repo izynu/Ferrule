@@ -387,12 +387,16 @@ def _project_context(root):
     ds = discovery.discover(root)
     pages, sheets = [], []
     for base, dirs, names in os.walk(root):
+        # Fragments and templates are not pages: a partial with no <h1> is not a
+        # heading defect, it is a piece of a page that is assembled elsewhere.
         dirs[:] = [d for d in dirs if d not in
-                   ("node_modules", ".git", "dist", "build", ".next", ".ferrule", "__pycache__")]
+                   ("node_modules", ".git", "dist", "build", ".next", ".ferrule",
+                    "__pycache__", "_partials", "_includes", "_pages", "_layouts",
+                    "_components", "partials", "includes", "templates", ".storybook")]
         for n in names:
             p = os.path.join(base, n)
             try:
-                if n.endswith(".html"):
+                if n.endswith(".html") and not n.startswith("_") and not n.endswith(".tmpl.html"):
                     pages.append(rules.Page(p, open(p, encoding="utf-8", errors="replace").read()))
                 elif n.endswith(".css"):
                     sheets.append((p, open(p, encoding="utf-8", errors="replace").read()))

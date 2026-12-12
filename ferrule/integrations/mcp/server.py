@@ -198,6 +198,7 @@ def tool_specs() -> list[dict]:
                 "properties": {
                     "path": {"type": "string"},
                     "form_factor": {"type": "string", "enum": ["mobile", "desktop"], "default": "mobile"},
+                    "timeout_ms": {"type": "integer", "minimum": 5000, "maximum": 120000, "default": 25000},
                 },
                 "additionalProperties": False,
             },
@@ -337,7 +338,16 @@ def call_tool(name: str, params: dict) -> dict:
         httpd, base = B.serve(root)
         try:
             entry = "index.html" if os.path.exists(os.path.join(root, "index.html")) else ""
-            return B.performance(base + entry, form_factor=params.get("form_factor", "mobile"))
+            # Lighthouse on a cold cache can run a minute. A host will give up long
+            # before that, so cap it and report the cap instead of hanging.
+            saving = params.get("timeout_ms", 25000)
+            res = B.performance(base + entry,
+                                form_factor=params.get("form_factor", "mobile"),
+                                timeout_ms=int(saving))
+            if not res.get("available") and "timed out" in str(res.get("reason", "")):
+                res["hint"] = ("Lighthouse exceeded the tool budget; run "
+                               "`ferrule perf` locally for a full pass")
+            return res
         finally:
             httpd.shutdown()
 
