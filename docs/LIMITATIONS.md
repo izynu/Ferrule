@@ -36,16 +36,19 @@ status exists precisely so a missing check is never counted as a pass.
 
 ### Python Playwright
 
-Some Linux distributions ship `python3-playwright` without its driver, so the binding
-imports but cannot launch a browser. Ferrule detects this rather than assuming: it probes
-for a working interpreter (`FERRULE_PYTHON`, a nearby virtualenv, then the running one) and
-falls back to a bundled Node probe. The backend that produced any set of numbers is printed
-with them.
+Some Linux distributions ship `python3-playwright` without its `driver/` directory, so the
+binding imports and cannot launch anything. Ferrule probes rather than assumes: it tries
+the running interpreter, `FERRULE_PYTHON`, `~/.ferrule/venv`, then the bundled Node probe,
+and prints which backend produced the numbers.
 
-To use the Python backend, install from PyPI in a virtualenv:
+It can also build its own backend. `ferrule browser --provision` creates
+`~/.ferrule/venv` and installs Playwright there, once; after that the Python path works
+without Node. Set `FERRULE_AUTO_VENV=1` to allow the same on demand. Nothing is installed
+unless you ask.
 
 ```bash
-python -m venv .venv && .venv/bin/pip install playwright
+ferrule browser --provision
+ferrule doctor          # shows which backend is in use
 ```
 
 ### Browser dependencies

@@ -147,6 +147,43 @@ def _interpreter_works(python: str) -> bool:
         return False
 
 
+VENV_DIR = os.path.join(os.path.expanduser("~"), ".ferrule", "venv")
+
+
+def provision_venv(quiet: bool = True) -> tuple[bool, str]:
+    """Create a private virtualenv with a working Playwright, once.
+
+    Distro packages sometimes ship Playwright without its driver directory, so the
+    binding imports and cannot launch anything. Rather than depend on what the system
+    happens to have installed, build a small venv at ~/.ferrule/venv and use that.
+    Returns (ok, message). Nothing is installed unless this is called explicitly, or
+    FERRULE_AUTO_VENV=1 is set.
+    """
+    import shutil
+    exe = os.path.join(VENV_DIR, "bin", "python")
+    if os.path.exists(exe) and _interpreter_works(exe):
+        return True, f"ready: {exe}"
+    if not shutil.which("python3"):
+        return False, "python3 is not on PATH"
+    try:
+        if not os.path.exists(exe):
+            os.makedirs(os.path.dirname(VENV_DIR), exist_ok=True)
+            r = subprocess.run(["python3", "-m", "venv", VENV_DIR],
+                               capture_output=True, text=True, timeout=180)
+            if r.returncode != 0:
+                return False, (r.stderr or "venv creation failed").strip()[-200:]
+        pip = os.path.join(VENV_DIR, "bin", "pip")
+        r = subprocess.run([pip, "install", "--quiet", "playwright"],
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            return False, (r.stderr or "pip install failed").strip()[-200:]
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+    if _interpreter_works(exe):
+        return True, f"ready: {exe}"
+    return False, "installed but the driver still will not launch Chromium"
+
+
 def working_interpreter() -> str | None:
     """Find a Python that can actually drive Chromium.
 
@@ -158,14 +195,25 @@ def working_interpreter() -> str | None:
         return _PY_INTERPRETER or None
     candidates = [sys.executable]
     for extra in (os.environ.get("FERRULE_PYTHON"),
-                  "/tmp/pwvenv/bin/python",
-                  os.path.expanduser("~/.ferrule/venv/bin/python")):
+                  os.path.join(VENV_DIR, "bin", "python"),
+                  "/tmp/pwvenv/bin/python"):
         if extra and extra not in candidates and os.path.exists(extra):
             candidates.append(extra)
+    venv_py = os.path.join(VENV_DIR, "bin", "python")
+    if os.path.exists(venv_py) and venv_py not in candidates:
+        candidates.append(venv_py)
     for py in candidates:
         if _interpreter_works(py):
             _PY_INTERPRETER = py
             return py
+    # Nothing works. Provision one only when asked, so a normal run never installs.
+    if os.environ.get("FERRULE_AUTO_VENV") == "1":
+        ok, _msg = provision_venv()
+        if ok:
+            # provision_venv just created a working interpreter; use it directly so a
+            # stale cache from the probe above cannot keep returning None.
+            _PY_INTERPRETER = venv_py
+            return venv_py
     _PY_INTERPRETER = ""
     return None
 

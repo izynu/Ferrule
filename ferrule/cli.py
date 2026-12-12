@@ -75,10 +75,18 @@ def cmd_doctor(args):
     except ImportError:
         add("pyyaml (optional)", True, "not installed; built-in subset parser in use")
     try:
-        import playwright  # noqa: F401
-        add("playwright (optional)", True, "installed; browser verification available")
-    except ImportError:
-        add("playwright (optional)", True, "not installed; browser checks report unverified")
+        from .engine import browser as B
+        ok, reason = B.available()
+        py = B.working_interpreter()
+        if py:
+            add("browser backend", True, f"python: {py}")
+        else:
+            nok, nreason = B.node_available()
+            add("browser backend", True,
+                f"node probe" if nok else f"none yet ({reason or nreason}); "
+                f"run `ferrule browser --provision`")
+    except Exception as exc:
+        add("browser backend", True, f"check failed: {type(exc).__name__}")
     add("node (optional)", bool(_which("node")), _which("node") or "not installed")
 
     bad = [c for c in checks if not c["ok"]]
@@ -666,6 +674,11 @@ def cmd_perf(args):
 
 def cmd_browser(args):
     from .engine import browser as B
+    if getattr(args, "provision", False):
+        ok, msg = B.provision_venv()
+        print(("provisioned: " if ok else "provision failed: ") + msg)
+        B._PROBE_STATE.clear()
+        B._PY_INTERPRETER = None
     rep = B.full_report(_root(args), performance_pass=getattr(args, "perf", False))
     if not rep.get("available"):
         if args.json:
@@ -857,6 +870,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     br = add("browser", cmd_browser, "inspect the rendered page in a real browser")
     br.add_argument("--perf", action="store_true", help="also run a Lighthouse pass")
+    br.add_argument("--provision", action="store_true",
+                    help="create ~/.ferrule/venv with Playwright when the system copy is broken")
 
     pf = add("perf", cmd_perf, "run Lighthouse and report Core Web Vitals")
     pf.add_argument("--form-factor", choices=["mobile", "desktop"], default="mobile")

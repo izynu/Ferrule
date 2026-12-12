@@ -314,6 +314,7 @@ ferrule init                       # write .ferrule/intent.yaml
 ferrule design discover            # framework, tokens, colours, type, breakpoints
 ferrule verify                     # run the rules over the project
 ferrule browser --perf             # five viewports, keyboard walk, axe, Lighthouse
+ferrule browser --provision        # build a working Playwright venv if the system one is broken
 ferrule proof create               # write a proof passport
 ferrule impact --changed src/a.css # what the change affects
 ferrule plan --brief "a cafe in Lisbon"   # kind, leads, visual budget, screen order
