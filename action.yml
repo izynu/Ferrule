@@ -1,0 +1,65 @@
+name: Ferrule design verification
+description: Run Ferrule's verification rules against a project and post the result as a pull request comment.
+branding:
+  icon: feather
+  color: purple
+
+inputs:
+  path:
+    description: Project root to verify.
+    required: false
+    default: "."
+  comment:
+    description: Post the report as a pull request comment.
+    required: false
+    default: "true"
+  fail-on:
+    description: Exit non-zero when a rule fails. "fail" or "never".
+    required: false
+    default: "fail"
+  python:
+    description: Python interpreter to use.
+    required: false
+    default: "python3"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Ferrule
+      shell: bash
+      run: ${{ inputs.python }} -m pip install --quiet "ferrule-skill @ git+https://github.com/izynu/Ferrule.git"
+
+    - name: Verify
+      id: verify
+      shell: bash
+      run: |
+        set +e
+        ${{ inputs.python }} -m ferrule.cli report --path "${{ inputs.path }}" --out ferrule-report.md
+        code=$?
+        set -e
+        echo "exit=$code" >> "$GITHUB_OUTPUT"
+        cat ferrule-report.md >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # Update one comment rather than adding a new one on every push.
+        marker="<!-- ferrule-report -->"
+        body="$(printf '%s\n%s\n' "$marker" "$(cat ferrule-report.md)")"
+        existing=$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+          --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+        if [ -n "$existing" ]; then
+          gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" -f body="$body" > /dev/null
+        else
+          gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" -f body="$body" > /dev/null
+        fi
+
+    - name: Fail the job when a rule failed
+      if: ${{ inputs.fail-on == 'fail' && steps.verify.outputs.exit != '0' }}
+      shell: bash
+      run: |
+        echo "Ferrule reported a failing rule. See the report above."
+        exit 1

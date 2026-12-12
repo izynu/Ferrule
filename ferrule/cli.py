@@ -632,6 +632,26 @@ def cmd_proof_compare(args):
     return OK
 
 
+def cmd_report(args):
+    """A proof as a Markdown comment, for a pull request or an issue."""
+    from .engine import proof as proof_mod
+    root = _root(args)
+    i, ip, ds, pages, sheets = _project_context(root)
+    ctx = rules.Context(root=root, intent=i, design_system=ds, pages=pages, stylesheets=sheets)
+    results = rules.run_all(ctx, include_manual=not args.no_manual)
+    p = proof_mod.create(root, i.data, i.fingerprint(), results, __version__)
+    md = proof_mod.render_markdown(p)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(md + "\n")
+        print(f"wrote {args.out}")
+    else:
+        print(md)
+    if args.strict and p.status == proof_mod.FAIL:
+        return FOUND
+    return OK
+
+
 def cmd_proof_export(args):
     try:
         m = proof_mod.load(_root(args), args.id)
@@ -824,6 +844,11 @@ def build_parser() -> argparse.ArgumentParser:
     dg = sub.add_parser("design", help="inspect a project's design system")
     dgsub = dg.add_subparsers(dest="design_cmd")
     s = dgsub.add_parser("discover"); s.add_argument("--json", action="store_true"); s.add_argument("--path", default=None); s.set_defaults(func=cmd_design_discover)
+
+    rp = add("report", cmd_report, "a proof as a Markdown comment for a pull request")
+    rp.add_argument("--out", help="write to a file instead of stdout")
+    rp.add_argument("--strict", action="store_true", help="exit 1 when a rule fails")
+    rp.add_argument("--no-manual", action="store_true")
 
     ve = add("verify", cmd_verify, "run the verification rules")
     ve.add_argument("--no-manual", action="store_true", help="omit rules that need a human or browser")

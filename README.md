@@ -316,6 +316,7 @@ ferrule verify                     # run the rules over the project
 ferrule browser --perf             # five viewports, keyboard walk, axe, Lighthouse
 ferrule browser --provision        # build a working Playwright venv if the system one is broken
 ferrule proof create               # write a proof passport
+ferrule report --out report.md     # the same, as a pull request comment
 ferrule impact --changed src/a.css # what the change affects
 ferrule plan --brief "a cafe in Lisbon"   # kind, leads, visual budget, screen order
 ferrule lookup --domain style --query "fintech dashboard"
@@ -345,6 +346,21 @@ verification: {fail_on: [floor]}
 
 `ferrule intent validate` rejects unknown directions and short waiver reasons before they
 reach a build.
+
+## CI
+
+```yaml
+- uses: izynu/Ferrule@main
+  with:
+    path: .
+    comment: true
+```
+
+The action verifies the project, writes the report to the job summary, and updates a
+single pull request comment in place rather than adding one on every push. It fails the
+job only when a rule fails, never when a check was simply unable to run.
+
+`ferrule report` produces the same Markdown on its own, for any CI that can run a command.
 
 ## MCP
 

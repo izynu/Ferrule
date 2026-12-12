@@ -309,6 +309,55 @@ dt{{color:#8a8e99}} dd{{margin:0}}
 """
 
 
+def render_markdown(proof: Proof, changed_only: bool = False) -> str:
+    """A report shaped for a pull-request comment.
+
+    Failures first, then unverified, then a one-line total. A reader who is scrolling a
+    long PR should be able to stop after the first section.
+    """
+    counts = proof.counts()
+    fails = [r for r in proof.results if r.status == FAIL]
+    unknown = [r for r in proof.results if r.status == UNVERIFIED]
+    stale = [r for r in proof.results if r.status == STALE]
+
+    lines = [f"### Ferrule: {proof.status}", ""]
+    lines.append(
+        f"{counts.get(PASS, 0)} passed, {counts.get(FAIL, 0)} failed, "
+        f"{counts.get(UNVERIFIED, 0)} unverified, "
+        f"{counts.get(NOT_APPLICABLE, 0)} not applicable. "
+        f"Intent `{proof.intent_fingerprint}`.")
+    lines.append("")
+
+    if fails:
+        lines.append(f"**{len(fails)} failing**")
+        lines.append("")
+        lines.append("| Rule | What | Where |")
+        lines.append("|---|---|---|")
+        for r in fails:
+            detail = (r.detail or "").replace("|", "\\|")[:120]
+            lines.append(f"| `{r.id}` {r.title} | {detail} | {r.tier} |")
+        lines.append("")
+    if stale:
+        lines.append(f"**{len(stale)} stale**: the intent changed since this proof was made.")
+        lines.append("")
+
+    if unknown and not changed_only:
+        lines.append(f"<details><summary>{len(unknown)} checks could not run</summary>")
+        lines.append("")
+        for r in unknown[:12]:
+            lines.append(f"- `{r.id}` {r.title}: {(r.detail or 'no reason recorded')[:100]}")
+        if len(unknown) > 12:
+            lines.append(f"- and {len(unknown) - 12} more")
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+
+    lines.append(
+        f"<sub>Ferrule {proof.ferrule_version} · commit {proof.git_commit or 'none'} · "
+        f"{proof.environment.get('python', '')} · {proof.created}</sub>")
+    return "\n".join(lines)
+
+
 def _esc(s) -> str:
     return (str(s).replace("&", "&amp;").replace("<", "&lt;")
             .replace(">", "&gt;").replace('"', "&quot;"))

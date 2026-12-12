@@ -36,8 +36,9 @@ number that could not be checked twice is not evidence.
 
 | Capability | Ferrule | Closest competitor | Why it matters |
 |---|---|---|---|
-| Design contract as a versioned file | `.ferrule/intent.yaml`, validated, fingerprinted | unprompted has "contracts" as prose sections | A fingerprint is what lets evidence go **stale** instead of silently current |
-| Five-status verification | PASS, FAIL, WARN-ish, UNVERIFIED, NOT_APPLICABLE, SKIPPED | most report pass/fail | A check that could not run is the common case; pretending it passed is the failure mode |
+| Design contract as a versioned file | `.ferrule/intent.yaml`, validated, fingerprinted | unprompted has 6 named contracts, enforced as sections | A fingerprint is what lets evidence go **stale** instead of silently current |
+| Verification honesty | 32 rules; every one decides from code | unprompted: 25 automated plus 42 evidence checks it describes in its own help text | 42 of unprompted's 67 checks ask the agent to declare a result. That is a legitimate design, but it is a different claim from "67 checks" |
+| Five-status verification | PASS, FAIL, UNVERIFIED, NOT_APPLICABLE, SKIPPED | unprompted uses PASS/N/A/WAIVED/FAIL/UNVERIFIED | The most rigorous status model of the seven, and closest to Ferrule's. Both are better than pass/fail |
 | Rendered verification | five viewports, keyboard walk, axe, contrast, Lighthouse | none of the seven does rendered measurement | Source lint cannot see overflow, focus order, or the colour a user actually sees |
 | Proof with staleness | `proof create`, fingerprint, `proof compare` | unprompted has an "evidence gate" | Evidence that cannot be invalidated is a screenshot with extra steps |
 | Impact graph | changed file to token to page to rule to proof | none | Tells you what to re-check instead of re-checking everything |
@@ -62,6 +63,15 @@ Vercel list that Ferrule did not cover. Each is implemented in
 | `f23` icon buttons named | "Icon-only buttons are named" |
 | `r21` typographic quotes | "Typographic quotes" |
 | `r22` tabular numerals | "Tabular numbers for comparisons" |
+
+### The unprompted comparison, stated precisely
+
+unprompted advertises "67 checks" and its CLI help reads
+`audit [paths...] [--strict]    Run 25 automated + 42 evidence checks across 6 contracts`.
+That is an honest split, and the 25 automated checks are real regexes over source files.
+Ferrule's difference is not that it has more checks: it has 32, all decided by code. It is
+that every Ferrule check can prove it ran, and the ones that cannot run say `UNVERIFIED`
+rather than asking a model to assert a result.
 
 ## What Ferrule deliberately does not copy
 

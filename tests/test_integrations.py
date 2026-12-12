@@ -261,3 +261,49 @@ def test_proof_stale_detection(tmp_path):
     m = proof.load(str(tmp_path))
     assert proof.stale(str(tmp_path), m, i.fingerprint()) is False
     assert proof.stale(str(tmp_path), m, "other") is True
+
+
+# ----------------------------------------------------------------- report
+
+def test_markdown_report_is_valid_and_lists_failures():
+    from ferrule.engine import proof as P
+    results = [
+        P.RuleResult("f03", "Body contrast", "PASS", "floor"),
+        P.RuleResult("f07", "Form labels", "FAIL", "floor", "2 unlabelled inputs"),
+        P.RuleResult("f09", "No horizontal scroll", "UNVERIFIED", "floor", "needs a browser"),
+    ]
+    p = P.create(tempfile.mkdtemp(), {}, "abc123", results, "test")
+    md = P.render_markdown(p)
+    assert md.startswith("### Ferrule: FAIL")
+    assert "`f07` Form labels" in md
+    assert "2 unlabelled inputs" in md
+    assert "could not run" in md
+    assert "abc123" in md
+
+
+def test_markdown_report_hides_unverified_when_asked():
+    from ferrule.engine import proof as P
+    results = [P.RuleResult("f09", "No horizontal scroll", "UNVERIFIED", "floor", "needs a browser")]
+    p = P.create(tempfile.mkdtemp(), {}, "x", results, "test")
+    assert "could not run" not in P.render_markdown(p, changed_only=True)
+
+
+def test_markdown_report_pipe_in_detail_does_not_break_the_table():
+    from ferrule.engine import proof as P
+    results = [P.RuleResult("f07", "Form labels", "FAIL", "floor", "a|b|c")]
+    p = P.create(tempfile.mkdtemp(), {}, "x", results, "test")
+    md = P.render_markdown(p)
+    row = [l for l in md.splitlines() if l.startswith("| `f07`")][0]
+    # The three cell separators are unescaped; any pipe in the detail must be escaped.
+    assert row.count("\\|") == 2, row
+    assert row.count(" | ") == 2, row
+
+
+def test_report_command_exit_codes(tmp_path, capsys):
+    (tmp_path / "index.html").write_text(
+        "<html lang='en'><head><title>T</title></head><body><h1>A</h1></body></html>")
+    out = tmp_path / "r.md"
+    code = cli.main(["report", "--path", str(tmp_path), "--out", str(out)])
+    assert code == 0
+    assert out.read_text().startswith("### Ferrule:")
+    capsys.readouterr()
