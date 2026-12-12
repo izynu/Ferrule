@@ -9,7 +9,7 @@ number that could not be checked twice is not evidence.
 
 | Project | Files opened | What it is |
 |---|---|---|
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `README.md`, `PRODUCT.md`, `skills-lock.json` | An npm installer that adds design skills to many hosts, with `critique` and `audit` commands |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `README.md`, `PRODUCT.md`, `skills/SKILL.src.md`, `crates/`, `scripts/build.js`, `package.json` | A design vocabulary skill **plus a Rust engine**: 63 deterministic rules, a real-browser detector, and a CDP attachment. The most capable project in this field |
 | [mocasus/unprompted](https://github.com/mocasus/unprompted) | `README.md`, `unprompted.md`, `mcp/server.mjs`, `action.yml` | A "direction protocol": 67 checks across 6 contracts, a CLI, an MCP server and a GitHub Action |
 | [heydamir/unslop](https://github.com/heydamir/unslop) | `README.md`, `.claude-plugin/`, `test/*.test.mjs` | A skill that finds "slop" first, then sets a direction and fixes the screen pass by pass |
 | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | `README.md`, `AGENTS.md`, `command.md` | A living list of 130 guidelines in prose |
@@ -43,7 +43,8 @@ number that could not be checked twice is not evidence.
 | Design contract as a versioned file | `.ferrule/intent.yaml`, validated, fingerprinted | unprompted has 6 named contracts, enforced as sections | A fingerprint is what lets evidence go **stale** instead of silently current |
 | Verification honesty | 32 rules; every one decides from code | unprompted: 25 automated plus 42 evidence checks it describes in its own help text | 42 of unprompted's 67 checks ask the agent to declare a result. That is a legitimate design, but it is a different claim from "67 checks" |
 | Five-status verification | PASS, FAIL, UNVERIFIED, NOT_APPLICABLE, SKIPPED | unprompted uses PASS/N/A/WAIVED/FAIL/UNVERIFIED | The most rigorous status model of the seven, and closest to Ferrule's. Both are better than pass/fail |
-| Rendered verification | five viewports, keyboard walk, axe, contrast, Lighthouse | none of the seven does rendered measurement | Source lint cannot see overflow, focus order, or the colour a user actually sees |
+| Rendered verification | five viewports, keyboard walk, axe, contrast, Lighthouse | impeccable: real Chromium over CDP, five image view modes, `--cdp` into Electron/WebView2 apps | impeccable's rendered engine is **broader and deeper** than Ferrule's. Ferrule adds axe and Lighthouse, which impeccable does not have |
+| Deterministic rule count | 32, every one decided by code | impeccable: 63 rules, three engines (regex, static HTML with a real cascade, browser CDP) | impeccable wins on count and on static-HTML fidelity. Ferrule wins on accessibility, which impeccable explicitly does not cover |
 | Proof with staleness | `proof create`, fingerprint, `proof compare` | unprompted has an "evidence gate" | Evidence that cannot be invalidated is a screenshot with extra steps |
 | Impact graph | changed file to token to page to rule to proof | none | Tells you what to re-check instead of re-checking everything |
 | Catalogue search | BM25 over 1,102 rows | ui-ux-pro-max, which Ferrule's data comes from | Same data, deterministic ranking, and it is in the CLI and MCP too |
@@ -77,6 +78,50 @@ Ferrule's difference is not that it has more checks: it has 32, all decided by c
 that every Ferrule check can prove it ran, and the ones that cannot run say `UNVERIFIED`
 rather than asking a model to assert a result.
 
+## Where Ferrule actually stands: behind
+
+This section was rewritten after reading impeccable's source. My first draft claimed no
+competitor did rendered verification. That was wrong.
+
+**impeccable** is, on most axes, further along than Ferrule:
+
+- **63 deterministic rules** against Ferrule's 32, including a 63-rule "AI slop"
+  vocabulary with named tells (side-tab stripes, hero eyebrows, aphoristic cadence).
+- **Three engines**: regex over source, a static HTML engine using html5ever, cssparser
+  and selectors with a real cascade, and a browser engine over CDP. Ferrule has regex and
+  a browser probe; it has no static HTML renderer with a cascade.
+- **Enforcement at three levels** from one Rust core: CLI, editor hook, and an in-page
+  WASM overlay in a Chrome extension. Ferrule has a CLI and MCP.
+- **An executable allowlist**: `DESIGN.md` frontmatter turns an off-brand colour, font or
+  radius into a finding. That is closer to "design intent as a contract" than Ferrule's
+  `intent.yaml`, because it is enforced at render time.
+- **Comp-fidelity scoring**: SSIM plus Lab palette distance per region against an approved
+  mock. Ferrule has no visual comparison at all.
+- **4,066 Rust tests and 1,565 oracle goldens** that pin every verb's output byte for byte.
+  Ferrule has 225 Python tests and no output goldens.
+
+**ui-ux-pro-max** also outdoes Ferrule on the catalogue: 288 tests, a provenance file
+citing Baymard, GOV.UK and WCAG 2.2 with sha256 snapshots, a BM25 engine that abstains and
+suggests near-miss terms, and a `stack/` harness that renders pages and measures them.
+Ferrule's catalogue is this project's data with a smaller test suite.
+
+### What Ferrule holds that these do not
+
+1. **Accessibility is the gap in impeccable's own design.** It has no axe, no Lighthouse,
+   and by its own documentation no alt text, ARIA validity, focus order, focus traps or
+   tab order rules. Ferrule runs axe across five viewports and walks the keyboard.
+2. **Evidence staleness.** impeccable persists snapshots and trend lines. Ferrule
+   fingerprints the intent, so a proof reports as `STALE` when a decision changes. That is
+   a correctness property, not a report feature.
+3. **The five-status model is enforced, not documented.** Ferrule's rules cannot return
+   PASS without running; a check that could not run is `UNVERIFIED` with a reason.
+4. **Zero runtime dependencies.** impeccable ships a signed Rust binary per platform.
+   Ferrule is Python standard library plus one optional Node probe.
+
+The honest summary: **impeccable is the more mature detector; Ferrule is the stronger
+verifier and the lighter install.** Both claims are testable, and the roadmap's P0 is now
+about closing the detector gap rather than adding features.
+
 ## What Ferrule deliberately does not copy
 
 - **A 67-check contract grid.** More checks is not more quality; the checks that cannot
@@ -92,13 +137,16 @@ rather than asking a model to assert a result.
 
 ## Honest gaps
 
-- **Host coverage.** Impeccable lists more hosts than Ferrule's 14 adapters. Ferrule's
-  adapter list is verified per host; Impeccable's installer does the same job with more
-  reach and a real distribution channel.
-- **Distribution.** `npx impeccable install` is easier than cloning a repository. Ferrule
-  has a wheel and a marketplace manifest but no single-command install for every host.
-- **Visual regression.** Neither Ferrule nor most competitors ship baseline screenshot
-  comparison. This is on the roadmap.
+- **Rule count and static-HTML fidelity.** 32 against 63; no in-process cascade. This is
+  the largest technical gap and the first item on the roadmap's P0.
+- **Host coverage.** Impeccable distributes to roughly 23 harnesses; Ferrule has 14
+  verified adapters with no per-harness build step.
+- **Distribution.** `npx impeccable install` is one command. Ferrule needs git, pip, or a
+  clone. The `action.yml` helps CI but not local install.
+- **Visual comparison.** impeccable scores a build against an approved mock with SSIM and
+  Lab distance. Ferrule has none.
+- **Output goldens.** impeccable pins every verb's stdout, stderr and exit code. Ferrule
+  asserts behaviour but not exact output.
 
 ## How this was verified
 

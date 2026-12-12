@@ -24,7 +24,15 @@ divided by risk, not by how impressive the feature sounds.
 
 ## P0, correctness and trust
 
-Nothing in this section is a feature. Each item is a way the tool could mislead.
+Nothing in this section is a feature. Each item is a way the tool could mislead, or a gap
+that makes the honest comparison unfavourable.
+
+- **Close the detector gap.** impeccable runs 63 deterministic rules across three engines,
+  including a static HTML engine with a real CSS cascade. Ferrule runs 32 over regex and a
+  browser. The missing capability that matters most is a static scan that understands the
+  cascade, because it catches rules a browser probe cannot attribute and works in CI with
+  no browser installed. Start with the named slop tells Ferrule lacks: side-tab stripes,
+  hero eyebrows, aphoristic cadence, cream-palette defaults, nested cards.
 
 - **Widen verifier coverage against real projects.** The verifier was recently fixed for
   four false positives found on Ferrule's own site. The same class of bug almost
