@@ -22,7 +22,7 @@ divided by risk, not by how impressive the feature sounds.
 | CLI: 23 commands | Shipped |
 | 221 tests; CI on 3.9 and 3.12 | Shipped |
 
-## P0 — correctness and trust
+## P0, correctness and trust
 
 Nothing in this section is a feature. Each item is a way the tool could mislead.
 
@@ -37,7 +37,7 @@ Nothing in this section is a feature. Each item is a way the tool could mislead.
 - **MCP tool budget.** `ferrule_performance` now caps at 25s. Confirm every other tool
   finishes inside a host's default timeout on a large project (1,000+ files).
 
-## P1 — competitive
+## P1, competitive
 
 - **Visual regression with baseline management.** Screenshot a route at three widths,
   store a baseline, compare with a perceptual diff, and mark a proof stale when the diff
@@ -52,7 +52,7 @@ Nothing in this section is a feature. Each item is a way the tool could mislead.
 - **One-command install for every host.** `ferrule install --detect` is close. What is
   missing is publishing to each host's marketplace where one exists.
 
-## P2 — expansion
+## P2, expansion
 
 - **Native and mobile adapters.** XCUITest, Espresso, Flutter driver. This is a platform
   per adapter and a rule subset each can answer. Not before P0 is exhausted.
