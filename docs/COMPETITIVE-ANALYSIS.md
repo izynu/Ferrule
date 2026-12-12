@@ -26,8 +26,12 @@ number that could not be checked twice is not evidence.
   `action.yml`, archetypes, contracts. It is the closest competitor in scope.
 - **unslop** is the clearest about sequence: find the slop, then the direction, then the
   fix. Its naming is precise.
-- **web-interface-guidelines** is the best rule list available. 130 rules, each a
-  sentence a reviewer can apply, grouped by concern.
+- **web-interface-guidelines** is the best rule list available, and the most thoughtful
+  about delivery. It ships the same content in three synchronized formats: 130 prose
+  guidelines, a 108-rule agent digest prefixed MUST/SHOULD/NEVER, and a 104-item review
+  checklist with an anti-pattern block. `install.sh` writes the right format into whichever
+  host it detects. There is no enforcement: correctness depends on the consuming model,
+  which the repository is explicit about.
 - **taste** enforces "one section per screen" and a moment budget with a real gate script.
 - **hallmark** has the deepest static enforcement of any of them.
 - **ui-ux-pro-max** has the largest curated catalogue, 1,102 rows across 11 domains.
