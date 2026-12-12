@@ -124,4 +124,294 @@
   </div>
 </section>
 
+<section class="section" id="lab">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Try it here</p>
+        <h2 class="display">Paste your markup. Run the checks.</h2>
+      </div>
+      <p class="lead">The source-decidable rules, running in this page. Nothing is sent anywhere. Edit either panel and the verdict updates as you type.</p>
+    </div>
+
+    <div class="lab" data-check>
+      <div class="controls">
+        <div class="field">
+          <label for="chk-html">HTML</label>
+          <textarea id="chk-html" rows="12" spellcheck="false" class="mono" style="width:100%;background:var(--bg-deep);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3);color:var(--text);font-size:12px;resize:vertical">&lt;html lang="en"&gt;
+&lt;head&gt;&lt;title&gt;Acme&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Order routing&lt;/h1&gt;
+  &lt;h3&gt;For freight teams&lt;/h3&gt;
+  &lt;input id="email"&gt;
+  &lt;button&gt;&#128640; Start&lt;/button&gt;
+  &lt;img src="hero.png"&gt;
+  &lt;p&gt;Trusted by 10,000+ teams&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+        </div>
+        <div class="field">
+          <label for="chk-css">CSS</label>
+          <textarea id="chk-css" rows="6" spellcheck="false" class="mono" style="width:100%;background:var(--bg-deep);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s3);color:var(--text);font-size:12px;resize:vertical">body { font-size: 19px; }
+.btn { background: linear-gradient(90deg, #7c3aed, #06f); border-radius: 999px; }
+.x { transition: all 300ms; }</textarea>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="verdict verdict-fail" data-check-sum aria-live="polite"></div>
+        <ul class="check-list" data-check-out></ul>
+        <div>
+          <p class="eyebrow" style="margin-bottom:8px">Preview</p>
+          <iframe id="chk-preview" sandbox="allow-same-origin" title="Preview of the markup you pasted"
+                  style="width:100%;height:200px;border:1px solid var(--line);border-radius:var(--radius);background:#fff"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+/* Ferrule check lab: a faithful port of the source-decidable rules.
+   Every rule here mirrors engine/rules.py. It is a demonstration of the method,
+   not a substitute for the CLI, which also renders the page. */
+(function () {
+  "use strict";
+
+  var RULES = [
+    { id: "f07", title: "Form labels", tier: "floor", run: function (h) {
+        var labels = {}, m, re = /<label\b([^>]*)>/gi;
+        while ((m = re.exec(h))) { var f = /for\s*=\s*["']?([^"'\s>]+)/i.exec(m[1]); if (f) labels[f[1]] = 1; }
+        var bad = [], inputs = /<input\b([^>]*)>/gi;
+        while ((m = inputs.exec(h))) {
+          var a = m[1];
+          if (/type\s*=\s*["']?(hidden|submit|button|reset)/i.test(a)) continue;
+          if (/aria-label|aria-labelledby/i.test(a)) continue;
+          var id = /id\s*=\s*["']?([^"'\s>]+)/i.exec(a);
+          if (id && labels[id[1]]) continue;
+          bad.push("input#" + (id ? id[1] : "no id"));
+        }
+        return bad.length ? { status: "FAIL", detail: bad.length + " unlabelled: " + bad[0],
+                              fix: "give every field a <label for>" } : { status: "PASS", detail: "" };
+    }},
+    { id: "f08", title: "Heading order", tier: "floor", run: function (h) {
+        var levels = [], m, re = /<h([1-6])\b/gi;
+        while ((m = re.exec(h))) levels.push(+m[1]);
+        var h1 = levels.filter(function (l) { return l === 1; }).length;
+        if (h1 !== 1) return { status: "FAIL", detail: h1 + " <h1> elements", fix: "exactly one h1 per page" };
+        var prev = 0;
+        for (var i = 0; i < levels.length; i++) {
+          if (prev && levels[i] > prev + 1) return { status: "FAIL", detail: "skips h" + prev + " to h" + levels[i], fix: "use the next level down, and style with CSS" };
+          prev = levels[i];
+        }
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "f13", title: "Image alternatives", tier: "floor", run: function (h) {
+        var m, re = /<img\b([^>]*)>/gi, bad = 0;
+        while ((m = re.exec(h))) if (!/\balt\s*=/i.test(m[1])) bad++;
+        return bad ? { status: "FAIL", detail: bad + " image(s) without alt", fix: "add alt, or alt=\"\" if decorative" }
+                   : { status: "PASS", detail: "" };
+    }},
+    { id: "f11", title: "No placeholder copy", tier: "floor", run: function (h) {
+        return /lorem ipsum|dolor sit amet/i.test(h)
+          ? { status: "FAIL", detail: "placeholder text present", fix: "write the real copy" }
+          : { status: "PASS", detail: "" };
+    }},
+    { id: "f12", title: "No emoji as icons", tier: "floor", run: function (h) {
+        var m = h.match(/[\u{1F300}-\u{1FAFF}☀-➿]/gu);
+        return m ? { status: "FAIL", detail: m.length + " emoji character(s)", fix: "use a real icon set" }
+                 : { status: "PASS", detail: "" };
+    }},
+    { id: "f19", title: "Page title", tier: "floor", run: function (h) {
+        return /<title[^>]*>\s*\S/i.test(h) ? { status: "PASS", detail: "" }
+          : { status: "FAIL", detail: "no <title>", fix: "a page needs a name in the tab and in history" };
+    }},
+    { id: "f20", title: "Page language", tier: "floor", run: function (h) {
+        return /<html[^>]+\blang=/i.test(h) ? { status: "PASS", detail: "" }
+          : { status: "FAIL", detail: "no <html lang>", fix: "screen readers pick a voice from it" };
+    }},
+    { id: "f18", title: "Zoom allowed", tier: "floor", run: function (h) {
+        var m = /<meta[^>]+name=["']viewport["'][^>]*content=["']([^"']*)/i.exec(h);
+        if (!m) return { status: "PASS", detail: "" };
+        var c = m[1].replace(/\s/g, "").toLowerCase();
+        if (/user-scalable=no/.test(c) || /maximum-scale=1(?!\.)/.test(c))
+          return { status: "FAIL", detail: "viewport disables zoom", fix: "never block pinch zoom" };
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "f21", title: "Paste allowed", tier: "floor", run: function (h) {
+        return /onpaste[^>]*(return false|preventDefault)/i.test(h)
+          ? { status: "FAIL", detail: "paste is blocked", fix: "paste is how password managers work" }
+          : { status: "PASS", detail: "" };
+    }},
+    { id: "f23", title: "Icon buttons named", tier: "floor", run: function (h) {
+        var re = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi, m;
+        while ((m = re.exec(h))) {
+          var text = m[2].replace(/<[^>]+>/g, "").trim();
+          if (!text && !/aria-label|aria-labelledby|title\s*=/i.test(m[1]))
+            return { status: "FAIL", detail: "a button has no accessible name", fix: "add aria-label" };
+        }
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "f16", title: "Links are links", tier: "floor", run: function (h) {
+        var re = /<(button|div|span)\b([^>]*onclick[^>]*)>/gi, m;
+        while ((m = re.exec(h))) {
+          if (/href|role=["']link/i.test(m[2])) continue;
+          if (/location(\.href)?\s*=|window\.open\(/i.test(m[2]))
+            return { status: "FAIL", detail: "<" + m[1] + "> navigates with script", fix: "use <a href> so Cmd-click works" };
+        }
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "f06", title: "Semantic controls", tier: "floor", run: function (h) {
+        if (/<(div|span)\b[^>]*onclick=/i.test(h))
+          return { status: "FAIL", detail: "a div or span handles clicks", fix: "use <button>" };
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "f01", title: "No fabricated proof", tier: "floor", run: function (h) {
+        var re = /(trusted by[^.\n]{0,30}\d|\d{1,3}(?:,\d{3})*\+?\s+(customers|users|teams|companies))/i;
+        return re.test(h) ? { status: "FAIL", detail: "an unsourced social-proof claim", fix: "remove it, or link the source" }
+                          : { status: "PASS", detail: "" };
+    }},
+    { id: "f10", title: "Reduced motion", tier: "floor", needCss: true, run: function (h, c) {
+        var all = c + h;
+        if (!/(animation|transition)\s*:/i.test(all)) return { status: "N/A", detail: "no animation declared" };
+        return /prefers-reduced-motion/i.test(all) ? { status: "PASS", detail: "" }
+          : { status: "FAIL", detail: "animation with no reduced-motion path", fix: "add a reduce block" };
+    }},
+    { id: "r03", title: "No default purple gradient", tier: "reflex", needCss: true, run: function (h, c) {
+        var re = /(linear|radial)-gradient\(([^)]*)\)/gi, m;
+        while ((m = re.exec(c + h))) {
+          if (/#(7c3aed|8b5cf6|a855f7|9333ea)|purple|violet|indigo|cyan/i.test(m[2]))
+            return { status: "FAIL", detail: "purple or violet gradient", fix: "one anchor hue and a solid ink" };
+        }
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "r04", title: "No pill geometry by default", tier: "reflex", needCss: true, run: function (h, c) {
+        return /border-radius\s*:\s*9999?px|(width|height)\s*:\s*9999?px/i.test(c + h)
+          ? { status: "FAIL", detail: "999px radius", fix: "use a measured radius" }
+          : { status: "PASS", detail: "" };
+    }},
+    { id: "r05", title: "Body text size", tier: "reflex", needCss: true, run: function (h, c) {
+        var m, re = /font-size\s*:\s*([\d.]+)px/gi, sizes = [];
+        while ((m = re.exec(c + h))) sizes.push(parseFloat(m[1]));
+        var body = sizes.filter(function (s) { return s >= 12 && s <= 24; });
+        if (!body.length) return { status: "UNVERIFIED", detail: "no px sizes declared" };
+        var small = Math.min.apply(null, body);
+        return small > 18 ? { status: "FAIL", detail: "body at " + small + "px reads as inflated", fix: "15 to 17px" }
+                          : { status: "PASS", detail: "smallest " + small + "px" };
+    }},
+    { id: "r06", title: "Font family budget", tier: "reflex", needCss: true, run: function (h, c) {
+        var env = {}, m, d = /(--[\w-]+)\s*:\s*([^;}{]+)/g;
+        while ((m = d.exec(c))) env[m[1]] = m[2].trim();
+        var fams = {}, f = /font-family\s*:\s*([^;}{]+)/gi;
+        while ((m = f.exec(c))) {
+          var v = m[1].split(",")[0].trim().replace(/['"]/g, "");
+          var vm = /^var\(\s*(--[\w-]+)/.exec(v);
+          if (vm && env[vm[1]]) v = env[vm[1]].split(",")[0].trim().replace(/['"]/g, "");
+          else if (vm) continue;
+          var low = v.toLowerCase();
+          if (!low || low === "inherit" || low === "initial") continue;
+          fams[low] = 1;
+        }
+        var names = Object.keys(fams);
+        var mono = names.filter(function (n) { return /mono|courier|consolas|menlo/.test(n); });
+        var expressive = names.length - mono.length;
+        return expressive > 2
+          ? { status: "FAIL", detail: expressive + " families: " + names.join(", "), fix: "two, plus one mono utility" }
+          : { status: "PASS", detail: expressive + " + " + mono.length + " mono" };
+    }},
+    { id: "r08", title: "Spacing scale", tier: "reflex", needCss: true, run: function (h, c) {
+        var vals = {}, m, re = /(padding|margin|gap)[a-z-]*\s*:\s*([^;}{]+)/gi;
+        while ((m = re.exec(c))) {
+          var expr = m[2].replace(/(clamp|calc|min|max)\([^)]*\)/gi, " ");
+          var px = expr.match(/([\d.]+)px/g) || [];
+          px.forEach(function (p) { var v = parseFloat(p); if (v >= 4) vals[v] = 1; });
+        }
+        var off = Object.keys(vals).map(Number).filter(function (v) { return Math.abs(v % 4) > 0.01; });
+        return off.length > 3
+          ? { status: "FAIL", detail: off.length + " off-scale: " + off.slice(0, 5).map(function (v) { return v + "px"; }).join(", "), fix: "use a 4px scale, or add the step to it" }
+          : { status: "PASS", detail: off.length + " off-scale" };
+    }},
+    { id: "r11", title: "Motion restraint", tier: "reflex", needCss: true, run: function (h, c) {
+        var all = c + h;
+        if (/transition\s*:\s*all/i.test(all)) return { status: "FAIL", detail: "transition: all", fix: "name the properties" };
+        if (/transition[^;{}]*\b(width|height|top|left)\b/i.test(all)) return { status: "FAIL", detail: "animating layout", fix: "transform and opacity only" };
+        if (/cursor\s*:\s*url\(/i.test(all)) return { status: "FAIL", detail: "custom cursor", fix: "remove it" };
+        return { status: "PASS", detail: "" };
+    }},
+    { id: "f17", title: "Mobile field size", tier: "reflex", needCss: true, run: function (h, c) {
+        var m, re = /(?:input|select|textarea)[^{}]*\{([^}]*)\}/gi, bad = [];
+        while ((m = re.exec(c))) {
+          var fs = /font-size\s*:\s*([\d.]+)(px|rem|em)/i.exec(m[1]);
+          if (!fs) continue;
+          var v = parseFloat(fs[1]) * (fs[2] === "px" ? 1 : 16);
+          if (v < 16) bad.push(v + "px");
+        }
+        return bad.length ? { status: "FAIL", detail: "field at " + bad[0] + "; iOS zooms on focus", fix: "16px minimum" }
+                          : { status: "PASS", detail: "" };
+    }},
+    { id: "r21", title: "Typographic quotes", tier: "finish", run: function (h) {
+        var m, re = /<(p|li|blockquote|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi, hits = 0;
+        while ((m = re.exec(h))) {
+          var t = m[2].replace(/<[^>]+>/g, "");
+          hits += (t.match(/(?:^|[\s(])'[A-Za-z]/g) || []).length;
+          hits += (t.match(/[A-Za-z]'(?=[\s.,;:!?)]|$)/g) || []).length;
+        }
+        return hits >= 2 ? { status: "FAIL", detail: hits + " straight quote(s) in prose", fix: "use curly quotes" }
+                         : { status: "PASS", detail: "" };
+    }},
+    { id: "r22", title: "Tabular numerals", tier: "finish", needCss: true, run: function (h, c) {
+        if (!/<table/i.test(h)) return { status: "N/A", detail: "no tables" };
+        return /tabular-nums|font-variant-numeric/i.test(c + h) ? { status: "PASS", detail: "" }
+          : { status: "FAIL", detail: "tables without tabular figures", fix: "columns of numbers do not align" };
+    }}
+  ];
+
+  var ui = document.querySelector("[data-check]");
+  if (!ui) return;
+  var htmlIn = document.getElementById("chk-html");
+  var cssIn = document.getElementById("chk-css");
+  var out = document.querySelector("[data-check-out]");
+  var sum = document.querySelector("[data-check-sum]");
+  var frame = document.getElementById("chk-preview");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function run() {
+    var html = htmlIn.value, css = cssIn.value;
+    var results = RULES.map(function (r) {
+      var res;
+      try { res = r.run(html, css); }
+      catch (e) { res = { status: "UNVERIFIED", detail: "rule error: " + e.message }; }
+      return { r: r, res: res };
+    });
+    var counts = { PASS: 0, FAIL: 0, UNVERIFIED: 0, "N/A": 0 };
+    results.forEach(function (x) { counts[x.res.status] = (counts[x.res.status] || 0) + 1; });
+
+    var verdict = counts.FAIL ? "FAIL" : (counts.UNVERIFIED ? "UNVERIFIED" : "PASS");
+    sum.className = "verdict verdict-" + verdict.toLowerCase();
+    sum.innerHTML = '<strong>' + verdict + '</strong> <span>' + counts.PASS + " passed, " +
+      counts.FAIL + " failed, " + counts.UNVERIFIED + " could not run, " +
+      counts["N/A"] + " not applicable</span>";
+
+    out.innerHTML = results.map(function (x) {
+      var cls = x.res.status.toLowerCase().replace(/[^a-z]/g, "");
+      return '<li class="check-row check-' + cls + '">' +
+        '<span class="check-status">' + esc(x.res.status) + '</span>' +
+        '<span class="check-id">' + x.r.id + '</span>' +
+        '<span class="check-title">' + esc(x.r.title) + '</span>' +
+        '<span class="check-id">' + x.r.tier + '</span>' +
+        '<span class="check-detail">' + esc(x.res.detail || "") +
+        (x.res.fix ? '<em>' + esc(x.res.fix) + "</em>" : "") + "</span></li>";
+    }).join("");
+
+    if (frame) frame.srcdoc = "<!doctype html><meta name=viewport content='width=device-width'>" +
+      "<style>body{font:15px/1.6 system-ui;margin:16px}" + css + "</style>" + html;
+  }
+
+  [htmlIn, cssIn].forEach(function (el) { el.addEventListener("input", run); });
+  run();
+})();
+</script>
+
 </main>

@@ -540,6 +540,10 @@ def cmd_audit(args):
                 line = body[: SMOOTH.search(body).start()].count("\n") + 1
                 findings.append((fp, line, "scroll-jack", "r11", "reflex",
                                  "smooth scroll without a reduced-motion reset"))
+            # A checker's own patterns are not violations: the verify lab carries the
+            # regexes it tests with, including the strings they look for.
+            body = re.sub(r"<script\b[^>]*>.*?</script>", "", body, flags=re.S | re.I)
+            body = re.sub(r"<textarea\b[^>]*>.*?</textarea>", "", body, flags=re.S | re.I)
             for i, line in enumerate(body.splitlines(), 1):
                 if POLICY_HINT.search(line):
                     continue
